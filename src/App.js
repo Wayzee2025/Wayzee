@@ -26,7 +26,7 @@ function App({ currentPath, navigate }) {
 
   const loadUserData = async () => {
     try {
-      const response = await window.apiRequest('GET', '/api/auth/me');
+      const response = await window.apiRequest('GET', '/auth/me');
       setUser(response.user);
       
       if (!response.user.onboardingCompleted) {
@@ -42,7 +42,7 @@ function App({ currentPath, navigate }) {
 
   const checkSubscriptionStatus = async () => {
     try {
-      const response = await window.apiRequest('GET', '/api/subscription/status');
+      const response = await window.apiRequest('GET', '/subscription/status');
       setSubscriptionStatus(response);
       
       // Show subscription modal if trial ended and not subscribed
@@ -73,7 +73,7 @@ function App({ currentPath, navigate }) {
 
   const handleOnboardingComplete = async (data) => {
     try {
-      const response = await window.apiRequest('POST', '/api/auth/complete-onboarding', data);
+      const response = await window.apiRequest('POST', '/auth/complete-onboarding', data);
       setUser(response.user);
       setOnboardingStep(0);
     } catch (error) {

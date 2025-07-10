@@ -12,7 +12,7 @@ function GoalEngine({ user }) {
 
   const loadActiveGoal = async () => {
     try {
-      const response = await window.apiRequest('GET', '/api/goals');
+      const response = await window.apiRequest('GET', '/goals');
       const active = response.goals.find(goal => goal.status === 'active');
       setActiveGoal(active);
       
@@ -29,7 +29,7 @@ function GoalEngine({ user }) {
     setLoading(true);
     try {
       // Get recent mood and journal entries for better personalization
-      const journalResponse = await window.apiRequest('GET', '/api/journaling?limit=3');
+      const journalResponse = await window.apiRequest('GET', '/journaling?limit=3');
       const recentEntries = journalResponse.entries
         .filter(entry => entry.type === 'text' || entry.transcript)
         .map(entry => entry.text || entry.transcript)
@@ -38,7 +38,7 @@ function GoalEngine({ user }) {
       const currentMood = journalResponse.entries
         .find(entry => entry.type === 'mood')?.mood;
 
-      const response = await window.apiRequest('POST', '/api/goals/generate', {
+      const response = await window.apiRequest('POST', '/goals/generate', {
         currentMood,
         recentJournalEntries: recentEntries
       });
@@ -56,7 +56,7 @@ function GoalEngine({ user }) {
   const commitToGoal = async (goal) => {
     setLoading(true);
     try {
-      await window.apiRequest('POST', '/api/goals/commit', {
+      await window.apiRequest('POST', '/goals/commit', {
         goalText: goal.title,
         category: goal.category,
         subGoals: goal.subGoals
@@ -78,7 +78,7 @@ function GoalEngine({ user }) {
 
   const updateGoalProgress = async (progress) => {
     try {
-      await window.apiRequest('PATCH', `/api/goals/${activeGoal.id}/progress`, {
+      await window.apiRequest('PATCH', `/goals/${activeGoal.id}/progress`, {
         progress,
         completed: progress >= 100
       });

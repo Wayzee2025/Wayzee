@@ -21,7 +21,7 @@ function MoodTracker({ user }) {
 
   const checkTodaysMood = async () => {
     try {
-      const response = await window.apiRequest('GET', '/api/journaling?limit=10');
+      const response = await window.apiRequest('GET', '/journaling?limit=10');
       const today = new Date().toDateString();
       const todayMoodEntry = response.entries.find(entry => 
         entry.type === 'mood' && new Date(entry.createdAt).toDateString() === today
@@ -38,7 +38,7 @@ function MoodTracker({ user }) {
   const handleMoodSelect = async (moodData) => {
     setLoading(true);
     try {
-      await window.apiRequest('POST', '/api/journaling/mood', {
+      await window.apiRequest('POST', '/journaling/mood', {
         mood: moodData.mood,
         emoji: moodData.emoji
       });

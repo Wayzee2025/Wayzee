@@ -61,23 +61,45 @@
         }
         
         .value-chip, .blocker-chip {
-            @apply px-3 py-2 m-1 rounded-full border-2 cursor-pointer transition-all duration-200;
+            padding: 0.5rem 0.75rem;
+            margin: 0.25rem;
+            border-radius: 9999px;
+            border: 2px solid;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-block;
         }
         
         .value-chip {
-            @apply border-blue-300 text-blue-700 hover:bg-blue-50;
+            border-color: #93c5fd;
+            color: #1d4ed8;
+            background-color: white;
+        }
+        
+        .value-chip:hover {
+            background-color: #eff6ff;
         }
         
         .value-chip.selected {
-            @apply bg-blue-500 text-white border-blue-500;
+            background-color: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
         }
         
         .blocker-chip {
-            @apply border-red-300 text-red-700 hover:bg-red-50;
+            border-color: #fca5a5;
+            color: #b91c1c;
+            background-color: white;
+        }
+        
+        .blocker-chip:hover {
+            background-color: #fef2f2;
         }
         
         .blocker-chip.selected {
-            @apply bg-red-500 text-white border-red-500;
+            background-color: #ef4444;
+            color: white;
+            border-color: #ef4444;
         }
     </style>
 </head>

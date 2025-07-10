@@ -17,7 +17,7 @@ function VoiceJournal({ user }) {
 
   const loadRecentEntries = async () => {
     try {
-      const response = await window.apiRequest('GET', '/api/journaling?limit=5');
+      const response = await window.apiRequest('GET', '/journaling?limit=5');
       setRecentEntries(response.entries);
     } catch (error) {
       console.error('Failed to load journal entries:', error);
@@ -77,7 +77,7 @@ function VoiceJournal({ user }) {
       const formData = new FormData();
       formData.append('audio', audioBlob, 'voice-journal.webm');
       
-      await fetch('/api/journaling/voice', {
+      await fetch('/journaling/voice', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
@@ -99,7 +99,7 @@ function VoiceJournal({ user }) {
     
     setLoading(true);
     try {
-      await window.apiRequest('POST', '/api/journaling/text', {
+      await window.apiRequest('POST', '/journaling/text', {
         text: textEntry
       });
       
@@ -115,7 +115,7 @@ function VoiceJournal({ user }) {
 
   const toggleTranscriptVisibility = async (entryId, visible) => {
     try {
-      await window.apiRequest('PATCH', `/api/journaling/${entryId}/transcript-visibility`, {
+      await window.apiRequest('PATCH', `/journaling/${entryId}/transcript-visibility`, {
         visible
       });
       await loadRecentEntries();
