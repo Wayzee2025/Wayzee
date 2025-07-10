@@ -6,5 +6,12 @@
     "mood": "anxious",
     "emoji": "😰",
     "createdAt": "2025-07-10T18:09:20.691Z"
+  },
+  {
+    "id": "e639929a-01b7-4a79-a667-ab8e9624b673",
+    "userId": "1154b9e0-29b6-4c18-9ecd-3bc57c3d54c4",
+    "type": "action",
+    "action": "I did go to the Collaborative and discovered apprentice ship paths. Not sure that is what I want, as I am more interested in taking entrepreneurial risks.",
+    "createdAt": "2025-07-10T18:26:11.744Z"
   }
 ]

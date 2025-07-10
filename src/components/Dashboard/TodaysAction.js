@@ -32,13 +32,31 @@ function TodaysAction({ user }) {
     
     setLoading(true);
     try {
-      await window.apiRequest('POST', '/journaling/action', {
+      const response = await window.apiRequest('POST', '/journaling/action', {
         action: action.trim()
       });
       
       setAction('');
       setShowInput(false);
       await loadTodaysActions();
+      
+      // Generate next action suggestion
+      const suggestions = [
+        "Consider documenting what you learned from this action",
+        "Think about how this connects to your larger goals", 
+        "Plan a follow-up action to build on this momentum",
+        "Reflect on what obstacles you overcame",
+        "Share your progress with someone who supports you"
+      ];
+      
+      const suggestion = suggestions[Math.floor(Math.random() * suggestions.length)];
+      setTimeout(() => {
+        if (confirm(`Great work! Here's a suggestion for your next step:\n\n"${suggestion}"\n\nWould you like to add this as another action?`)) {
+          setAction(suggestion);
+          setShowInput(true);
+        }
+      }, 1000);
+      
     } catch (error) {
       console.error('Failed to submit action:', error);
       alert('Failed to save action');
@@ -60,7 +78,7 @@ function TodaysAction({ user }) {
         <h3 className="text-lg font-semibold text-gray-800">Today's Actions</h3>
         <button
           onClick={() => setShowInput(!showInput)}
-          className="text-blue-500 hover:text-blue-600 transition-colors"
+          className="text-green-500 hover:text-green-600 transition-colors"
           title="Add action"
         >
           <i className="fas fa-plus"></i>
@@ -69,14 +87,14 @@ function TodaysAction({ user }) {
 
       {/* Add Action Input */}
       {showInput && (
-        <div className="mb-4 p-4 bg-blue-50 rounded-lg border border-blue-200">
+        <div className="mb-4 p-4 bg-green-50 rounded-lg border border-green-200">
           <div className="space-y-3">
             <textarea
               value={action}
               onChange={(e) => setAction(e.target.value)}
               onKeyPress={handleKeyPress}
               placeholder="What action did you take today? (e.g., 'Applied to 3 jobs', 'Practiced guitar for 30 minutes', 'Called a mentor')"
-              className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+              className="w-full p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 resize-none"
               rows="2"
             />
             <div className="flex justify-end space-x-2">
@@ -92,7 +110,7 @@ function TodaysAction({ user }) {
               <button
                 onClick={submitAction}
                 disabled={loading || !action.trim()}
-                className="px-4 py-1 bg-blue-500 text-white rounded-md hover:bg-blue-600 transition-colors disabled:opacity-50"
+                className="px-4 py-1 bg-green-500 text-white rounded-md hover:bg-green-600 transition-colors disabled:opacity-50"
               >
                 {loading ? 'Saving...' : 'Save'}
               </button>

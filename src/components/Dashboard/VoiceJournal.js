@@ -77,7 +77,9 @@ function VoiceJournal({ user }) {
       const formData = new FormData();
       formData.append('audio', audioBlob, 'voice-journal.webm');
       
-      await fetch('/journaling/voice', {
+      const endpoint = activeTab === 'action' ? '/journaling/voice-action' : '/journaling/voice';
+      
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
@@ -85,10 +87,17 @@ function VoiceJournal({ user }) {
         body: formData
       });
       
+      if (activeTab === 'action') {
+        const result = await response.json();
+        if (result.suggestedNextAction) {
+          alert(`Action saved! Suggestion: ${result.suggestedNextAction}`);
+        }
+      }
+      
       await loadRecentEntries();
     } catch (error) {
       console.error('Failed to submit voice entry:', error);
-      alert('Failed to save voice journal entry');
+      alert(`Failed to save ${activeTab === 'action' ? 'action' : 'journal entry'}`);
     } finally {
       setLoading(false);
     }
@@ -115,10 +124,16 @@ function VoiceJournal({ user }) {
 
   const toggleTranscriptVisibility = async (entryId, visible) => {
     try {
-      await window.apiRequest('PATCH', `/journaling/${entryId}/transcript-visibility`, {
+      const response = await window.apiRequest('PATCH', `/journaling/${entryId}/transcript-visibility`, {
         visible
       });
-      await loadRecentEntries();
+      
+      // Update the entry in the current state
+      setRecentEntries(prev => prev.map(entry => 
+        entry.id === entryId 
+          ? { ...entry, transcript: visible ? response.entry.transcript : undefined, transcriptVisible: visible }
+          : entry
+      ));
     } catch (error) {
       console.error('Failed to toggle transcript visibility:', error);
     }
@@ -140,7 +155,7 @@ function VoiceJournal({ user }) {
           onClick={() => setActiveTab('voice')}
           className={`px-4 py-2 font-medium ${
             activeTab === 'voice' 
-              ? 'border-b-2 border-blue-500 text-blue-600' 
+              ? 'border-b-2 border-green-500 text-green-600' 
               : 'text-gray-600'
           }`}
         >
@@ -150,11 +165,21 @@ function VoiceJournal({ user }) {
           onClick={() => setActiveTab('text')}
           className={`px-4 py-2 font-medium ${
             activeTab === 'text' 
-              ? 'border-b-2 border-blue-500 text-blue-600' 
+              ? 'border-b-2 border-green-500 text-green-600' 
               : 'text-gray-600'
           }`}
         >
           Text
+        </button>
+        <button
+          onClick={() => setActiveTab('action')}
+          className={`px-4 py-2 font-medium ${
+            activeTab === 'action' 
+              ? 'border-b-2 border-green-500 text-green-600' 
+              : 'text-gray-600'
+          }`}
+        >
+          Action
         </button>
       </div>
 
@@ -168,7 +193,7 @@ function VoiceJournal({ user }) {
               className={`w-20 h-20 rounded-full text-white font-bold text-xl transition-all disabled:opacity-50 ${
                 isRecording 
                   ? 'bg-red-500 hover:bg-red-600 voice-recording' 
-                  : 'bg-blue-500 hover:bg-blue-600'
+                  : 'bg-green-600 hover:bg-green-700'
               }`}
             >
               {isRecording ? (
@@ -192,7 +217,7 @@ function VoiceJournal({ user }) {
           </p>
           
           {loading && (
-            <div className="text-blue-600">
+            <div className="text-green-600">
               <i className="fas fa-spinner fa-spin mr-2"></i>
               Processing your journal entry...
             </div>
@@ -207,7 +232,7 @@ function VoiceJournal({ user }) {
             value={textEntry}
             onChange={(e) => setTextEntry(e.target.value)}
             placeholder="What's on your mind?"
-            className="w-full h-32 p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+            className="w-full h-32 p-3 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-green-500 resize-none"
             maxLength="1000"
           />
           
@@ -219,10 +244,56 @@ function VoiceJournal({ user }) {
             <button
               onClick={submitTextEntry}
               disabled={!textEntry.trim() || loading}
-              className="bg-blue-500 text-white px-4 py-2 rounded-md hover:bg-blue-600 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? 'Saving...' : 'Save Entry'}
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Action Tab */}
+      {activeTab === 'action' && (
+        <div className="space-y-4">
+          <div className="text-center space-y-4">
+            <p className="text-gray-600 text-sm mb-4">Record what action you took today</p>
+            
+            <div className="relative">
+              <button
+                onClick={isRecording ? stopRecording : startRecording}
+                disabled={loading}
+                className={`w-20 h-20 rounded-full text-white font-bold text-xl transition-all disabled:opacity-50 ${
+                  isRecording 
+                    ? 'bg-red-500 hover:bg-red-600 voice-recording' 
+                    : 'bg-green-600 hover:bg-green-700'
+                }`}
+              >
+                {isRecording ? (
+                  <i className="fas fa-stop"></i>
+                ) : (
+                  <i className="fas fa-microphone"></i>
+                )}
+              </button>
+              
+              {isRecording && (
+                <div className="absolute -bottom-8 left-1/2 transform -translate-x-1/2">
+                  <div className="text-red-600 font-mono text-sm">
+                    {formatTime(recordingTime)} / 1:00
+                  </div>
+                </div>
+              )}
+            </div>
+            
+            <p className="text-gray-600 text-sm">
+              {isRecording ? 'Recording your action...' : 'Tap to record your daily action'}
+            </p>
+            
+            {loading && (
+              <div className="text-green-600">
+                <i className="fas fa-spinner fa-spin mr-2"></i>
+                Processing your action...
+              </div>
+            )}
           </div>
         </div>
       )}

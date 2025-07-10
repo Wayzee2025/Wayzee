@@ -10,8 +10,12 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
-- **July 10, 2025**: Integrated Wayzee branding with green color scheme and location pin logo
-- **July 10, 2025**: Added "Today's Action" tracker for daily user progress capture
+- **July 10, 2025**: Complete branding integration with consistent green color scheme (#6B9B7F)
+- **July 10, 2025**: Enhanced voice journal with dedicated action recording tab for progress tracking
+- **July 10, 2025**: Added voice-to-action backend endpoint with AI-powered next action suggestions
+- **July 10, 2025**: Improved goal progress tracking with visual timeline estimates and green progress bars
+- **July 10, 2025**: Implemented cross-component action suggestion system for momentum building
+- **July 10, 2025**: Added "Today's Action" tracker with automatic follow-up suggestions
 - **July 10, 2025**: Fixed Daily Nudges to only appear after user analysis and goal setting
 - **July 10, 2025**: Implemented voice transcript visibility functionality
 - **July 10, 2025**: Fixed OpenAI API integration for goal generation and voice transcription
@@ -48,9 +52,10 @@ Preferred communication style: Simple, everyday language.
 
 ### Dashboard Features
 1. **Mood Tracker**: Daily emoji-based mood logging
-2. **Voice Journal**: Audio recording with AI transcription and mood analysis
-3. **Goal Engine**: AI-generated personalized goals with sub-goals
-4. **Daily Nudges**: Contextual motivation based on recent activity
+2. **Voice Journal**: Three-tab interface (Voice, Text, Action) with AI transcription and mood analysis
+3. **Goal Engine**: AI-generated personalized goals with visual progress tracking and timeline estimates
+4. **Today's Action**: Daily action logging with AI-powered follow-up suggestions
+5. **Daily Nudges**: Contextual motivation based on recent activity and user progress
 
 ### Subscription System
 - **Trial Period**: 7-day trial for new users
@@ -66,9 +71,10 @@ Preferred communication style: Simple, everyday language.
 3. Completion updates user profile and enables full features
 
 ### AI-Powered Features
-1. **Goal Generation**: User data (values, blockers, mood, journal entries) → OpenAI API → Personalized goals
-2. **Voice Processing**: Audio upload → OpenAI Whisper → Text transcription → Mood analysis
-3. **Daily Nudges**: Recent activity + user profile → Contextual motivation messages
+1. **Goal Generation**: User data (values, blockers, mood, journal entries) → OpenAI API → Personalized goals with timeline estimates
+2. **Voice Processing**: Audio upload → OpenAI Whisper → Text transcription → Mood analysis + Action extraction
+3. **Action Suggestions**: Completed actions → AI analysis → Follow-up suggestions for momentum building
+4. **Daily Nudges**: Recent activity + user profile → Contextual motivation messages
 
 ### Subscription Flow
 1. Trial status check determines feature access

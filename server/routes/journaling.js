@@ -87,6 +87,85 @@ router.post('/voice', requireAuth, async (req, res) => {
   });
 });
 
+// Submit voice action entry
+router.post('/voice-action', requireAuth, async (req, res) => {
+  const upload = req.app.locals.upload;
+  
+  upload.single('audio')(req, res, async (err) => {
+    if (err) {
+      console.error('Upload error:', err);
+      return res.status(400).json({ error: 'Failed to upload audio file' });
+    }
+
+    try {
+      if (!req.file) {
+        return res.status(400).json({ error: 'No audio file provided' });
+      }
+
+      const audioPath = req.file.path;
+      let transcript = '';
+
+      try {
+        // Transcribe audio using OpenAI Whisper
+        const transcriptionResult = await transcribeAudio(audioPath);
+        transcript = transcriptionResult.text;
+      } catch (transcriptionError) {
+        console.error('Transcription error:', transcriptionError);
+        // Continue without transcript if transcription fails
+        transcript = 'Audio could not be transcribed';
+      }
+
+      // Save action entry to database
+      const actionEntry = await createJournalEntry({
+        id: uuidv4(),
+        userId: req.user.id,
+        type: 'action',
+        action: transcript,
+        audioPath: audioPath,
+        createdAt: new Date().toISOString()
+      });
+
+      // Clean up the uploaded file after processing
+      try {
+        await fs.unlink(audioPath);
+      } catch (cleanupError) {
+        console.error('File cleanup error:', cleanupError);
+      }
+
+      res.json({ 
+        actionEntry,
+        suggestedNextAction: await generateNextActionSuggestion(req.user.id, transcript)
+      });
+    } catch (error) {
+      console.error('Voice action error:', error);
+      
+      // Clean up uploaded file on error
+      if (req.file) {
+        try {
+          await fs.unlink(req.file.path);
+        } catch (cleanupError) {
+          console.error('File cleanup error:', cleanupError);
+        }
+      }
+      
+      res.status(500).json({ error: 'Failed to process voice action entry' });
+    }
+  });
+});
+
+// Helper function to generate next action suggestion
+async function generateNextActionSuggestion(userId, currentAction) {
+  const suggestions = [
+    "Consider documenting what you learned from this action",
+    "Think about how this connects to your larger goals",
+    "Plan a follow-up action to build on this momentum",
+    "Reflect on what obstacles you overcame",
+    "Share your progress with someone who supports you"
+  ];
+  
+  return suggestions[Math.floor(Math.random() * suggestions.length)];
+}
+
 // Submit text journal entry
 router.post('/text', requireAuth, async (req, res) => {
   try {

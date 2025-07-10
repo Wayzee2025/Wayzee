@@ -126,7 +126,7 @@ function GoalEngine({ user }) {
             <h4 className="font-medium text-gray-800 mb-2">{activeGoal.text}</h4>
             <div className="w-full bg-gray-200 rounded-full h-2">
               <div 
-                className="bg-blue-500 h-2 rounded-full transition-all duration-300"
+                className="bg-green-500 h-2 rounded-full transition-all duration-300"
                 style={{ width: `${activeGoal.progress || 0}%` }}
               ></div>
             </div>
@@ -147,7 +147,7 @@ function GoalEngine({ user }) {
             <button
               onClick={() => updateGoalProgress(100)}
               disabled={activeGoal.progress >= 100}
-              className="bg-blue-500 text-white px-3 py-1 rounded text-sm hover:bg-blue-600 transition-colors disabled:opacity-50"
+              className="bg-green-500 text-white px-3 py-1 rounded text-sm hover:bg-green-600 transition-colors disabled:opacity-50"
             >
               Mark Complete
             </button>
@@ -203,7 +203,7 @@ function GoalEngine({ user }) {
           <button
             onClick={generateGoals}
             disabled={loading}
-            className="bg-blue-500 text-white px-6 py-2 rounded-md hover:bg-blue-600 transition-colors disabled:opacity-50"
+            className="bg-green-600 text-white px-6 py-2 rounded-md hover:bg-green-700 transition-colors disabled:opacity-50"
           >
             {loading ? (
               <>
@@ -251,7 +251,7 @@ function GoalEngine({ user }) {
                 <button
                   onClick={() => commitToGoal(goal)}
                   disabled={loading}
-                  className="bg-blue-500 text-white px-4 py-1 rounded text-sm hover:bg-blue-600 transition-colors disabled:opacity-50"
+                  className="bg-green-500 text-white px-4 py-1 rounded text-sm hover:bg-green-600 transition-colors disabled:opacity-50"
                 >
                   {loading ? 'Committing...' : 'Choose This Goal'}
                 </button>
