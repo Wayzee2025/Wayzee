@@ -1,0 +1,132 @@
+const express = require('express');
+const { v4: uuidv4 } = require('uuid');
+const { 
+  createUser, 
+  getUserByEmail, 
+  updateUser,
+  getUserById 
+} = require('../services/database');
+
+const router = express.Router();
+
+// Simple session storage (in production, use Redis or similar)
+const sessions = new Map();
+
+// Middleware to check authentication
+const requireAuth = (req, res, next) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return res.status(401).json({ error: 'Unauthorized' });
+  }
+
+  const token = authHeader.substring(7);
+  const session = sessions.get(token);
+  
+  if (!session) {
+    return res.status(401).json({ error: 'Invalid session' });
+  }
+
+  req.user = session.user;
+  next();
+};
+
+// Register/Login endpoint
+router.post('/login', async (req, res) => {
+  try {
+    const { email } = req.body;
+    
+    if (!email || !email.includes('@')) {
+      return res.status(400).json({ error: 'Valid email is required' });
+    }
+
+    let user = await getUserByEmail(email);
+    
+    if (!user) {
+      // Create new user
+      user = await createUser({
+        id: uuidv4(),
+        email,
+        createdAt: new Date().toISOString(),
+        onboardingCompleted: false,
+        subscriptionStatus: 'trial',
+        trialStartDate: new Date().toISOString(),
+        trialEndDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
+      });
+    }
+
+    // Create session
+    const sessionToken = uuidv4();
+    sessions.set(sessionToken, { 
+      user, 
+      createdAt: new Date().toISOString() 
+    });
+
+    res.json({ 
+      token: sessionToken, 
+      user,
+      isNewUser: !user.onboardingCompleted
+    });
+  } catch (error) {
+    console.error('Login error:', error);
+    res.status(500).json({ error: 'Login failed' });
+  }
+});
+
+// Complete onboarding
+router.post('/complete-onboarding', requireAuth, async (req, res) => {
+  try {
+    const { city, values, blockers } = req.body;
+    
+    if (!city || !values || !blockers || values.length === 0 || blockers.length === 0) {
+      return res.status(400).json({ error: 'City, values, and blockers are required' });
+    }
+
+    const updatedUser = await updateUser(req.user.id, {
+      city,
+      values,
+      blockers,
+      onboardingCompleted: true,
+      onboardingCompletedAt: new Date().toISOString()
+    });
+
+    // Update session
+    const authHeader = req.headers.authorization;
+    const token = authHeader.substring(7);
+    sessions.set(token, { 
+      user: updatedUser, 
+      createdAt: sessions.get(token).createdAt 
+    });
+
+    res.json({ user: updatedUser });
+  } catch (error) {
+    console.error('Onboarding completion error:', error);
+    res.status(500).json({ error: 'Failed to complete onboarding' });
+  }
+});
+
+// Get current user
+router.get('/me', requireAuth, async (req, res) => {
+  try {
+    // Get fresh user data from database
+    const user = await getUserById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    res.json({ user });
+  } catch (error) {
+    console.error('Get user error:', error);
+    res.status(500).json({ error: 'Failed to get user data' });
+  }
+});
+
+// Logout
+router.post('/logout', requireAuth, (req, res) => {
+  const authHeader = req.headers.authorization;
+  const token = authHeader.substring(7);
+  sessions.delete(token);
+  res.json({ message: 'Logged out successfully' });
+});
+
+module.exports = router;
+module.exports.requireAuth = requireAuth;
