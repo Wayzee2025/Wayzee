@@ -1,0 +1,302 @@
+Product Name: Wayzee
+
+Platform: React NativeAudience: Parents and young adults seeking clarity, purpose, and motivation in a rapidly changing world
+
+Logo Path (for reference): /mnt/data/ChatGPT Image Jul 10, 2025, 09_39_15 AM.png
+
+Core MVP Feature Summary
+
+1. Onboarding
+
+Email-based sign-up
+
+City input for personalized regional resources
+
+User selects 2–3 core values from a predefined list:
+
+Faith
+
+Personal Growth
+
+Discipline
+
+Purpose
+
+Integrity
+
+Family & Connection
+
+Creativity & Expression
+
+Security & Stability
+
+User selects 2 blockers they face:
+
+Overwhelm from social media
+
+Unrealistic expectations from social media
+
+Fear of failure
+
+Lack of confidence
+
+Not knowing where to start
+
+Pressure from school or family
+
+Doubt about traditional paths
+
+Anxiety about AI and the future
+
+Loneliness or disconnection
+
+Burnout or emotional fatigue
+
+2. Mood Input
+
+Daily emoji-based mood tracker
+
+3. Voice Journaling
+
+Up to 60 seconds per entry
+
+AI processes tone/mood for personalization
+
+Transcripts are hidden by default, visible on request
+
+4. Goal Engine
+
+AI recommends 2–3 highly personalized goals
+
+User can commit to 1 goal only at a time
+
+Remaining goals are stored for future
+
+Each goal is broken into sub-goals if large
+
+On completion:
+
+🎉 Confetti animation
+
+🪞 Reflection prompt
+
+🌱 Suggests next goal
+
+Example goal templates for training:
+
+Establish a daily rhythm to reduce anxiety
+
+Explore 3 life paths that align with your values
+
+Reconnect with your creative self through a weekly project
+
+Build confidence with small daily challenges
+
+Clarify what success means outside of school and social pressure
+
+5. Daily Nudges
+
+Include:
+
+1 action step
+
+1 motivational statement
+
+(Optional) local or online opportunity
+
+Tailored using:
+
+Goal
+
+Mood
+
+Voice/text journaling
+
+Selected values
+
+Blockers
+
+Location
+
+6. Subscription Logic
+
+Free for 7 days
+
+Day 7: Soft-lock experience
+
+View old nudges
+
+No new AI guidance or actions
+
+“Remind Me Tomorrow” button available
+
+Pricing:
+
+$19.95/month
+
+$199/year
+
+Payment: Stripe integration
+
+7. Deployment Plan
+
+Internal testing via Replit preview or TestFlight
+
+8. Design Principles
+
+Calming UI inspired by Calm App
+
+Tailwind UI or similar minimal styling
+
+Blended Christian/traditional value framing only when user selects aligned values
+
+Clean, focused experience
+
+Replit Build Prompt (Markdown)
+
+Build a mobile app in React Native called Wayzee. It helps parents and young adults find clarity and direction in an overwhelming world.
+
+Use the following feature set:
+
+Onboarding flow with email sign-up, city input, value selection (2–3), and blocker selection (2)
+
+Voice journaling with 60s max and optional transcript viewing
+
+Daily mood input via emoji
+
+AI suggests 2–3 goals based on values/blockers/mood, user picks 1, breaks into subgoals
+
+Daily nudges include 1 simple action, 1 motivational phrase, and (optional) local opportunity
+
+Free 7-day trial, then soft-lock with reminder to subscribe
+
+Stripe integration for $19.95/mo or $199/year
+
+Soft spiritual tone only if user selects values like Faith or Service
+
+Use Tailwind or clean minimalist UI
+
+Use location (city) to generate relevant real-world events/resources
+
+AI-enhanced personalization based on journaling, values, blockers, location, and emotion
+
+Goal engine must allow revisiting and editing goals and generate reflection prompts
+
+Goals and content should be generated based on structured JSON templates. Use GPT or Claude for AI tasks as described. Build journaling and goal flow first.
+
+JSON PRD for Replit Agent Input
+
+{
+  "app_name": "Wayzee",
+  "platform": "React Native",
+  "audience": "Parents and young adults seeking clarity, purpose, and motivation in a rapidly changing world",
+  "features": {
+    "onboarding": {
+      "email_signup": true,
+      "location_input": "city",
+      "core_values": [
+        "Faith", "Personal Growth", "Discipline", "Purpose", "Integrity",
+        "Family & Connection", "Creativity & Expression", "Security & Stability"
+      ],
+      "blockers": [
+        "Overwhelm from social media", "Unrealistic expectations from social media",
+        "Fear of failure", "Lack of confidence", "Not knowing where to start",
+        "Pressure from school or family", "Doubt about traditional paths",
+        "Anxiety about AI and the future", "Loneliness or disconnection",
+        "Burnout or emotional fatigue"
+      ],
+      "user_selects": {
+        "values": "2-3",
+        "blockers": 2
+      }
+    },
+    "mood_input": {
+      "type": "emoji",
+      "frequency": "daily"
+    },
+    "voice_journaling": {
+      "enabled": true,
+      "max_duration_sec": 60,
+      "transcripts_visible": "on request",
+      "used_for_ai_personalization": true
+    },
+    "goal_engine": {
+      "ai_generated_goals": 2,
+      "user_commits_to": 1,
+      "subgoals_enabled": true,
+      "completion_actions": [
+        "confetti_animation", "reflection_prompt", "suggest_next_goal"
+      ],
+      "editable": true,
+      "example_goals": [
+        "Establish a daily rhythm to reduce anxiety",
+        "Explore 3 life paths that align with your values",
+        "Reconnect with your creative self through a weekly project",
+        "Build confidence with small daily challenges",
+        "Clarify what success means outside of school and social pressure"
+      ]
+    },
+    "nudges": {
+      "daily": true,
+      "includes": ["action_step", "motivational_statement", "optional_local_opportunity"],
+      "personalization_inputs": ["goal", "mood", "journaling", "values", "blockers", "location"]
+    },
+    "subscription": {
+      "free_trial_days": 7,
+      "soft_lock_on_day_7": true,
+      "remind_me_tomorrow": true,
+      "pricing": {
+        "monthly": 19.95,
+        "yearly": 199.0
+      },
+      "payment_provider": "Stripe"
+    },
+    "deployment": {
+      "method": "internal_testflight_or_replit_preview"
+    },
+    "design": {
+      "style": "Calm App inspired",
+      "framework": "Tailwind",
+      "value_framing": "blended_if_faith_related"
+    }
+  },
+  "logo_asset_path": "/mnt/data/ChatGPT Image Jul 10, 2025, 09_39_15 AM.png"
+}
+
+AI Journaling & Nudge System Prompt
+
+You are an AI coach helping users progress on personal goals aligned with their values and struggles. For each user, personalize:
+
+Journaling prompts:
+
+Ask open-ended, non-judgmental questions
+
+Reflect the user’s selected values and blockers
+
+Always aim to inspire insight and momentum
+
+Example:
+
+"What’s something small today that made you feel aligned with your purpose?"
+
+"When did social media affect your confidence this week? What could help reduce that?"
+
+Daily Nudges:
+
+1 small action tied to their current goal
+
+1 motivational reflection tied to their values
+
+(Optional) 1 event or resource based on location
+
+Tone: supportive, calm, motivating, never pushy
+
+Output JSON with:
+
+{
+  "action": "...",
+  "motivation": "...",
+  "opportunity": "... (if available)"
+}
+
+You may revise based on journaling content or mood input. Prioritize clarity and gentle forward movement.
