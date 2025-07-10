@@ -98,16 +98,14 @@ function App({ currentPath, navigate }) {
 
   // Show subscription modal if needed
   if (showSubscriptionModal && subscriptionStatus && !subscriptionStatus.isSubscribed) {
-    return (
-      <SubscriptionModal
-        subscriptionStatus={subscriptionStatus}
-        onClose={() => setShowSubscriptionModal(false)}
-        onSubscribe={() => {
-          setShowSubscriptionModal(false);
-          checkSubscriptionStatus();
-        }}
-      />
-    );
+    return React.createElement(window.SubscriptionModal, {
+      subscriptionStatus: subscriptionStatus,
+      onClose: () => setShowSubscriptionModal(false),
+      onSubscribe: () => {
+        setShowSubscriptionModal(false);
+        checkSubscriptionStatus();
+      }
+    });
   }
 
   // Onboarding flow
@@ -115,33 +113,27 @@ function App({ currentPath, navigate }) {
     return (
       <div className="min-h-screen flex items-center justify-center p-4">
         <div className="glass-card rounded-lg p-8 w-full max-w-md">
-          {onboardingStep === 1 && (
-            <LocationInput
-              onNext={(city) => {
-                setUser(prev => ({ ...prev, city }));
-                setOnboardingStep(2);
-              }}
-            />
-          )}
-          {onboardingStep === 2 && (
-            <ValueSelection
-              onNext={(values) => {
-                setUser(prev => ({ ...prev, values }));
-                setOnboardingStep(3);
-              }}
-            />
-          )}
-          {onboardingStep === 3 && (
-            <BlockerSelection
-              onComplete={(blockers) => {
-                handleOnboardingComplete({
-                  city: user.city,
-                  values: user.values,
-                  blockers
-                });
-              }}
-            />
-          )}
+          {onboardingStep === 1 && React.createElement(window.LocationInput, {
+            onNext: (city) => {
+              setUser(prev => ({ ...prev, city }));
+              setOnboardingStep(2);
+            }
+          })}
+          {onboardingStep === 2 && React.createElement(window.ValueSelection, {
+            onNext: (values) => {
+              setUser(prev => ({ ...prev, values }));
+              setOnboardingStep(3);
+            }
+          })}
+          {onboardingStep === 3 && React.createElement(window.BlockerSelection, {
+            onComplete: (blockers) => {
+              handleOnboardingComplete({
+                city: user.city,
+                values: user.values,
+                blockers
+              });
+            }
+          })}
         </div>
       </div>
     );
@@ -195,16 +187,16 @@ function App({ currentPath, navigate }) {
       {/* Main Content */}
       <main className="container mx-auto p-4 space-y-6">
         {/* Mood Tracker */}
-        <MoodTracker user={user} />
+        {React.createElement(window.MoodTracker, { user })}
         
         {/* Voice Journal */}
-        <VoiceJournal user={user} />
+        {React.createElement(window.VoiceJournal, { user })}
         
         {/* Goal Engine */}
-        <GoalEngine user={user} />
+        {React.createElement(window.GoalEngine, { user })}
         
         {/* Daily Nudges */}
-        <DailyNudges user={user} />
+        {React.createElement(window.DailyNudges, { user })}
       </main>
     </div>
   );

@@ -18,7 +18,7 @@ function Router() {
     setCurrentPath(path);
   };
 
-  return React.createElement(window.SimpleApp || window.App, { currentPath, navigate });
+  return React.createElement(window.App, { currentPath, navigate });
 }
 
 ReactDOM.render(React.createElement(Router), document.getElementById('root'));
