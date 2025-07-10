@@ -148,8 +148,13 @@ function App({ currentPath, navigate }) {
       <div className="min-h-screen flex items-center justify-center p-4">
         <div className="glass-card rounded-lg p-8 w-full max-w-md">
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-gray-800 mb-2">Wayzee</h1>
-            <p className="text-gray-600">Find clarity and purpose in your journey</p>
+            <img 
+              src="/assets/wayzee-logo.svg" 
+              alt="Wayzee Logo" 
+              className="wayzee-logo mx-auto mb-4"
+            />
+            <h1 className="text-3xl font-bold text-gray-800 mb-2">WAYZEE.NET</h1>
+            <p className="text-gray-600">Guidance for Young Adults</p>
           </div>
           {React.createElement(window.EmailSignup, { onLogin: handleLogin })}
         </div>
@@ -161,10 +166,17 @@ function App({ currentPath, navigate }) {
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <header className="glass-card p-4 flex justify-between items-center">
-        <div>
-          <h1 className="text-xl font-bold text-gray-800">Wayzee</h1>
-          <p className="text-sm text-gray-600">Welcome back, {user.email}</p>
+      <header className="brand-header p-4 flex justify-between items-center">
+        <div className="flex items-center space-x-4">
+          <img 
+            src="/assets/wayzee-logo.svg" 
+            alt="Wayzee Logo" 
+            className="wayzee-logo"
+          />
+          <div>
+            <h1 className="text-xl font-bold text-gray-800">WAYZEE.NET</h1>
+            <p className="text-sm text-gray-600">Welcome back, {user.email}</p>
+          </div>
         </div>
         <div className="flex items-center gap-4">
           {subscriptionStatus && (

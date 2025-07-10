@@ -8,6 +8,14 @@ Wayzee is a React-based web application designed to help parents and young adult
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes
+
+- **July 10, 2025**: Integrated Wayzee branding with green color scheme and location pin logo
+- **July 10, 2025**: Added "Today's Action" tracker for daily user progress capture
+- **July 10, 2025**: Fixed Daily Nudges to only appear after user analysis and goal setting
+- **July 10, 2025**: Implemented voice transcript visibility functionality
+- **July 10, 2025**: Fixed OpenAI API integration for goal generation and voice transcription
+
 ## System Architecture
 
 ### Frontend Architecture

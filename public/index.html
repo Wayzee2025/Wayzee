@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wayzee - Find Your Way</title>
+    <title>Wayzee.net - Guidance for Young Adults</title>
     <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <script src="https://js.stripe.com/v3/"></script>
@@ -12,8 +12,19 @@
         
         body {
             font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #6B9B7F 0%, #4A7C59 100%);
             min-height: 100vh;
+        }
+        
+        .wayzee-logo {
+            width: 50px;
+            height: 50px;
+        }
+        
+        .brand-header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
         }
         
         .glass-card {
@@ -71,19 +82,19 @@
         }
         
         .value-chip {
-            border-color: #93c5fd;
-            color: #1d4ed8;
+            border-color: #6B9B7F;
+            color: #4A7C59;
             background-color: white;
         }
         
         .value-chip:hover {
-            background-color: #eff6ff;
+            background-color: #f0f7f4;
         }
         
         .value-chip.selected {
-            background-color: #3b82f6;
+            background-color: #6B9B7F;
             color: white;
-            border-color: #3b82f6;
+            border-color: #6B9B7F;
         }
         
         .blocker-chip {
