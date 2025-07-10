@@ -1,6 +1,4 @@
 const { useState, useEffect } = React;
-import { apiRequest } from '../../utils/api.js';
-
 // Initialize Stripe
 const stripe = window.Stripe(window.VITE_STRIPE_PUBLIC_KEY || 'pk_test_default');
 
@@ -36,7 +34,7 @@ function PaymentForm({ planType, onSuccess, onError }) {
 
   const createSubscription = async () => {
     try {
-      const response = await apiRequest('POST', '/api/subscription/create', {
+      const response = await window.apiRequest('POST', '/api/subscription/create', {
         planType
       });
       
@@ -117,4 +115,4 @@ function PaymentForm({ planType, onSuccess, onError }) {
   );
 }
 
-export default PaymentForm;
+window.PaymentForm = PaymentForm;

@@ -1,6 +1,4 @@
 const { useState, useEffect } = React;
-import { apiRequest } from '../../utils/api.js';
-
 const MOOD_OPTIONS = [
   { emoji: '😊', mood: 'happy', label: 'Happy' },
   { emoji: '😌', mood: 'peaceful', label: 'Peaceful' },
@@ -23,7 +21,7 @@ function MoodTracker({ user }) {
 
   const checkTodaysMood = async () => {
     try {
-      const response = await apiRequest('GET', '/api/journaling?limit=10');
+      const response = await window.apiRequest('GET', '/api/journaling?limit=10');
       const today = new Date().toDateString();
       const todayMoodEntry = response.entries.find(entry => 
         entry.type === 'mood' && new Date(entry.createdAt).toDateString() === today
@@ -40,7 +38,7 @@ function MoodTracker({ user }) {
   const handleMoodSelect = async (moodData) => {
     setLoading(true);
     try {
-      await apiRequest('POST', '/api/journaling/mood', {
+      await window.apiRequest('POST', '/api/journaling/mood', {
         mood: moodData.mood,
         emoji: moodData.emoji
       });
@@ -110,4 +108,4 @@ function MoodTracker({ user }) {
   );
 }
 
-export default MoodTracker;
+window.MoodTracker = MoodTracker;

@@ -1,6 +1,4 @@
 const { useState } = React;
-import PaymentForm from './PaymentForm.js';
-
 function SubscriptionModal({ subscriptionStatus, onClose, onSubscribe }) {
   const [selectedPlan, setSelectedPlan] = useState('monthly');
   const [showPayment, setShowPayment] = useState(false);
@@ -174,4 +172,4 @@ function SubscriptionModal({ subscriptionStatus, onClose, onSubscribe }) {
   );
 }
 
-export default SubscriptionModal;
+window.SubscriptionModal = SubscriptionModal;

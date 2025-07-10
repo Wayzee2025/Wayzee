@@ -1,6 +1,4 @@
 const { useState } = React;
-import { BLOCKERS } from '../../utils/constants.js';
-
 function BlockerSelection({ onComplete }) {
   const [selectedBlockers, setSelectedBlockers] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -39,7 +37,7 @@ function BlockerSelection({ onComplete }) {
       
       <div className="space-y-4 mb-6">
         <div className="flex flex-wrap justify-center">
-          {BLOCKERS.map((blocker) => (
+          {window.BLOCKERS.map((blocker) => (
             <div
               key={blocker}
               onClick={() => toggleBlocker(blocker)}
@@ -70,4 +68,4 @@ function BlockerSelection({ onComplete }) {
   );
 }
 
-export default BlockerSelection;
+window.BlockerSelection = BlockerSelection;

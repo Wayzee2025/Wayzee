@@ -1,6 +1,4 @@
 const { useState, useRef, useEffect } = React;
-import { apiRequest } from '../../utils/api.js';
-
 function VoiceJournal({ user }) {
   const [isRecording, setIsRecording] = useState(false);
   const [recordingTime, setRecordingTime] = useState(0);
@@ -19,7 +17,7 @@ function VoiceJournal({ user }) {
 
   const loadRecentEntries = async () => {
     try {
-      const response = await apiRequest('GET', '/api/journaling?limit=5');
+      const response = await window.apiRequest('GET', '/api/journaling?limit=5');
       setRecentEntries(response.entries);
     } catch (error) {
       console.error('Failed to load journal entries:', error);
@@ -101,7 +99,7 @@ function VoiceJournal({ user }) {
     
     setLoading(true);
     try {
-      await apiRequest('POST', '/api/journaling/text', {
+      await window.apiRequest('POST', '/api/journaling/text', {
         text: textEntry
       });
       
@@ -117,7 +115,7 @@ function VoiceJournal({ user }) {
 
   const toggleTranscriptVisibility = async (entryId, visible) => {
     try {
-      await apiRequest('PATCH', `/api/journaling/${entryId}/transcript-visibility`, {
+      await window.apiRequest('PATCH', `/api/journaling/${entryId}/transcript-visibility`, {
         visible
       });
       await loadRecentEntries();
@@ -291,4 +289,4 @@ function VoiceJournal({ user }) {
   );
 }
 
-export default VoiceJournal;
+window.VoiceJournal = VoiceJournal;

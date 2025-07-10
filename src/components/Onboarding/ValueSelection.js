@@ -1,5 +1,4 @@
 const { useState } = React;
-import { CORE_VALUES } from '../../utils/constants.js';
 
 function ValueSelection({ onNext }) {
   const [selectedValues, setSelectedValues] = useState([]);
@@ -36,7 +35,7 @@ function ValueSelection({ onNext }) {
       
       <div className="space-y-4 mb-6">
         <div className="flex flex-wrap justify-center">
-          {CORE_VALUES.map((value) => (
+          {window.CORE_VALUES.map((value) => (
             <div
               key={value}
               onClick={() => toggleValue(value)}
@@ -67,4 +66,4 @@ function ValueSelection({ onNext }) {
   );
 }
 
-export default ValueSelection;
+window.ValueSelection = ValueSelection;

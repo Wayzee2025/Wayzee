@@ -53,4 +53,4 @@ function LocationInput({ onNext }) {
   );
 }
 
-export default LocationInput;
+window.LocationInput = LocationInput;

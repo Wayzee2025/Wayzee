@@ -1,6 +1,4 @@
 const { useState, useEffect } = React;
-import { apiRequest } from '../../utils/api.js';
-
 function DailyNudges({ user }) {
   const [nudge, setNudge] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -31,7 +29,7 @@ function DailyNudges({ user }) {
     setLoading(true);
     try {
       // Get recent mood and journal entry for personalization
-      const journalResponse = await apiRequest('GET', '/api/journaling?limit=2');
+      const journalResponse = await window.apiRequest('GET', '/api/journaling?limit=2');
       const currentMood = journalResponse.entries
         .find(entry => entry.type === 'mood')?.mood;
       
@@ -40,7 +38,7 @@ function DailyNudges({ user }) {
       
       const recentJournalEntry = recentEntry?.text || recentEntry?.transcript;
 
-      const response = await apiRequest('POST', '/api/goals/nudge', {
+      const response = await window.apiRequest('POST', '/api/goals/nudge', {
         currentMood,
         recentJournalEntry
       });
@@ -173,4 +171,4 @@ function DailyNudges({ user }) {
   );
 }
 
-export default DailyNudges;
+window.DailyNudges = DailyNudges;
