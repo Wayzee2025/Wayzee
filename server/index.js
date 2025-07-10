@@ -19,6 +19,7 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '../public')));
+app.use('/src', express.static(path.join(__dirname, '../src')));
 
 // Create uploads directory if it doesn't exist
 const uploadsDir = path.join(__dirname, 'uploads');
@@ -57,8 +58,12 @@ app.get('/api/health', (req, res) => {
   res.json({ status: 'OK', timestamp: new Date().toISOString() });
 });
 
-// Serve React app for all other routes
+// Serve React app for non-API routes
 app.get('*', (req, res) => {
+  // Don't serve HTML for static files
+  if (req.path.startsWith('/src/') || req.path.startsWith('/api/')) {
+    return res.status(404).send('File not found');
+  }
   res.sendFile(path.join(__dirname, '../public/index.html'));
 });
 
