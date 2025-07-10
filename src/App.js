@@ -56,7 +56,9 @@ function App({ currentPath, navigate }) {
 
   const handleLogin = async (email) => {
     try {
-      const response = await window.apiRequest('POST', '/api/auth/login', { email });
+      console.log('Attempting login with email:', email);
+      const response = await window.apiRequest('POST', '/auth/login', { email });
+      console.log('Login response:', response);
       localStorage.setItem('wayzee_token', response.token);
       setUser(response.user);
       
@@ -64,7 +66,8 @@ function App({ currentPath, navigate }) {
         setOnboardingStep(1);
       }
     } catch (error) {
-      throw new Error('Login failed');
+      console.error('Login error details:', error);
+      throw new Error('Login failed: ' + error.message);
     }
   };
 

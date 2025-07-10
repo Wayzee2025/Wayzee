@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "id": "d1d804b4-1524-4ab5-82e9-0fdbaa3d5fe1",
+    "email": "test@example.com",
+    "createdAt": "2025-07-10T18:00:05.928Z",
+    "onboardingCompleted": false,
+    "subscriptionStatus": "trial",
+    "trialStartDate": "2025-07-10T18:00:05.928Z",
+    "trialEndDate": "2025-07-17T18:00:05.928Z"
+  }
+]

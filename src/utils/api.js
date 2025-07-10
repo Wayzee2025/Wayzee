@@ -18,10 +18,16 @@ async function apiRequest(method, endpoint, data = null) {
     config.body = JSON.stringify(data);
   }
 
-  const response = await fetch(`${API_BASE}${endpoint}`, config);
+  const url = `${API_BASE}${endpoint}`;
+  console.log('Making API request:', method, url, data);
+  
+  const response = await fetch(url, config);
+  
+  console.log('Response status:', response.status, response.statusText);
   
   if (!response.ok) {
     const errorData = await response.json().catch(() => ({}));
+    console.error('API Error:', errorData);
     throw new Error(errorData.error || 'Request failed');
   }
 
