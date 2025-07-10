@@ -120,6 +120,30 @@ router.post('/text', requireAuth, async (req, res) => {
   }
 });
 
+// Submit action journal entry
+router.post('/action', requireAuth, async (req, res) => {
+  try {
+    const { action } = req.body;
+    
+    if (!action || action.trim().length === 0) {
+      return res.status(400).json({ error: 'Action is required' });
+    }
+
+    const journalEntry = await createJournalEntry({
+      id: uuidv4(),
+      userId: req.user.id,
+      type: 'action',
+      action: action.trim(),
+      createdAt: new Date().toISOString()
+    });
+
+    res.json({ journalEntry });
+  } catch (error) {
+    console.error('Action journaling error:', error);
+    res.status(500).json({ error: 'Failed to save action entry' });
+  }
+});
+
 // Get user's journal entries
 router.get('/', requireAuth, async (req, res) => {
   try {
@@ -145,7 +169,7 @@ router.get('/', requireAuth, async (req, res) => {
 });
 
 // Toggle transcript visibility
-router.patch('/:entryId/transcript', requireAuth, async (req, res) => {
+router.patch('/:entryId/transcript-visibility', requireAuth, async (req, res) => {
   try {
     const { entryId } = req.params;
     const { visible } = req.body;

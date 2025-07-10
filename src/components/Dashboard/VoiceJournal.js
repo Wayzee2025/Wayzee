@@ -280,6 +280,15 @@ function VoiceJournal({ user }) {
                     )}
                   </div>
                 )}
+                
+                {entry.type === 'action' && (
+                  <div className="flex items-center space-x-2">
+                    <div className="text-green-500">
+                      <i className="fas fa-check-circle"></i>
+                    </div>
+                    <p className="text-sm text-gray-700">{entry.action}</p>
+                  </div>
+                )}
               </div>
             ))}
           </div>

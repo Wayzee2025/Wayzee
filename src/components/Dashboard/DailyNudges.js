@@ -5,8 +5,28 @@ function DailyNudges({ user }) {
   const [lastGenerated, setLastGenerated] = useState(null);
 
   useEffect(() => {
-    checkForTodaysNudge();
+    // Only generate nudge if user has been analyzed (has mood data and goal)
+    checkUserReadinessForNudge();
   }, []);
+
+  const checkUserReadinessForNudge = async () => {
+    try {
+      // Check if user has active goal and recent data
+      const [goalsResponse, journalResponse] = await Promise.all([
+        window.apiRequest('GET', '/goals'),
+        window.apiRequest('GET', '/journaling?limit=5')
+      ]);
+      
+      const hasActiveGoal = goalsResponse.goals.some(goal => goal.status === 'active');
+      const hasRecentActivity = journalResponse.entries.length > 0;
+      
+      if (hasActiveGoal && hasRecentActivity) {
+        checkForTodaysNudge();
+      }
+    } catch (error) {
+      console.error('Error checking user readiness:', error);
+    }
+  };
 
   const checkForTodaysNudge = () => {
     const today = new Date().toDateString();

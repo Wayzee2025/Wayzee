@@ -198,6 +198,9 @@ function App({ currentPath, navigate }) {
         {/* Goal Engine */}
         {React.createElement(window.GoalEngine, { user })}
         
+        {/* Today's Actions */}
+        {React.createElement(window.TodaysAction, { user })}
+        
         {/* Daily Nudges */}
         {React.createElement(window.DailyNudges, { user })}
       </main>

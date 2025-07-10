@@ -1,1 +1,23 @@
-[]
+[
+  {
+    "id": "7d7f8be1-e0a9-453b-bcb8-a49784fb4da7",
+    "goalId": "c59f8ebd-4b5d-4ada-92ef-90639663d5bc",
+    "text": "Research three local workshops or online courses in Novato, CA aligned with your interests.",
+    "completed": false,
+    "createdAt": "2025-07-10T18:17:48.570Z"
+  },
+  {
+    "id": "f206420f-8b6d-40bb-9960-b0e46c9f9153",
+    "goalId": "c59f8ebd-4b5d-4ada-92ef-90639663d5bc",
+    "text": "Set up informational interviews with two people working in unconventional fields.",
+    "completed": false,
+    "createdAt": "2025-07-10T18:17:48.571Z"
+  },
+  {
+    "id": "03e2c2ce-2dbd-461b-a5e6-73af83d495f5",
+    "goalId": "c59f8ebd-4b5d-4ada-92ef-90639663d5bc",
+    "text": "Dedicate one hour each week to explore a new skill or hobby related to a career path you're curious about.",
+    "completed": false,
+    "createdAt": "2025-07-10T18:17:48.572Z"
+  }
+]
