@@ -1,4 +1,4 @@
-export const CORE_VALUES = [
+const CORE_VALUES = [
   'Faith',
   'Personal Growth',
   'Discipline',
@@ -9,7 +9,7 @@ export const CORE_VALUES = [
   'Security & Stability'
 ];
 
-export const BLOCKERS = [
+const BLOCKERS = [
   'Overwhelm from social media',
   'Unrealistic expectations from social media',
   'Fear of failure',
@@ -22,7 +22,7 @@ export const BLOCKERS = [
   'Burnout or emotional fatigue'
 ];
 
-export const MOOD_EMOJIS = {
+const MOOD_EMOJIS = {
   happy: '😊',
   sad: '😔',
   anxious: '😰',
@@ -34,3 +34,8 @@ export const MOOD_EMOJIS = {
   uncertain: '🤔',
   grateful: '🙏'
 };
+
+// Make constants available globally
+window.CORE_VALUES = CORE_VALUES;
+window.BLOCKERS = BLOCKERS;
+window.MOOD_EMOJIS = MOOD_EMOJIS;

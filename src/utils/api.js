@@ -1,6 +1,6 @@
 const API_BASE = '/api';
 
-export async function apiRequest(method, endpoint, data = null) {
+async function apiRequest(method, endpoint, data = null) {
   const token = localStorage.getItem('wayzee_token');
   
   const config = {
@@ -27,3 +27,6 @@ export async function apiRequest(method, endpoint, data = null) {
 
   return response.json();
 }
+
+// Make apiRequest available globally
+window.apiRequest = apiRequest;

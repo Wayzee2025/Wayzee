@@ -1,5 +1,3 @@
-import App from './App.js';
-
 const { useState, useEffect } = React;
 
 // Simple router implementation
@@ -20,7 +18,7 @@ function Router() {
     setCurrentPath(path);
   };
 
-  return React.createElement(App, { currentPath, navigate });
+  return React.createElement(window.SimpleApp || window.App, { currentPath, navigate });
 }
 
 ReactDOM.render(React.createElement(Router), document.getElementById('root'));

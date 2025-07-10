@@ -89,7 +89,24 @@
     <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     
-    <!-- Load the main app -->
+    <!-- Load utility functions first -->
+    <script type="text/babel" src="/src/utils/api.js"></script>
+    <script type="text/babel" src="/src/utils/constants.js"></script>
+    
+    <!-- Load components -->
+    <script type="text/babel" src="/src/components/Onboarding/EmailSignup.js"></script>
+    <script type="text/babel" src="/src/components/Onboarding/LocationInput.js"></script>
+    <script type="text/babel" src="/src/components/Onboarding/ValueSelection.js"></script>
+    <script type="text/babel" src="/src/components/Onboarding/BlockerSelection.js"></script>
+    <script type="text/babel" src="/src/components/Dashboard/MoodTracker.js"></script>
+    <script type="text/babel" src="/src/components/Dashboard/VoiceJournal.js"></script>
+    <script type="text/babel" src="/src/components/Dashboard/GoalEngine.js"></script>
+    <script type="text/babel" src="/src/components/Dashboard/DailyNudges.js"></script>
+    <script type="text/babel" src="/src/components/Subscription/SubscriptionModal.js"></script>
+    <script type="text/babel" src="/src/components/Subscription/PaymentForm.js"></script>
+    
+    <!-- Load main app -->
+    <script type="text/babel" src="/src/SimpleApp.js"></script>
     <script type="text/babel" src="/src/index.js"></script>
 </body>
 </html>

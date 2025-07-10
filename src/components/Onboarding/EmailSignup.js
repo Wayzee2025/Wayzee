@@ -55,4 +55,5 @@ function EmailSignup({ onLogin }) {
   );
 }
 
-export default EmailSignup;
+// Make component available globally
+window.EmailSignup = EmailSignup;

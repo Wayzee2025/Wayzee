@@ -1,15 +1,3 @@
-import { useState, useEffect } from 'react';
-import EmailSignup from './components/Onboarding/EmailSignup.js';
-import LocationInput from './components/Onboarding/LocationInput.js';
-import ValueSelection from './components/Onboarding/ValueSelection.js';
-import BlockerSelection from './components/Onboarding/BlockerSelection.js';
-import MoodTracker from './components/Dashboard/MoodTracker.js';
-import VoiceJournal from './components/Dashboard/VoiceJournal.js';
-import GoalEngine from './components/Dashboard/GoalEngine.js';
-import DailyNudges from './components/Dashboard/DailyNudges.js';
-import SubscriptionModal from './components/Subscription/SubscriptionModal.js';
-import { apiRequest } from './utils/api.js';
-
 const { useState, useEffect } = React;
 
 function App({ currentPath, navigate }) {
@@ -38,7 +26,7 @@ function App({ currentPath, navigate }) {
 
   const loadUserData = async () => {
     try {
-      const response = await apiRequest('GET', '/api/auth/me');
+      const response = await window.apiRequest('GET', '/api/auth/me');
       setUser(response.user);
       
       if (!response.user.onboardingCompleted) {
@@ -54,7 +42,7 @@ function App({ currentPath, navigate }) {
 
   const checkSubscriptionStatus = async () => {
     try {
-      const response = await apiRequest('GET', '/api/subscription/status');
+      const response = await window.apiRequest('GET', '/api/subscription/status');
       setSubscriptionStatus(response);
       
       // Show subscription modal if trial ended and not subscribed
@@ -68,7 +56,7 @@ function App({ currentPath, navigate }) {
 
   const handleLogin = async (email) => {
     try {
-      const response = await apiRequest('POST', '/api/auth/login', { email });
+      const response = await window.apiRequest('POST', '/api/auth/login', { email });
       localStorage.setItem('wayzee_token', response.token);
       setUser(response.user);
       
@@ -82,7 +70,7 @@ function App({ currentPath, navigate }) {
 
   const handleOnboardingComplete = async (data) => {
     try {
-      const response = await apiRequest('POST', '/api/auth/complete-onboarding', data);
+      const response = await window.apiRequest('POST', '/api/auth/complete-onboarding', data);
       setUser(response.user);
       setOnboardingStep(0);
     } catch (error) {
@@ -168,7 +156,7 @@ function App({ currentPath, navigate }) {
             <h1 className="text-3xl font-bold text-gray-800 mb-2">Wayzee</h1>
             <p className="text-gray-600">Find clarity and purpose in your journey</p>
           </div>
-          <EmailSignup onLogin={handleLogin} />
+          {React.createElement(window.EmailSignup, { onLogin: handleLogin })}
         </div>
       </div>
     );
@@ -222,4 +210,5 @@ function App({ currentPath, navigate }) {
   );
 }
 
-export default App;
+// App component available globally
+window.App = App;
