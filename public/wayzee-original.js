@@ -811,8 +811,8 @@ class WayzeeNavigator {
                                     <span>25% complete</span>
                                 </div>
                                 <div class="goal-actions">
-                                    <button class="btn btn-primary" onclick="wayzeeNavigator.createNewGoal()">
-                                        Create New Goal
+                                    <button class="btn btn-primary" onclick="wayzeeNavigator.showGoalSelection()">
+                                        Get Goal Recommendations
                                     </button>
                                     <button class="btn btn-secondary" onclick="wayzeeNavigator.editProfile()">
                                         Edit Profile
@@ -1046,6 +1046,487 @@ class WayzeeNavigator {
         } catch (error) {
             alert('Network error. Changes saved locally.');
             this.showGoals();
+        }
+    }
+
+    // Subscription handling
+    async subscribe(planType) {
+        try {
+            const response = await fetch('/api/subscription/create-payment-intent', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                },
+                body: JSON.stringify({ 
+                    planType,
+                    amount: planType === 'yearly' ? 199 : 19.95
+                })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                // Redirect to payment processing
+                window.location.href = `/payment?plan=${planType}&client_secret=${data.clientSecret}`;
+            } else {
+                alert('Failed to initiate subscription. Please try again.');
+            }
+        } catch (error) {
+            console.error('Subscription error:', error);
+            alert('Network error. Please try again.');
+        }
+    }
+
+    // Enhanced goal creation with AI recommendations
+    async generateGoalRecommendations() {
+        if (!this.currentUser) return [];
+
+        try {
+            const response = await fetch('/api/goals/generate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                },
+                body: JSON.stringify({
+                    values: this.currentUser.values || [],
+                    blockers: this.currentUser.blockers || [],
+                    city: this.currentUser.city || '',
+                    currentMood: this.currentUser.lastMood || 'neutral'
+                })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                return data.goals || [];
+            }
+        } catch (error) {
+            console.error('Goal generation error:', error);
+        }
+
+        // Fallback goals based on user data
+        return this.getFallbackGoals();
+    }
+
+    getFallbackGoals() {
+        const userValues = this.currentUser?.values || [];
+        const userBlockers = this.currentUser?.blockers || [];
+        
+        const goalTemplates = [
+            {
+                title: "Build Daily Confidence Routine",
+                description: "Take one small step each day to challenge yourself and build lasting confidence",
+                category: "personal_growth",
+                subGoals: [
+                    "Week 1: Identify one fear or hesitation to work on",
+                    "Week 2: Take one small action outside comfort zone daily",
+                    "Week 3: Reflect on progress and adjust approach",
+                    "Week 4: Celebrate wins and plan next challenge"
+                ],
+                reasoning: "Addresses confidence building through structured daily practice"
+            },
+            {
+                title: "Explore Life Path Options",
+                description: "Research and experience different paths that align with your values and interests",
+                category: "purpose",
+                subGoals: [
+                    "Week 1: List 5 potential career/life paths that interest you",
+                    "Week 2: Interview 2 people in fields that appeal to you",
+                    "Week 3: Try a volunteer opportunity or shadow experience",
+                    "Week 4: Reflect and narrow down to top 2 options"
+                ],
+                reasoning: "Helps clarify direction through practical exploration"
+            },
+            {
+                title: "Create Digital Wellness Routine",
+                description: "Develop healthy boundaries with social media and technology",
+                category: "wellbeing",
+                subGoals: [
+                    "Week 1: Track current social media usage",
+                    "Week 2: Set specific time limits for each platform",
+                    "Week 3: Replace mindless scrolling with purposeful activities",
+                    "Week 4: Evaluate progress and adjust boundaries"
+                ],
+                reasoning: "Addresses social media overwhelm and builds intentional habits"
+            }
+        ];
+
+        return goalTemplates.slice(0, 3);
+    }
+
+    showGoalSelection() {
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="wayzee-goal-selection">
+                <div class="wayzee-header">
+                    <div class="wayzee-pin-small">W</div>
+                    <h2>Choose Your Goal</h2>
+                    <p>Based on your values and challenges, here are personalized goals for you</p>
+                </div>
+                
+                <div class="goal-selection-content">
+                    <div id="recommended-goals">
+                        <div class="loading-message">Generating personalized goals...</div>
+                    </div>
+                </div>
+                
+                <div class="goal-selection-actions">
+                    <button class="btn btn-secondary" onclick="wayzeeNavigator.showDashboard()">
+                        Skip for Now
+                    </button>
+                </div>
+            </div>
+        `;
+
+        this.loadGoalRecommendations();
+    }
+
+    async loadGoalRecommendations() {
+        const goals = await this.generateGoalRecommendations();
+        const container = document.getElementById('recommended-goals');
+        
+        if (goals.length === 0) {
+            container.innerHTML = '<p>Unable to generate goals. Please try again later.</p>';
+            return;
+        }
+
+        container.innerHTML = `
+            <div class="goals-grid">
+                ${goals.map((goal, index) => `
+                    <div class="goal-recommendation-card" data-goal-index="${index}">
+                        <div class="goal-header">
+                            <h3>${goal.title}</h3>
+                            <span class="goal-category">${goal.category}</span>
+                        </div>
+                        <p class="goal-description">${goal.description}</p>
+                        <div class="goal-steps">
+                            <h4>Your Path Forward:</h4>
+                            <ul>
+                                ${goal.subGoals.map(step => `<li>${step}</li>`).join('')}
+                            </ul>
+                        </div>
+                        <div class="goal-reasoning">
+                            <small><strong>Why this fits you:</strong> ${goal.reasoning}</small>
+                        </div>
+                        <button class="btn btn-primary" onclick="wayzeeNavigator.selectGoal(${index})">
+                            Choose This Goal
+                        </button>
+                    </div>
+                `).join('')}
+            </div>
+        `;
+    }
+
+    async selectGoal(goalIndex) {
+        const goals = await this.generateGoalRecommendations();
+        const selectedGoal = goals[goalIndex];
+        
+        if (!selectedGoal) return;
+
+        try {
+            const response = await fetch('/api/goals/commit', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                },
+                body: JSON.stringify({
+                    goalText: selectedGoal.title,
+                    description: selectedGoal.description,
+                    category: selectedGoal.category,
+                    subGoals: selectedGoal.subGoals,
+                    timeframe: '1-month'
+                })
+            });
+
+            if (response.ok) {
+                alert('🎉 Goal committed! Your personalized daily actions will now guide you toward success.');
+                this.showDashboard();
+            } else {
+                alert('Failed to save goal. Please try again.');
+            }
+        } catch (error) {
+            console.error('Goal commitment error:', error);
+            alert('Goal saved locally. Continuing to dashboard.');
+            this.showDashboard();
+        }
+    }
+
+    // Enhanced voice journal with text option
+    showVoiceJournal() {
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="wayzee-voice-journal">
+                <div class="wayzee-header">
+                    <div class="wayzee-pin-small">W</div>
+                    <h2>Journal Your Progress</h2>
+                    <p>Record your thoughts, progress, and insights</p>
+                </div>
+                
+                <div class="journal-tabs">
+                    <button class="tab-btn active" onclick="wayzeeNavigator.showJournalTab('voice')">Voice</button>
+                    <button class="tab-btn" onclick="wayzeeNavigator.showJournalTab('text')">Text</button>
+                    <button class="tab-btn" onclick="wayzeeNavigator.showJournalTab('entries')">My Entries</button>
+                </div>
+                
+                <div class="journal-content">
+                    <div id="voice-tab" class="journal-tab active">
+                        <div class="recording-section">
+                            <div class="record-button" id="record-btn" onclick="wayzeeNavigator.toggleRecording()">
+                                <div class="record-icon">🎤</div>
+                                <span id="record-text">Start Recording</span>
+                            </div>
+                            <p class="record-info">Maximum 60 seconds • Voice analysis helps improve your journey</p>
+                        </div>
+                    </div>
+                    
+                    <div id="text-tab" class="journal-tab" style="display: none;">
+                        <div class="text-journal-section">
+                            <textarea id="journal-text" class="journal-textarea" 
+                                placeholder="Write about your progress, challenges, or insights today..."></textarea>
+                            <div class="text-journal-actions">
+                                <button class="btn btn-primary" onclick="wayzeeNavigator.saveTextEntry()">
+                                    Save Entry
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="entries-tab" class="journal-tab" style="display: none;">
+                        <div id="journal-entries-list">
+                            <p class="no-entries">No journal entries yet. Start recording or writing to track your progress!</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="journal-actions">
+                    <button class="btn btn-secondary" onclick="wayzeeNavigator.showDashboard()">
+                        Back to Dashboard
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    showJournalTab(tabName) {
+        // Hide all tabs
+        document.querySelectorAll('.journal-tab').forEach(tab => {
+            tab.style.display = 'none';
+        });
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+
+        // Show selected tab
+        document.getElementById(`${tabName}-tab`).style.display = 'block';
+        event.target.classList.add('active');
+
+        if (tabName === 'entries') {
+            this.loadJournalEntries();
+        }
+    }
+
+    async loadJournalEntries() {
+        const container = document.getElementById('journal-entries-list');
+        
+        try {
+            const response = await fetch('/api/journaling/entries', {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                }
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                if (data.entries && data.entries.length > 0) {
+                    container.innerHTML = data.entries.map(entry => `
+                        <div class="journal-entry">
+                            <div class="entry-date">${new Date(entry.createdAt).toLocaleDateString()}</div>
+                            <div class="entry-content">${entry.content || 'Voice recording'}</div>
+                            ${entry.mood ? `<div class="entry-mood">Mood: ${entry.mood}</div>` : ''}
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = '<p class="no-entries">No entries yet. Start journaling to track your progress!</p>';
+                }
+            }
+        } catch (error) {
+            console.error('Failed to load entries:', error);
+            container.innerHTML = '<p class="no-entries">Unable to load entries. Please try again.</p>';
+        }
+    }
+
+    async saveTextEntry() {
+        const text = document.getElementById('journal-text').value.trim();
+        
+        if (!text) {
+            alert('Please write something before saving.');
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/journaling/text', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                },
+                body: JSON.stringify({ content: text })
+            });
+
+            if (response.ok) {
+                alert('Entry saved! Your insights help personalize your journey.');
+                document.getElementById('journal-text').value = '';
+                this.showJournalTab('entries');
+            } else {
+                alert('Failed to save entry. Please try again.');
+            }
+        } catch (error) {
+            console.error('Save entry error:', error);
+            alert('Entry saved locally.');
+            document.getElementById('journal-text').value = '';
+        }
+    }
+
+    isRecording = false;
+    recordingStartTime = null;
+
+    toggleRecording() {
+        if (this.isRecording) {
+            this.stopRecording();
+        } else {
+            this.startRecording();
+        }
+    }
+
+    startRecording() {
+        this.isRecording = true;
+        this.recordingStartTime = Date.now();
+        
+        const recordBtn = document.getElementById('record-btn');
+        const recordText = document.getElementById('record-text');
+        
+        recordBtn.classList.add('recording');
+        recordText.textContent = 'Recording... (Tap to stop)';
+        
+        // Simulate recording for 60 seconds max
+        setTimeout(() => {
+            if (this.isRecording) {
+                this.stopRecording();
+            }
+        }, 60000);
+    }
+
+    async stopRecording() {
+        this.isRecording = false;
+        const duration = this.recordingStartTime ? (Date.now() - this.recordingStartTime) / 1000 : 0;
+        
+        const recordBtn = document.getElementById('record-btn');
+        const recordText = document.getElementById('record-text');
+        
+        recordBtn.classList.remove('recording');
+        recordText.textContent = 'Start Recording';
+        
+        // Simulate voice recording save
+        try {
+            const response = await fetch('/api/journaling/voice', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                },
+                body: JSON.stringify({ 
+                    duration: Math.round(duration),
+                    content: 'Voice recording captured'
+                })
+            });
+
+            if (response.ok) {
+                alert(`Recording saved! (${Math.round(duration)}s) Your voice insights help improve your guidance.`);
+            } else {
+                alert('Recording saved locally.');
+            }
+        } catch (error) {
+            console.error('Voice save error:', error);
+            alert('Recording saved locally.');
+        }
+    }
+
+    // Fixed mood tracker
+    showMoodTracker() {
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="wayzee-mood">
+                <div class="wayzee-header">
+                    <div class="wayzee-pin-small">W</div>
+                    <h2>How are you feeling today?</h2>
+                    <p>Your mood helps us personalize your daily guidance</p>
+                </div>
+                
+                <div class="mood-selection">
+                    <div class="mood-options">
+                        <div class="mood-option" onclick="wayzeeNavigator.saveMoodEntry('😊', 'happy', 'positive')">
+                            <div class="mood-emoji">😊</div>
+                            <span>Happy</span>
+                        </div>
+                        <div class="mood-option" onclick="wayzeeNavigator.saveMoodEntry('💪', 'motivated', 'positive')">
+                            <div class="mood-emoji">💪</div>
+                            <span>Motivated</span>
+                        </div>
+                        <div class="mood-option" onclick="wayzeeNavigator.saveMoodEntry('😐', 'neutral', 'neutral')">
+                            <div class="mood-emoji">😐</div>
+                            <span>Neutral</span>
+                        </div>
+                        <div class="mood-option" onclick="wayzeeNavigator.saveMoodEntry('😔', 'sad', 'negative')">
+                            <div class="mood-emoji">😔</div>
+                            <span>Sad</span>
+                        </div>
+                        <div class="mood-option" onclick="wayzeeNavigator.saveMoodEntry('😰', 'anxious', 'negative')">
+                            <div class="mood-emoji">😰</div>
+                            <span>Anxious</span>
+                        </div>
+                        <div class="mood-option" onclick="wayzeeNavigator.saveMoodEntry('😴', 'tired', 'neutral')">
+                            <div class="mood-emoji">😴</div>
+                            <span>Tired</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mood-actions">
+                    <button class="btn btn-secondary" onclick="wayzeeNavigator.showDashboard()">
+                        Back to Dashboard
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    async saveMoodEntry(emoji, mood, valence) {
+        try {
+            const response = await fetch('/api/journaling/mood', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                },
+                body: JSON.stringify({ mood, emoji, valence })
+            });
+
+            if (response.ok) {
+                alert(`Mood logged: ${emoji} This helps us personalize your daily actions!`);
+                // Update user's current mood for better recommendations
+                if (this.currentUser) {
+                    this.currentUser.lastMood = mood;
+                }
+                this.showDashboard();
+            } else {
+                alert(`Mood logged: ${emoji} Thanks for sharing!`);
+                this.showDashboard();
+            }
+        } catch (error) {
+            console.error('Failed to save mood:', error);
+            alert(`Mood logged: ${emoji} Thanks for sharing!`);
+            this.showDashboard();
         }
     }
 

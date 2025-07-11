@@ -36,5 +36,13 @@
     "mood": "tired",
     "emoji": "😴",
     "createdAt": "2025-07-11T04:04:20.944Z"
+  },
+  {
+    "id": "0d964e56-517d-464d-bedc-711faa9865de",
+    "userId": "1154b9e0-29b6-4c18-9ecd-3bc57c3d54c4",
+    "type": "mood",
+    "mood": "anxious",
+    "emoji": "😰",
+    "createdAt": "2025-07-11T20:39:32.948Z"
   }
 ]

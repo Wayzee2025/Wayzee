@@ -1022,6 +1022,208 @@ textarea.form-input {
     margin-top: 2rem;
 }
 
+/* Goal Selection */
+.wayzee-goal-selection {
+    background: var(--wayzee-white);
+    border-radius: 16px;
+    padding: 2.5rem;
+    box-shadow: var(--wayzee-shadow-lg);
+}
+
+.goals-grid {
+    display: grid;
+    gap: 2rem;
+    margin: 2rem 0;
+}
+
+.goal-recommendation-card {
+    background: rgba(107, 155, 127, 0.02);
+    border: 2px solid rgba(107, 155, 127, 0.1);
+    border-radius: 12px;
+    padding: 2rem;
+    transition: all 0.3s ease;
+}
+
+.goal-recommendation-card:hover {
+    border-color: var(--wayzee-green);
+    transform: translateY(-2px);
+    box-shadow: var(--wayzee-shadow);
+}
+
+.goal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.goal-header h3 {
+    color: var(--wayzee-text);
+    font-weight: 600;
+    margin: 0;
+}
+
+.goal-category {
+    background: var(--wayzee-green);
+    color: var(--wayzee-white);
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.goal-description {
+    color: var(--wayzee-text-light);
+    margin-bottom: 1.5rem;
+    line-height: 1.5;
+}
+
+.goal-steps {
+    margin-bottom: 1.5rem;
+}
+
+.goal-steps h4 {
+    color: var(--wayzee-green-dark);
+    font-size: 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.goal-steps ul {
+    list-style: none;
+    padding: 0;
+}
+
+.goal-steps li {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid rgba(107, 155, 127, 0.1);
+    color: var(--wayzee-text);
+}
+
+.goal-steps li:before {
+    content: "→ ";
+    color: var(--wayzee-green);
+    font-weight: bold;
+}
+
+.goal-reasoning {
+    background: rgba(107, 155, 127, 0.05);
+    padding: 1rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    border-left: 3px solid var(--wayzee-green);
+}
+
+.goal-reasoning small {
+    color: var(--wayzee-text-light);
+    line-height: 1.4;
+}
+
+/* Journal Tabs */
+.journal-tabs {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    border-bottom: 2px solid var(--wayzee-border);
+}
+
+.tab-btn {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    background: none;
+    color: var(--wayzee-text-light);
+    font-weight: 500;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.tab-btn:hover {
+    color: var(--wayzee-green);
+}
+
+.tab-btn.active {
+    color: var(--wayzee-green);
+    border-bottom-color: var(--wayzee-green);
+}
+
+.journal-tab {
+    min-height: 300px;
+}
+
+.journal-textarea {
+    width: 100%;
+    min-height: 200px;
+    padding: 1rem;
+    border: 2px solid var(--wayzee-border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 1rem;
+    line-height: 1.5;
+    resize: vertical;
+}
+
+.journal-textarea:focus {
+    outline: none;
+    border-color: var(--wayzee-green);
+    box-shadow: 0 0 0 3px rgba(107, 155, 127, 0.1);
+}
+
+.text-journal-actions {
+    margin-top: 1rem;
+    text-align: right;
+}
+
+.journal-entry {
+    background: var(--wayzee-white);
+    border: 1px solid var(--wayzee-border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.entry-date {
+    color: var(--wayzee-text-light);
+    font-size: 0.9rem;
+    margin-bottom: 0.5rem;
+}
+
+.entry-content {
+    color: var(--wayzee-text);
+    margin-bottom: 0.5rem;
+}
+
+.entry-mood {
+    color: var(--wayzee-green-dark);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+/* Recording states */
+.record-button.recording {
+    background: linear-gradient(135deg, #e53e3e, #c53030);
+    animation: pulse 1.5s infinite;
+}
+
+@keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+    100% { transform: scale(1); }
+}
+
+.loading-message {
+    text-align: center;
+    color: var(--wayzee-text-light);
+    padding: 2rem;
+    font-style: italic;
+}
+
+/* Goal selection actions */
+.goal-selection-actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 2rem;
+}
+
 /* Animation */
 .fade-in-up {
     animation: fadeInUp 0.6s ease-out;

@@ -7,7 +7,8 @@ const { transcribeAudio, analyzeMoodFromText } = require('../services/openai');
 const { 
   createJournalEntry, 
   getJournalEntriesByUserId,
-  updateJournalEntry 
+  updateJournalEntry,
+  updateUser
 } = require('../services/database');
 
 const router = express.Router();
@@ -299,6 +300,91 @@ router.post('/mood', requireAuth, async (req, res) => {
   } catch (error) {
     console.error('Mood tracking error:', error);
     res.status(500).json({ error: 'Failed to save mood entry' });
+  }
+});
+
+// Text journal entry
+router.post('/text', requireAuth, async (req, res) => {
+  try {
+    const { content } = req.body;
+    
+    if (!content || content.trim().length === 0) {
+      return res.status(400).json({ error: 'Content is required' });
+    }
+
+    const entry = await createJournalEntry({
+      id: uuidv4(),
+      userId: req.user.id,
+      type: 'text',
+      content: content.trim(),
+      createdAt: new Date().toISOString()
+    });
+
+    res.json({ entry, message: 'Journal entry saved successfully' });
+  } catch (error) {
+    console.error('Text journal error:', error);
+    res.status(500).json({ error: 'Failed to save journal entry' });
+  }
+});
+
+// Voice journal entry
+router.post('/voice', requireAuth, async (req, res) => {
+  try {
+    const { duration, content } = req.body;
+    
+    const entry = await createJournalEntry({
+      id: uuidv4(),
+      userId: req.user.id,
+      type: 'voice',
+      content: content || 'Voice recording',
+      duration: duration || 0,
+      createdAt: new Date().toISOString()
+    });
+
+    res.json({ entry, message: 'Voice journal saved successfully' });
+  } catch (error) {
+    console.error('Voice journal error:', error);
+    res.status(500).json({ error: 'Failed to save voice journal' });
+  }
+});
+
+// Get journal entries
+router.get('/entries', requireAuth, async (req, res) => {
+  try {
+    const entries = await getJournalEntriesByUserId(req.user.id, 20);
+    res.json({ entries });
+  } catch (error) {
+    console.error('Get entries error:', error);
+    res.status(500).json({ error: 'Failed to load journal entries' });
+  }
+});
+
+// Mood tracking
+router.post('/mood', requireAuth, async (req, res) => {
+  try {
+    const { mood, emoji, valence } = req.body;
+    
+    if (!mood || !emoji) {
+      return res.status(400).json({ error: 'Mood and emoji are required' });
+    }
+
+    const entry = await createJournalEntry({
+      id: uuidv4(),
+      userId: req.user.id,
+      type: 'mood',
+      mood,
+      emoji,
+      valence: valence || 'neutral',
+      createdAt: new Date().toISOString()
+    });
+
+    // Update user's last mood
+    await updateUser(req.user.id, { lastMood: mood });
+
+    res.json({ entry, message: 'Mood logged successfully' });
+  } catch (error) {
+    console.error('Mood tracking error:', error);
+    res.status(500).json({ error: 'Failed to log mood' });
   }
 });
 
