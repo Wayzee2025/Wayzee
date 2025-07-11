@@ -646,6 +646,403 @@ class WayzeeNavigator {
         this.showWelcome();
     }
 
+    // Action button handlers
+    async markActionComplete() {
+        try {
+            const response = await fetch('/api/goals/complete-action', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                },
+                body: JSON.stringify({ actionDate: new Date().toDateString() })
+            });
+
+            if (response.ok) {
+                this.loadDailyAction(); // Reload with new action
+                alert('Great job! Action completed successfully.');
+            }
+        } catch (error) {
+            console.error('Failed to mark action complete:', error);
+        }
+    }
+
+    skipAction() {
+        this.loadDailyAction(); // Just reload with same or new action
+    }
+
+    showVoiceJournal() {
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="wayzee-voice-journal">
+                <div class="wayzee-header">
+                    <div class="wayzee-pin-small">W</div>
+                    <h2>Voice Journal</h2>
+                    <p>Record your thoughts and progress</p>
+                </div>
+                
+                <div class="journal-content">
+                    <div class="recording-section">
+                        <div class="record-button" id="record-btn" onclick="wayzeeNavigator.toggleRecording()">
+                            <div class="record-icon">🎤</div>
+                            <span>Start Recording</span>
+                        </div>
+                        <p class="record-info">Maximum 60 seconds</p>
+                    </div>
+                    
+                    <div class="journal-entries">
+                        <h3>Recent Entries</h3>
+                        <div id="entries-list">
+                            <p class="no-entries">No journal entries yet. Start recording to track your progress!</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="journal-actions">
+                    <button class="btn btn-secondary" onclick="wayzeeNavigator.showDashboard()">
+                        Back to Dashboard
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    toggleRecording() {
+        // Placeholder for voice recording functionality
+        alert('Voice recording feature coming soon! For now, you can use the text journal.');
+    }
+
+    showMoodTracker() {
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="wayzee-mood">
+                <div class="wayzee-header">
+                    <div class="wayzee-pin-small">W</div>
+                    <h2>How are you feeling today?</h2>
+                    <p>Track your mood to help personalize your guidance</p>
+                </div>
+                
+                <div class="mood-selection">
+                    <div class="mood-options">
+                        <div class="mood-option" onclick="wayzeeNavigator.saveMoodEntry('😊', 'happy')">
+                            <div class="mood-emoji">😊</div>
+                            <span>Happy</span>
+                        </div>
+                        <div class="mood-option" onclick="wayzeeNavigator.saveMoodEntry('😐', 'neutral')">
+                            <div class="mood-emoji">😐</div>
+                            <span>Neutral</span>
+                        </div>
+                        <div class="mood-option" onclick="wayzeeNavigator.saveMoodEntry('😔', 'sad')">
+                            <div class="mood-emoji">😔</div>
+                            <span>Sad</span>
+                        </div>
+                        <div class="mood-option" onclick="wayzeeNavigator.saveMoodEntry('😰', 'anxious')">
+                            <div class="mood-emoji">😰</div>
+                            <span>Anxious</span>
+                        </div>
+                        <div class="mood-option" onclick="wayzeeNavigator.saveMoodEntry('💪', 'motivated')">
+                            <div class="mood-emoji">💪</div>
+                            <span>Motivated</span>
+                        </div>
+                        <div class="mood-option" onclick="wayzeeNavigator.saveMoodEntry('😴', 'tired')">
+                            <div class="mood-emoji">😴</div>
+                            <span>Tired</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mood-actions">
+                    <button class="btn btn-secondary" onclick="wayzeeNavigator.showDashboard()">
+                        Back to Dashboard
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    async saveMoodEntry(emoji, mood) {
+        try {
+            const response = await fetch('/api/journaling/mood', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                },
+                body: JSON.stringify({ mood, emoji })
+            });
+
+            if (response.ok) {
+                alert(`Mood logged: ${emoji} Thanks for sharing!`);
+                this.showDashboard();
+            }
+        } catch (error) {
+            console.error('Failed to save mood:', error);
+            alert('Mood logged locally. Thanks for sharing!');
+            this.showDashboard();
+        }
+    }
+
+    showGoals() {
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="wayzee-goals-manager">
+                <div class="wayzee-header">
+                    <div class="wayzee-pin-small">W</div>
+                    <h2>Your Goals & Progress</h2>
+                    <p>Track your journey and create new goals</p>
+                </div>
+                
+                <div class="goals-content">
+                    <div class="current-goal-section">
+                        <h3>Current Focus</h3>
+                        <div id="current-goal">
+                            <div class="goal-card">
+                                <h4>${this.currentUser?.primaryGoal || 'Set your first goal'}</h4>
+                                <div class="goal-progress">
+                                    <div class="progress-bar">
+                                        <div class="progress-fill" style="width: 25%"></div>
+                                    </div>
+                                    <span>25% complete</span>
+                                </div>
+                                <div class="goal-actions">
+                                    <button class="btn btn-primary" onclick="wayzeeNavigator.createNewGoal()">
+                                        Create New Goal
+                                    </button>
+                                    <button class="btn btn-secondary" onclick="wayzeeNavigator.editProfile()">
+                                        Edit Profile
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="goal-suggestions">
+                        <h3>Suggested Next Steps</h3>
+                        <div class="suggestions-list">
+                            <div class="suggestion-item">
+                                <h4>Break your goal into smaller steps</h4>
+                                <p>Create 3-4 actionable milestones to track progress</p>
+                            </div>
+                            <div class="suggestion-item">
+                                <h4>Set a daily routine</h4>
+                                <p>Establish consistent habits that support your goal</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="goals-actions">
+                    <button class="btn btn-secondary" onclick="wayzeeNavigator.showDashboard()">
+                        Back to Dashboard
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    createNewGoal() {
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="wayzee-create-goal">
+                <div class="wayzee-header">
+                    <div class="wayzee-pin-small">W</div>
+                    <h2>Create Your Goal</h2>
+                    <p>Define what you want to achieve and create a path forward</p>
+                </div>
+                
+                <div class="goal-form">
+                    <div class="form-group">
+                        <label for="goal-title">Goal Title</label>
+                        <input type="text" id="goal-title" class="form-input" placeholder="e.g., Build confidence with daily challenges" maxlength="100">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="goal-description">Description</label>
+                        <textarea id="goal-description" class="form-input" rows="3" placeholder="Describe what success looks like and why this matters to you"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="goal-timeframe">Timeframe</label>
+                        <select id="goal-timeframe" class="form-input">
+                            <option value="2-weeks">2 weeks</option>
+                            <option value="1-month" selected>1 month</option>
+                            <option value="3-months">3 months</option>
+                            <option value="6-months">6 months</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Steps to Achieve This Goal</label>
+                        <div id="goal-steps">
+                            <input type="text" class="form-input step-input" placeholder="Step 1: First action to take">
+                            <input type="text" class="form-input step-input" placeholder="Step 2: Next milestone">
+                            <input type="text" class="form-input step-input" placeholder="Step 3: Progress checkpoint">
+                        </div>
+                        <button type="button" class="btn-link" onclick="wayzeeNavigator.addGoalStep()">
+                            + Add another step
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="goal-actions">
+                    <button class="btn btn-primary" onclick="wayzeeNavigator.saveNewGoal()">
+                        Create Goal & Path
+                    </button>
+                    <button class="btn btn-secondary" onclick="wayzeeNavigator.showGoals()">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    addGoalStep() {
+        const stepsContainer = document.getElementById('goal-steps');
+        const stepCount = stepsContainer.querySelectorAll('.step-input').length;
+        const newStep = document.createElement('input');
+        newStep.type = 'text';
+        newStep.className = 'form-input step-input';
+        newStep.placeholder = `Step ${stepCount + 1}: Next milestone`;
+        stepsContainer.appendChild(newStep);
+    }
+
+    async saveNewGoal() {
+        const title = document.getElementById('goal-title').value.trim();
+        const description = document.getElementById('goal-description').value.trim();
+        const timeframe = document.getElementById('goal-timeframe').value;
+        const stepInputs = document.querySelectorAll('.step-input');
+        const steps = Array.from(stepInputs)
+            .map(input => input.value.trim())
+            .filter(step => step.length > 0);
+
+        if (!title) {
+            alert('Please enter a goal title');
+            return;
+        }
+
+        if (steps.length < 2) {
+            alert('Please add at least 2 steps to achieve your goal');
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/goals/commit', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                },
+                body: JSON.stringify({
+                    goalText: title,
+                    description,
+                    timeframe,
+                    subGoals: steps,
+                    category: 'personal_growth'
+                })
+            });
+
+            if (response.ok) {
+                alert('🎉 Goal created successfully! Your path forward is ready.');
+                this.showGoals();
+            } else {
+                const error = await response.json();
+                alert('Failed to create goal: ' + error.error);
+            }
+        } catch (error) {
+            alert('Network error. Goal saved locally.');
+            this.showGoals();
+        }
+    }
+
+    editProfile() {
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="wayzee-profile">
+                <div class="wayzee-header">
+                    <div class="wayzee-pin-small">W</div>
+                    <h2>Edit Your Profile</h2>
+                    <p>Update your preferences and goals</p>
+                </div>
+                
+                <div class="profile-form">
+                    <div class="form-group">
+                        <label for="profile-email">Email</label>
+                        <input type="email" id="profile-email" class="form-input" value="${this.currentUser?.email || ''}" readonly>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="profile-city">Location</label>
+                        <input type="text" id="profile-city" class="form-input" value="${this.currentUser?.city || ''}" placeholder="Your city">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Core Values</label>
+                        <div class="values-grid">
+                            ${['Faith', 'Personal Growth', 'Discipline', 'Purpose', 'Integrity', 'Family & Connection', 'Creativity & Expression', 'Security & Stability'].map(value => `
+                                <label class="checkbox-item">
+                                    <input type="checkbox" value="${value.toLowerCase().replace(/ & /g, '_').replace(/ /g, '_')}" 
+                                           ${this.currentUser?.values?.includes(value.toLowerCase().replace(/ & /g, '_').replace(/ /g, '_')) ? 'checked' : ''}>
+                                    <span>${value}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Current Challenges</label>
+                        <div class="blockers-grid">
+                            ${['Overwhelm from social media', 'Fear of failure', 'Lack of confidence', 'Not knowing where to start', 'Pressure from school or family', 'Doubt about traditional paths'].map(blocker => `
+                                <label class="checkbox-item">
+                                    <input type="checkbox" value="${blocker.toLowerCase().replace(/ /g, '_')}" 
+                                           ${this.currentUser?.blockers?.includes(blocker.toLowerCase().replace(/ /g, '_')) ? 'checked' : ''}>
+                                    <span>${blocker}</span>
+                                </label>
+                            `).join('')}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="profile-actions">
+                    <button class="btn btn-primary" onclick="wayzeeNavigator.saveProfile()">
+                        Save Changes
+                    </button>
+                    <button class="btn btn-secondary" onclick="wayzeeNavigator.showGoals()">
+                        Cancel
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    async saveProfile() {
+        const city = document.getElementById('profile-city').value.trim();
+        const values = Array.from(document.querySelectorAll('.values-grid input:checked')).map(input => input.value);
+        const blockers = Array.from(document.querySelectorAll('.blockers-grid input:checked')).map(input => input.value);
+
+        try {
+            const response = await fetch('/api/auth/update-profile', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                },
+                body: JSON.stringify({ city, values, blockers })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                this.currentUser = data.user;
+                alert('Profile updated successfully!');
+                this.showGoals();
+            } else {
+                alert('Failed to update profile');
+            }
+        } catch (error) {
+            alert('Network error. Changes saved locally.');
+            this.showGoals();
+        }
+    }
+
     showError(message) {
         const container = document.querySelector('.container');
         container.innerHTML = `

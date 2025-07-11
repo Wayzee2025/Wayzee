@@ -783,6 +783,245 @@ body {
     }
 }
 
+/* Goals Manager */
+.wayzee-goals-manager,
+.wayzee-create-goal,
+.wayzee-profile,
+.wayzee-voice-journal,
+.wayzee-mood {
+    background: var(--wayzee-white);
+    border-radius: 16px;
+    padding: 2.5rem;
+    box-shadow: var(--wayzee-shadow-lg);
+}
+
+.goal-card {
+    background: rgba(107, 155, 127, 0.05);
+    border: 1px solid rgba(107, 155, 127, 0.2);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.goal-card h4 {
+    color: var(--wayzee-text);
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+
+.goal-progress {
+    margin-bottom: 1.5rem;
+}
+
+.goal-progress .progress-bar {
+    width: 100%;
+    height: 10px;
+    background: var(--wayzee-border);
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 0.5rem;
+}
+
+.goal-progress .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--wayzee-green), var(--wayzee-green-dark));
+    border-radius: 5px;
+    transition: width 0.3s ease;
+}
+
+.goal-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.suggestions-list {
+    display: grid;
+    gap: 1rem;
+}
+
+.suggestion-item {
+    background: var(--wayzee-white);
+    border: 1px solid var(--wayzee-border);
+    border-radius: 8px;
+    padding: 1.5rem;
+}
+
+.suggestion-item h4 {
+    color: var(--wayzee-green-dark);
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.suggestion-item p {
+    color: var(--wayzee-text-light);
+    margin: 0;
+}
+
+/* Form Styles */
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    display: block;
+    font-weight: 600;
+    color: var(--wayzee-text);
+    margin-bottom: 0.5rem;
+}
+
+.form-input {
+    width: 100%;
+    padding: 0.875rem 1rem;
+    border: 2px solid var(--wayzee-border);
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+    background: var(--wayzee-white);
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: var(--wayzee-green);
+    box-shadow: 0 0 0 3px rgba(107, 155, 127, 0.1);
+}
+
+textarea.form-input {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.step-input {
+    margin-bottom: 0.5rem;
+}
+
+/* Profile editing */
+.values-grid,
+.blockers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+}
+
+.checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    background: rgba(107, 155, 127, 0.02);
+    border: 1px solid rgba(107, 155, 127, 0.1);
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+}
+
+.checkbox-item:hover {
+    background: rgba(107, 155, 127, 0.05);
+}
+
+.checkbox-item input[type="checkbox"] {
+    margin: 0;
+}
+
+/* Voice Journal */
+.recording-section {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+
+.record-button {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 2rem;
+    background: linear-gradient(135deg, var(--wayzee-green), var(--wayzee-green-dark));
+    color: var(--wayzee-white);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+    min-width: 120px;
+    min-height: 120px;
+    justify-content: center;
+}
+
+.record-button:hover {
+    transform: scale(1.05);
+}
+
+.record-icon {
+    font-size: 2rem;
+}
+
+.record-info {
+    color: var(--wayzee-text-light);
+    margin-top: 1rem;
+}
+
+.journal-entries h3 {
+    color: var(--wayzee-text);
+    margin-bottom: 1rem;
+}
+
+.no-entries {
+    color: var(--wayzee-text-light);
+    text-align: center;
+    padding: 2rem;
+    background: rgba(107, 155, 127, 0.02);
+    border-radius: 8px;
+}
+
+/* Mood Tracker */
+.mood-selection {
+    margin: 2rem 0;
+}
+
+.mood-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 1rem;
+}
+
+.mood-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1.5rem;
+    background: var(--wayzee-white);
+    border: 2px solid var(--wayzee-border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.mood-option:hover {
+    border-color: var(--wayzee-green);
+    background: rgba(107, 155, 127, 0.02);
+    transform: translateY(-2px);
+}
+
+.mood-emoji {
+    font-size: 2.5rem;
+}
+
+.mood-option span {
+    font-weight: 600;
+    color: var(--wayzee-text);
+}
+
+/* Action buttons groups */
+.journal-actions,
+.mood-actions,
+.goals-actions,
+.profile-actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    margin-top: 2rem;
+}
+
 /* Animation */
 .fade-in-up {
     animation: fadeInUp 0.6s ease-out;

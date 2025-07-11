@@ -75,5 +75,49 @@
       "Burnout or emotional fatigue"
     ],
     "onboardingCompletedAt": "2025-07-11T04:03:29.620Z"
+  },
+  {
+    "id": "e14ad2e6-69c3-490c-bb01-50d6999a401d",
+    "email": "Tobias.Harting@gmail.com",
+    "createdAt": "2025-07-11T17:31:30.204Z",
+    "onboardingCompleted": true,
+    "subscriptionStatus": "trial",
+    "trialStartDate": "2025-07-11T17:31:30.204Z",
+    "trialEndDate": "2025-07-18T17:31:30.204Z",
+    "assessmentData": null,
+    "city": "Novato, ca",
+    "values": [
+      "family_connection",
+      "creativity",
+      "personal_growth"
+    ],
+    "blockers": [
+      "lack_of_confidence",
+      "school_family_pressure",
+      "not_knowing_where_to_start"
+    ],
+    "onboardingCompletedAt": "2025-07-11T17:33:46.147Z"
+  },
+  {
+    "id": "68297027-dbfc-4207-b3fa-dbb5a0617f0a",
+    "email": "t@t1.com",
+    "createdAt": "2025-07-11T20:31:45.881Z",
+    "onboardingCompleted": true,
+    "subscriptionStatus": "trial",
+    "trialStartDate": "2025-07-11T20:31:45.881Z",
+    "trialEndDate": "2025-07-18T20:31:45.881Z",
+    "assessmentData": null,
+    "city": "Petaluma, CA",
+    "values": [
+      "purpose",
+      "personal_growth",
+      "security"
+    ],
+    "blockers": [
+      "not_knowing_where_to_start",
+      "school_family_pressure",
+      "lack_of_confidence"
+    ],
+    "onboardingCompletedAt": "2025-07-11T20:32:26.517Z"
   }
 ]

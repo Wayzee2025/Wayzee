@@ -164,5 +164,23 @@ router.post('/logout', requireAuth, (req, res) => {
   res.json({ message: 'Logged out successfully' });
 });
 
+// Update user profile
+router.post('/update-profile', requireAuth, async (req, res) => {
+  try {
+    const { city, values, blockers } = req.body;
+    
+    const updates = {};
+    if (city) updates.city = city;
+    if (values) updates.values = values;
+    if (blockers) updates.blockers = blockers;
+    
+    const updatedUser = await updateUser(req.user.id, updates);
+    res.json({ user: updatedUser });
+  } catch (error) {
+    console.error('Profile update error:', error);
+    res.status(500).json({ error: 'Failed to update profile' });
+  }
+});
+
 module.exports = router;
 module.exports.requireAuth = requireAuth;

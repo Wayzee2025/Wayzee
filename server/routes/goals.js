@@ -8,7 +8,9 @@ const {
   updateGoal,
   getGoalById,
   createSubGoal,
-  updateSubGoal
+  updateSubGoal,
+  getUserById,
+  updateUser
 } = require('../services/database');
 
 const router = express.Router();
@@ -208,6 +210,26 @@ router.get('/daily-action', requireAuth, async (req, res) => {
       motivation: "Gratitude builds resilience and helps clarify what truly matters to you",
       opportunity: null
     });
+  }
+});
+
+// Complete action endpoint
+router.post('/complete-action', requireAuth, async (req, res) => {
+  try {
+    const { actionDate } = req.body;
+    
+    // Track completed action in user's progress
+    const user = await getUserById(req.user.id);
+    const updates = {
+      lastActionDate: actionDate,
+      totalActionsCompleted: (user.totalActionsCompleted || 0) + 1
+    };
+    
+    await updateUser(req.user.id, updates);
+    res.json({ message: 'Action completed successfully' });
+  } catch (error) {
+    console.error('Action completion error:', error);
+    res.status(500).json({ error: 'Failed to complete action' });
   }
 });
 
