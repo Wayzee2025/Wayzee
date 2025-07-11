@@ -44,5 +44,13 @@
     "mood": "anxious",
     "emoji": "😰",
     "createdAt": "2025-07-11T20:39:32.948Z"
+  },
+  {
+    "id": "ec51eed7-b901-4768-b0e9-589a9baa6ba0",
+    "userId": "1154b9e0-29b6-4c18-9ecd-3bc57c3d54c4",
+    "type": "mood",
+    "mood": "anxious",
+    "emoji": "😰",
+    "createdAt": "2025-07-11T20:53:24.357Z"
   }
 ]

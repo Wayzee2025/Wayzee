@@ -9,47 +9,103 @@ const openai = new OpenAI({
 // Generate personalized goals based on user data
 async function generatePersonalizedGoals(userData) {
   try {
-    const prompt = `You are an AI coach helping users find clarity and direction. Generate 2-3 personalized goals for this user.
-
-User Data:
-- Values: ${userData.values.join(', ')}
-- Blockers: ${userData.blockers.join(', ')}
-- City: ${userData.city}
-- Current Mood: ${userData.currentMood || 'Not specified'}
-- Recent Journal Insights: ${userData.recentJournalEntries.join('. ') || 'None'}
-
-Guidelines:
-- Goals should be achievable within 2-4 weeks
-- Address their specific blockers
-- Align with their selected values
-- Include actionable steps
-- Use supportive, non-judgmental tone
-- Consider their location for relevant opportunities
-
-Return JSON with this structure:
-{
-  "goals": [
-    {
-      "title": "Goal title",
-      "description": "Detailed description",
-      "category": "personal_growth|creativity|relationships|purpose|wellbeing",
-      "subGoals": ["Sub-goal 1", "Sub-goal 2", "Sub-goal 3"],
-      "reasoning": "Why this goal fits their values and addresses their blockers"
+    if (!process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY === 'sk-default-key') {
+      console.log('OpenAI API key not configured, using fallback goals');
+      return null;
     }
-  ]
-}`;
+
+    const prompt = `You are a life coach for young adults. Generate exactly 3 personalized, actionable goals based on this user profile.
+
+**User Profile:**
+- Values: ${userData.values?.join(', ') || 'personal growth, purpose'}
+- Main Challenges: ${userData.blockers?.join(', ') || 'unclear direction, lack of confidence'}
+- Location: ${userData.city || 'Not specified'}
+- Current Mood: ${userData.currentMood || 'neutral'}
+- Age: ${userData.age || '22'} years old
+
+**Requirements:**
+- Goals must be specific, measurable, achievable in 4-8 weeks
+- Each goal should directly address their challenges while building on their values
+- Include detailed weekly breakdown and daily actionable steps
+- Make goals feel personal and relevant to their current life situation
+
+**Return valid JSON array only:**
+[
+  {
+    "title": "Specific goal title addressing main blocker",
+    "description": "Clear 2-3 sentence description of what they'll achieve",
+    "category": "confidence|purpose|wellbeing|relationships|career|life_skills",
+    "timeframe": "X weeks",
+    "subGoals": [
+      "Week 1: Specific measurable first step",
+      "Week 2: Building on week 1 progress", 
+      "Week 3: Intermediate milestone",
+      "Week 4: Final achievement and reflection"
+    ],
+    "dailyActions": [
+      "Daily habit 1 (5-15 minutes)",
+      "Daily habit 2 (practical action)",
+      "Daily reflection activity"
+    ],
+    "reasoning": "Explain exactly why this goal addresses their blocker [X] and aligns with their value [Y]"
+  }
+]
+
+Generate 3 distinctly different goals that progressively build confidence and direction.`;
 
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [{ role: "user", content: prompt }],
-      response_format: { type: "json_object" },
-      max_tokens: 1500
+      temperature: 0.7,
+      max_tokens: 2500
     });
 
-    return JSON.parse(response.choices[0].message.content);
+    const content = response.choices[0]?.message?.content?.trim();
+    if (!content) return null;
+
+    // Parse the JSON response
+    let goals;
+    try {
+      goals = JSON.parse(content);
+    } catch (parseError) {
+      // Try to extract JSON array from the response
+      const jsonMatch = content.match(/\[[\s\S]*\]/);
+      if (jsonMatch) {
+        goals = JSON.parse(jsonMatch[0]);
+      } else {
+        console.log('No valid JSON found in AI response');
+        return null;
+      }
+    }
+
+    // Validate and format
+    if (!Array.isArray(goals) || goals.length === 0) {
+      console.log('Invalid goals array from AI');
+      return null;
+    }
+
+    // Ensure exactly 3 well-formed goals
+    const validGoals = goals.slice(0, 3).map((goal, index) => ({
+      title: goal.title || `Personalized Goal ${index + 1}`,
+      description: goal.description || 'A goal designed specifically for your growth',
+      category: goal.category || 'personal_growth',
+      timeframe: goal.timeframe || '4 weeks',
+      subGoals: Array.isArray(goal.subGoals) && goal.subGoals.length > 0 
+        ? goal.subGoals 
+        : [`Week 1: Begin foundation work`, `Week 2: Build momentum`, `Week 3: Deepen practice`, `Week 4: Integrate and reflect`],
+      dailyActions: Array.isArray(goal.dailyActions) && goal.dailyActions.length > 0
+        ? goal.dailyActions
+        : [`Take one small step toward this goal daily`, `Reflect on today's progress`],
+      reasoning: goal.reasoning || `This goal aligns with your values and addresses your current challenges.`,
+      isAIGenerated: true
+    }));
+
+    console.log(`Generated ${validGoals.length} AI-powered personalized goals`);
+    return validGoals;
+
   } catch (error) {
-    console.error('Goal generation error:', error);
-    throw new Error('Failed to generate personalized goals');
+    console.error('OpenAI goal generation failed:', error.message);
+    return null;
   }
 }
 

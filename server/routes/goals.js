@@ -18,28 +18,201 @@ const router = express.Router();
 // Generate AI-powered goals
 router.post('/generate', requireAuth, async (req, res) => {
   try {
-    const { currentMood, recentJournalEntries } = req.body;
+    const { values, blockers, city, currentMood, recentJournalEntries } = req.body;
     
-    if (!req.user.values || !req.user.blockers) {
-      return res.status(400).json({ 
-        error: 'User must complete onboarding first' 
-      });
+    // Use provided data or fallback to user profile
+    const userData = {
+      values: values || req.user.values || [],
+      blockers: blockers || req.user.blockers || [],
+      city: city || req.user.city || '',
+      currentMood: currentMood || 'neutral',
+      recentJournalEntries: recentJournalEntries || [],
+      age: req.user.age || 22
+    };
+
+    // Always try AI generation first
+    let goals = null;
+    try {
+      goals = await generatePersonalizedGoals(userData);
+    } catch (aiError) {
+      console.log('AI goal generation failed, using smart fallback:', aiError.message);
     }
 
-    const goals = await generatePersonalizedGoals({
-      values: req.user.values,
-      blockers: req.user.blockers,
-      city: req.user.city,
-      currentMood,
-      recentJournalEntries: recentJournalEntries || []
-    });
+    // If AI fails, use intelligent fallback based on user data
+    if (!goals || goals.length === 0) {
+      goals = getSmartFallbackGoals(userData);
+    }
 
-    res.json({ goals });
+    res.json({ 
+      goals: goals.slice(0, 3), // Always return exactly 3 goals
+      isAIGenerated: goals.length > 0 && goals[0].isAIGenerated !== false
+    });
   } catch (error) {
     console.error('Goal generation error:', error);
-    res.status(500).json({ error: 'Failed to generate goals' });
+    
+    // Final fallback
+    const fallbackGoals = getSmartFallbackGoals({
+      values: req.body.values || [],
+      blockers: req.body.blockers || [],
+      currentMood: req.body.currentMood || 'neutral'
+    });
+    
+    res.json({ 
+      goals: fallbackGoals.slice(0, 3),
+      isAIGenerated: false
+    });
   }
 });
+
+// Smart fallback goal generation based on user inputs
+function getSmartFallbackGoals(userData) {
+  const { values = [], blockers = [], currentMood = 'neutral', city = '' } = userData;
+  
+  const goalTemplates = [
+    {
+      title: "Build Daily Confidence & Self-Worth",
+      description: "Develop unshakeable confidence through small daily wins and positive self-reflection practices",
+      category: "confidence",
+      priority: "high",
+      timeframe: "4 weeks",
+      subGoals: [
+        "Week 1: Identify and challenge 3 negative self-beliefs",
+        "Week 2: Complete one confidence-building activity daily",
+        "Week 3: Practice assertive communication in low-stakes situations", 
+        "Week 4: Celebrate progress and set bigger confidence goals"
+      ],
+      dailyActions: [
+        "Write down one thing you did well today",
+        "Do something slightly outside your comfort zone",
+        "Practice power posture for 2 minutes",
+        "Give yourself one genuine compliment"
+      ],
+      reasoning: "Perfect for building the self-confidence needed to pursue bigger life goals",
+      isAIGenerated: false,
+      targetBlockers: ['lack of confidence', 'fear of failure', 'self doubt', 'imposter syndrome'],
+      alignedValues: ['personal growth', 'self improvement', 'confidence', 'courage']
+    },
+    {
+      title: "Discover Your Life Direction Through Exploration",
+      description: "Systematically explore different life paths through research, conversations, and hands-on experiences",
+      category: "purpose", 
+      priority: "high",
+      timeframe: "6 weeks",
+      subGoals: [
+        "Week 1-2: List 10 potential career/life paths that spark interest",
+        "Week 3-4: Interview 3 professionals in your top fields of interest",
+        "Week 5: Try hands-on experience (volunteering, shadowing, project)",
+        "Week 6: Reflect and create action plan for top 2 options"
+      ],
+      dailyActions: [
+        "Research one career path for 20 minutes",
+        "Reach out to one professional for informational interview",
+        "Read industry news or success stories",
+        "Journal about what resonated with you today"
+      ],
+      reasoning: "Ideal for young adults feeling overwhelmed by life choices and needing structured exploration",
+      isAIGenerated: false,
+      targetBlockers: ['unclear direction', 'too many options', 'fear of choosing wrong path', 'analysis paralysis'],
+      alignedValues: ['purpose', 'growth', 'exploration', 'learning', 'clarity']
+    },
+    {
+      title: "Create Digital Wellness & Real Connection",
+      description: "Build healthy boundaries with technology while cultivating meaningful offline relationships and activities",
+      category: "wellbeing",
+      priority: "medium", 
+      timeframe: "4 weeks",
+      subGoals: [
+        "Week 1: Track and analyze current digital habits and triggers",
+        "Week 2: Implement specific time limits and phone-free zones",
+        "Week 3: Replace scrolling time with 3 fulfilling offline activities",
+        "Week 4: Build sustainable digital boundaries and connection rituals"
+      ],
+      dailyActions: [
+        "Check screen time and note patterns",
+        "Have one meaningful conversation without phones",
+        "Spend 45 minutes on offline creative activity",
+        "Practice 10-minute tech-free mindfulness break"
+      ],
+      reasoning: "Essential for mental health and creating space for deeper self-discovery and real relationships",
+      isAIGenerated: false,
+      targetBlockers: ['social media overwhelm', 'comparison with others', 'distraction', 'FOMO'],
+      alignedValues: ['balance', 'mindfulness', 'authentic connections', 'mental health', 'presence']
+    },
+    {
+      title: "Develop Financial Independence & Life Skills",
+      description: "Build practical life skills and financial literacy for young adult independence and security",
+      category: "life_skills",
+      priority: "medium",
+      timeframe: "8 weeks", 
+      subGoals: [
+        "Week 1-2: Learn budgeting basics and track all expenses",
+        "Week 3-4: Set up emergency fund and savings goals",
+        "Week 5-6: Develop one income-generating skill or side project",
+        "Week 7-8: Create long-term financial plan and life skills checklist"
+      ],
+      dailyActions: [
+        "Track every expense and review spending",
+        "Learn one new practical life skill (cooking, budgeting, etc.)",
+        "Work on income-generating project for 30 minutes",
+        "Read about personal finance or career development"
+      ],
+      reasoning: "Crucial foundation for independence and reduces anxiety about adult responsibilities",
+      isAIGenerated: false,
+      targetBlockers: ['financial stress', 'lack of life skills', 'fear of independence', 'overwhelm about adulting'],
+      alignedValues: ['independence', 'security', 'growth', 'practical wisdom', 'self reliance']
+    }
+  ];
+
+  // Score goals based on user alignment
+  const scoredGoals = goalTemplates.map(goal => {
+    let score = 0;
+    
+    // Points for addressing user's specific blockers
+    const userBlockerWords = blockers.join(' ').toLowerCase();
+    goal.targetBlockers.forEach(blocker => {
+      if (userBlockerWords.includes(blocker.toLowerCase()) || 
+          blockers.some(ub => ub.toLowerCase().includes(blocker.toLowerCase()))) {
+        score += 5;
+      }
+    });
+    
+    // Points for aligned values
+    const userValueWords = values.join(' ').toLowerCase();
+    goal.alignedValues.forEach(value => {
+      if (userValueWords.includes(value.toLowerCase()) ||
+          values.some(uv => uv.toLowerCase().includes(value.toLowerCase()))) {
+        score += 3;
+      }
+    });
+    
+    // Mood-based scoring
+    if (currentMood === 'motivated' && goal.category === 'confidence') score += 3;
+    if (currentMood === 'anxious' && goal.category === 'wellbeing') score += 3;
+    if (currentMood === 'confused' && goal.category === 'purpose') score += 3;
+    if (currentMood === 'overwhelmed' && goal.category === 'life_skills') score += 2;
+    
+    // Always give some base score so we have options
+    score += Math.random() * 2; // Small random factor for variety
+    
+    return { ...goal, score };
+  });
+
+  // Return top 3 goals sorted by relevance
+  return scoredGoals
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map((goal, index) => ({
+      title: goal.title,
+      description: goal.description,
+      category: goal.category,
+      subGoals: goal.subGoals,
+      dailyActions: goal.dailyActions,
+      reasoning: goal.reasoning + (index === 0 ? ' - This appears most aligned with your current situation.' : ''),
+      timeframe: goal.timeframe,
+      priority: goal.priority,
+      isAIGenerated: false
+    }));
+}
 
 // Commit to a goal
 router.post('/commit', requireAuth, async (req, res) => {
@@ -232,5 +405,150 @@ router.post('/complete-action', requireAuth, async (req, res) => {
     res.status(500).json({ error: 'Failed to complete action' });
   }
 });
+
+// Generate daily action
+router.post('/daily-action', requireAuth, async (req, res) => {
+  try {
+    const { currentMood, city } = req.body;
+    
+    // Get user's active goal if any
+    const goals = await getGoalsByUserId(req.user.id);
+    const activeGoal = goals.find(goal => goal.status === 'active');
+    
+    let dailyAction;
+    
+    if (activeGoal) {
+      // Generate action based on active goal
+      try {
+        dailyAction = await generateGoalNudge({
+          goal: activeGoal,
+          values: req.user.values || [],
+          blockers: req.user.blockers || [],
+          city: city || req.user.city || '',
+          currentMood: currentMood || 'neutral'
+        });
+      } catch (aiError) {
+        console.log('AI daily action failed, using goal-based fallback');
+        dailyAction = getGoalBasedAction(activeGoal, req.user);
+      }
+    } else {
+      // Generate general guidance action
+      dailyAction = getGeneralGuidanceAction(req.user, currentMood);
+    }
+    
+    res.json(dailyAction);
+  } catch (error) {
+    console.error('Daily action generation error:', error);
+    
+    // Final fallback
+    const fallbackAction = {
+      action: "Take 15 minutes to write about what you're feeling and thinking today",
+      motivation: "Self-awareness is the first step toward meaningful growth and clarity",
+      opportunity: null,
+      isFallback: true
+    };
+    
+    res.json(fallbackAction);
+  }
+});
+
+// Goal-based action fallback
+function getGoalBasedAction(goal, user) {
+  const actions = [
+    {
+      action: `Take one small step toward: "${goal.text}" - spend 15-20 minutes on any related task`,
+      motivation: "Progress happens through consistent small actions, not perfect big leaps",
+      opportunity: `Look for local resources in ${user.city || 'your area'} that could support this goal`
+    },
+    {
+      action: `Reflect on your progress with "${goal.text}" - what's working and what needs adjustment?`,
+      motivation: "Regular reflection helps you stay aligned and make smart course corrections",
+      opportunity: null
+    },
+    {
+      action: `Share your goal "${goal.text}" with someone you trust and ask for their perspective`,
+      motivation: "Outside perspectives can provide valuable insights and accountability",
+      opportunity: null
+    }
+  ];
+  
+  return actions[Math.floor(Math.random() * actions.length)];
+}
+
+// General guidance action fallback
+function getGeneralGuidanceAction(user, currentMood) {
+  const userValues = user.values || [];
+  const userBlockers = user.blockers || [];
+  const city = user.city || '';
+  
+  let actions = [];
+  
+  // Mood-based actions
+  if (currentMood === 'anxious' || currentMood === 'overwhelmed') {
+    actions.push({
+      action: "Take 10 minutes for deep breathing or a short walk outside",
+      motivation: "Calm minds make better decisions and see clearer paths forward",
+      opportunity: city ? `Find a peaceful spot in ${city} for regular mindfulness breaks` : null
+    });
+  } else if (currentMood === 'motivated' || currentMood === 'excited') {
+    actions.push({
+      action: "Use this energy to research one new opportunity that excites you",
+      motivation: "Motivation is a precious resource - channel it into meaningful exploration",
+      opportunity: city ? `Look for events, classes, or meetups in ${city} related to your interests` : null
+    });
+  }
+  
+  // Values-based actions
+  if (userValues.includes('personal growth') || userValues.includes('self improvement')) {
+    actions.push({
+      action: "Identify one skill you'd like to develop and spend 20 minutes learning about it",
+      motivation: "Growth happens when curiosity meets consistent action",
+      opportunity: city ? `Search for workshops or classes in ${city} for hands-on learning` : null
+    });
+  }
+  
+  if (userValues.includes('purpose') || userValues.includes('clarity')) {
+    actions.push({
+      action: "Write down 3 activities that make you lose track of time, then explore related career paths",
+      motivation: "Your natural interests often point toward meaningful life directions",
+      opportunity: null
+    });
+  }
+  
+  // Blockers-addressed actions
+  if (userBlockers.includes('lack of confidence')) {
+    actions.push({
+      action: "Do one thing today that requires a tiny bit of courage (even just 5 minutes)",
+      motivation: "Confidence builds through action, not just positive thinking",
+      opportunity: null
+    });
+  }
+  
+  if (userBlockers.includes('unclear direction')) {
+    actions.push({
+      action: "Interview one person (friend, family, or acquaintance) about their career journey",
+      motivation: "Real stories provide clarity that abstract thinking often can't",
+      opportunity: city ? `Attend a networking event or professional meetup in ${city}` : null
+    });
+  }
+  
+  // Default actions if no specific matches
+  if (actions.length === 0) {
+    actions = [
+      {
+        action: "Spend 15 minutes journaling about what kind of person you want to become",
+        motivation: "Clarity about your future self guides better daily decisions",
+        opportunity: null
+      },
+      {
+        action: "Reach out to one person you haven't talked to in a while and have a meaningful conversation",
+        motivation: "Real connections provide support and perspective during uncertain times",
+        opportunity: city ? `Join a community group or volunteer organization in ${city}` : null
+      }
+    ];
+  }
+  
+  return actions[Math.floor(Math.random() * actions.length)];
+}
 
 module.exports = router;
