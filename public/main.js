@@ -252,9 +252,16 @@ class WayzeeNavigator {
                     `).join('')}
                 </div>
                 
+                <div class="trial-signup-section">
+                    <div class="signup-prompt">
+                        <h3>🎯 Ready to Transform Your Life?</h3>
+                        <p>Create your account to access your personalized development plan and start your 7-day free trial!</p>
+                    </div>
+                </div>
+                
                 <div class="actions">
-                    <button class="btn btn-primary" onclick="wayzeeApp.showDashboard()">
-                        Start Your Journey
+                    <button class="btn btn-primary" onclick="wayzeeApp.showSignup()">
+                        Start Your 7-Day Free Trial
                     </button>
                     <button class="btn btn-secondary" onclick="wayzeeApp.retakeAssessment()">
                         Retake Assessment
@@ -264,7 +271,10 @@ class WayzeeNavigator {
         `;
     }
 
-    showDashboard() {
+    async showDashboard() {
+        // Load subscription status
+        await this.loadSubscriptionStatus();
+        
         const profile = profileBuilder.currentProfile;
         const recommendations = recommendationEngine.generateRecommendations();
         const goalRecs = recommendations.filter(rec => rec.type === 'goal').slice(0, 2);
@@ -272,8 +282,13 @@ class WayzeeNavigator {
         const container = document.querySelector('.container');
         container.innerHTML = `
             <div class="dashboard-header">
-                <h1>Your Development Dashboard</h1>
-                <p>Continue your journey with personalized recommendations and insights</p>
+                <div class="user-info">
+                    <h1>Your Development Dashboard</h1>
+                    <p>Welcome back, ${this.currentUser?.email || 'User'}</p>
+                </div>
+                <div class="subscription-status">
+                    ${this.subscriptionStatus ? this.renderSubscriptionBadge() : ''}
+                </div>
             </div>
             
             <div class="dashboard-grid">
@@ -282,10 +297,10 @@ class WayzeeNavigator {
                     <p>What would you like to work on today?</p>
                     <div class="quick-actions">
                         <button class="btn btn-primary" onclick="wayzeeApp.showJournal()">
-                            Journal Entry
+                            Voice Journal
                         </button>
-                        <button class="btn btn-secondary" onclick="wayzeeApp.reviewProgress()">
-                            Review Progress
+                        <button class="btn btn-secondary" onclick="wayzeeApp.showMoodTracker()">
+                            Mood Tracker
                         </button>
                     </div>
                 </div>
@@ -300,14 +315,27 @@ class WayzeeNavigator {
                         </div>
                     `).join('') : '<p>Complete the assessment to see your personalized goals.</p>'}
                 </div>
+                
+                <div class="dashboard-card">
+                    <h3>Progress Insights</h3>
+                    <p>Track your development journey with AI-powered insights</p>
+                    <div class="quick-actions">
+                        <button class="btn btn-secondary" onclick="wayzeeApp.reviewProgress()">
+                            View Progress
+                        </button>
+                    </div>
+                </div>
             </div>
             
-            <div class="quick-actions">
+            ${this.subscriptionStatus && !this.subscriptionStatus.isSubscribed && !this.subscriptionStatus.isTrialActive ? 
+                this.renderSubscriptionPrompt() : ''}
+            
+            <div class="dashboard-actions">
                 <button class="btn btn-secondary" onclick="wayzeeApp.retakeAssessment()">
                     Retake Assessment
                 </button>
-                <button class="btn btn-secondary" onclick="wayzeeApp.reviewProgress()">
-                    View Progress
+                <button class="btn btn-secondary" onclick="wayzeeApp.logout()">
+                    Sign Out
                 </button>
             </div>
         `;
@@ -412,6 +440,536 @@ class WayzeeNavigator {
             psychologyQuestions = new PsychologyQuestions();
             this.startAssessment();
         }
+    }
+
+    showSignup() {
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="card fade-in-up">
+                <div class="card-header">
+                    <h1 class="card-title">Create Your Account</h1>
+                    <p class="card-subtitle">Start your personalized development journey with a 7-day free trial</p>
+                </div>
+                
+                <div class="signup-form">
+                    <div class="form-group">
+                        <label for="email">Email Address</label>
+                        <input type="email" id="email" placeholder="Enter your email" required>
+                        <div id="email-error" class="error-message" style="display: none;"></div>
+                    </div>
+                    
+                    <div class="trial-info">
+                        <div class="trial-features">
+                            <h3>What's included in your trial:</h3>
+                            <ul>
+                                <li>✓ Complete personality assessment results</li>
+                                <li>✓ Personalized goal recommendations</li>
+                                <li>✓ AI-powered voice journaling</li>
+                                <li>✓ Daily mood tracking</li>
+                                <li>✓ Progress analytics</li>
+                                <li>✓ Smart daily nudges</li>
+                            </ul>
+                            <p class="trial-note">No credit card required for trial. Cancel anytime.</p>
+                        </div>
+                    </div>
+                    
+                    <div class="actions">
+                        <button class="btn btn-primary" onclick="wayzeeApp.createAccount()">
+                            Start My Free Trial
+                        </button>
+                        <button class="btn btn-secondary" onclick="wayzeeApp.showAssessmentResults()">
+                            Back to Results
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    async createAccount() {
+        const email = document.getElementById('email').value.trim();
+        const errorDiv = document.getElementById('email-error');
+        
+        if (!email) {
+            this.showFormError('email-error', 'Please enter your email address');
+            return;
+        }
+        
+        if (!this.isValidEmail(email)) {
+            this.showFormError('email-error', 'Please enter a valid email address');
+            return;
+        }
+        
+        try {
+            // Show loading state
+            const button = document.querySelector('.btn-primary');
+            button.disabled = true;
+            button.textContent = 'Creating Account...';
+            
+            const response = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ 
+                    email: email,
+                    assessmentData: {
+                        responses: psychologyQuestions.getAllResponses(),
+                        profile: profileBuilder.getPersonalityProfile()
+                    }
+                })
+            });
+            
+            const data = await response.json();
+            
+            if (!response.ok) {
+                throw new Error(data.error || 'Failed to create account');
+            }
+            
+            // Store auth token
+            localStorage.setItem('wayzee_token', data.token);
+            this.currentUser = data.user;
+            
+            // Show onboarding
+            this.showOnboarding();
+            
+        } catch (error) {
+            console.error('Account creation error:', error);
+            this.showFormError('email-error', error.message);
+            
+            // Reset button
+            const button = document.querySelector('.btn-primary');
+            button.disabled = false;
+            button.textContent = 'Start My Free Trial';
+        }
+    }
+
+    showOnboarding() {
+        this.onboardingStep = 1;
+        this.showOnboardingStep();
+    }
+
+    showOnboardingStep() {
+        const container = document.querySelector('.container');
+        
+        switch(this.onboardingStep) {
+            case 1:
+                container.innerHTML = `
+                    <div class="card fade-in-up">
+                        <div class="card-header">
+                            <h1 class="card-title">Welcome to Your Journey!</h1>
+                            <p class="card-subtitle">Let's personalize your experience with a few quick questions</p>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 33%"></div>
+                            </div>
+                            <p class="progress-text">Step 1 of 3</p>
+                        </div>
+                        
+                        <div class="onboarding-section">
+                            <h3>What city are you in?</h3>
+                            <p>This helps us provide relevant local resources and opportunities</p>
+                            <div class="form-group">
+                                <input type="text" id="city" placeholder="Enter your city" required>
+                            </div>
+                        </div>
+                        
+                        <div class="actions">
+                            <button class="btn btn-primary" onclick="wayzeeApp.nextOnboardingStep()">
+                                Continue
+                            </button>
+                        </div>
+                    </div>
+                `;
+                break;
+                
+            case 2:
+                container.innerHTML = `
+                    <div class="card fade-in-up">
+                        <div class="card-header">
+                            <h1 class="card-title">Your Core Values</h1>
+                            <p class="card-subtitle">Select 2-3 values that matter most to you</p>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 66%"></div>
+                            </div>
+                            <p class="progress-text">Step 2 of 3</p>
+                        </div>
+                        
+                        <div class="onboarding-section">
+                            <div class="values-grid">
+                                ${this.getValueOptions().map(value => `
+                                    <div class="value-option" data-value="${value.id}">
+                                        <div class="value-icon">${value.icon}</div>
+                                        <h4>${value.name}</h4>
+                                        <p>${value.description}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <p class="selection-note">Selected: <span id="selected-count">0</span>/3</p>
+                        </div>
+                        
+                        <div class="actions">
+                            <button class="btn btn-secondary" onclick="wayzeeApp.previousOnboardingStep()">
+                                Back
+                            </button>
+                            <button class="btn btn-primary" onclick="wayzeeApp.nextOnboardingStep()" disabled>
+                                Continue
+                            </button>
+                        </div>
+                    </div>
+                `;
+                this.attachValueSelectionHandlers();
+                break;
+                
+            case 3:
+                container.innerHTML = `
+                    <div class="card fade-in-up">
+                        <div class="card-header">
+                            <h1 class="card-title">What's Holding You Back?</h1>
+                            <p class="card-subtitle">Select your top 2 challenges so we can help you overcome them</p>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: 100%"></div>
+                            </div>
+                            <p class="progress-text">Step 3 of 3</p>
+                        </div>
+                        
+                        <div class="onboarding-section">
+                            <div class="blockers-grid">
+                                ${this.getBlockerOptions().map(blocker => `
+                                    <div class="blocker-option" data-blocker="${blocker.id}">
+                                        <div class="blocker-icon">${blocker.icon}</div>
+                                        <h4>${blocker.name}</h4>
+                                        <p>${blocker.description}</p>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            <p class="selection-note">Selected: <span id="selected-count">0</span>/2</p>
+                        </div>
+                        
+                        <div class="actions">
+                            <button class="btn btn-secondary" onclick="wayzeeApp.previousOnboardingStep()">
+                                Back
+                            </button>
+                            <button class="btn btn-primary" onclick="wayzeeApp.completeOnboarding()" disabled>
+                                Complete Setup
+                            </button>
+                        </div>
+                    </div>
+                `;
+                this.attachBlockerSelectionHandlers();
+                break;
+        }
+    }
+
+    nextOnboardingStep() {
+        if (this.onboardingStep === 1) {
+            const city = document.getElementById('city').value.trim();
+            if (!city) {
+                alert('Please enter your city');
+                return;
+            }
+            this.onboardingData = { city };
+        }
+        
+        this.onboardingStep++;
+        this.showOnboardingStep();
+    }
+
+    previousOnboardingStep() {
+        this.onboardingStep--;
+        this.showOnboardingStep();
+    }
+
+    async completeOnboarding() {
+        try {
+            const button = document.querySelector('.btn-primary');
+            button.disabled = true;
+            button.textContent = 'Completing Setup...';
+            
+            const response = await fetch('/api/auth/complete-onboarding', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                },
+                body: JSON.stringify(this.onboardingData)
+            });
+            
+            const data = await response.json();
+            
+            if (!response.ok) {
+                throw new Error(data.error || 'Failed to complete onboarding');
+            }
+            
+            this.currentUser = data.user;
+            this.showDashboard();
+            
+        } catch (error) {
+            console.error('Onboarding completion error:', error);
+            alert('Failed to complete setup: ' + error.message);
+            
+            const button = document.querySelector('.btn-primary');
+            button.disabled = false;
+            button.textContent = 'Complete Setup';
+        }
+    }
+
+    showFormError(elementId, message) {
+        const errorDiv = document.getElementById(elementId);
+        errorDiv.textContent = message;
+        errorDiv.style.display = 'block';
+        setTimeout(() => {
+            errorDiv.style.display = 'none';
+        }, 5000);
+    }
+
+    isValidEmail(email) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    }
+
+    getValueOptions() {
+        return [
+            { id: 'family', name: 'Family', icon: '👨‍👩‍👧‍👦', description: 'Strong family relationships' },
+            { id: 'career', name: 'Career', icon: '💼', description: 'Professional growth and success' },
+            { id: 'health', name: 'Health', icon: '💪', description: 'Physical and mental wellbeing' },
+            { id: 'creativity', name: 'Creativity', icon: '🎨', description: 'Artistic expression and innovation' },
+            { id: 'learning', name: 'Learning', icon: '📚', description: 'Continuous growth and education' },
+            { id: 'adventure', name: 'Adventure', icon: '🌟', description: 'New experiences and challenges' },
+            { id: 'community', name: 'Community', icon: '🤝', description: 'Making a positive impact' },
+            { id: 'independence', name: 'Independence', icon: '🦅', description: 'Freedom and self-reliance' },
+            { id: 'security', name: 'Security', icon: '🛡️', description: 'Stability and peace of mind' }
+        ];
+    }
+
+    getBlockerOptions() {
+        return [
+            { id: 'procrastination', name: 'Procrastination', icon: '⏰', description: 'Putting things off until later' },
+            { id: 'fear', name: 'Fear of Failure', icon: '😰', description: 'Anxiety about making mistakes' },
+            { id: 'motivation', name: 'Lack of Motivation', icon: '😴', description: 'Struggling to stay driven' },
+            { id: 'overwhelm', name: 'Feeling Overwhelmed', icon: '🌪️', description: 'Too much to handle at once' },
+            { id: 'confidence', name: 'Low Confidence', icon: '😞', description: 'Self-doubt and insecurity' },
+            { id: 'focus', name: 'Difficulty Focusing', icon: '🎯', description: 'Getting distracted easily' },
+            { id: 'perfectionism', name: 'Perfectionism', icon: '🔍', description: 'Never feeling good enough' },
+            { id: 'time', name: 'Time Management', icon: '⏱️', description: 'Struggling to manage time effectively' }
+        ];
+    }
+
+    attachValueSelectionHandlers() {
+        const options = document.querySelectorAll('.value-option');
+        const selectedValues = [];
+        
+        options.forEach(option => {
+            option.addEventListener('click', () => {
+                const value = option.dataset.value;
+                
+                if (option.classList.contains('selected')) {
+                    option.classList.remove('selected');
+                    const index = selectedValues.indexOf(value);
+                    selectedValues.splice(index, 1);
+                } else if (selectedValues.length < 3) {
+                    option.classList.add('selected');
+                    selectedValues.push(value);
+                }
+                
+                document.getElementById('selected-count').textContent = selectedValues.length;
+                document.querySelector('.btn-primary').disabled = selectedValues.length < 2;
+            });
+        });
+        
+        this.onboardingData.values = selectedValues;
+    }
+
+    attachBlockerSelectionHandlers() {
+        const options = document.querySelectorAll('.blocker-option');
+        const selectedBlockers = [];
+        
+        options.forEach(option => {
+            option.addEventListener('click', () => {
+                const blocker = option.dataset.blocker;
+                
+                if (option.classList.contains('selected')) {
+                    option.classList.remove('selected');
+                    const index = selectedBlockers.indexOf(blocker);
+                    selectedBlockers.splice(index, 1);
+                } else if (selectedBlockers.length < 2) {
+                    option.classList.add('selected');
+                    selectedBlockers.push(blocker);
+                }
+                
+                document.getElementById('selected-count').textContent = selectedBlockers.length;
+                document.querySelector('.btn-primary').disabled = selectedBlockers.length !== 2;
+            });
+        });
+        
+        this.onboardingData.blockers = selectedBlockers;
+    }
+
+    async loadSubscriptionStatus() {
+        if (!this.currentUser) return;
+        
+        try {
+            const response = await fetch('/api/subscription/status', {
+                headers: {
+                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                }
+            });
+            
+            if (response.ok) {
+                this.subscriptionStatus = await response.json();
+            }
+        } catch (error) {
+            console.error('Failed to load subscription status:', error);
+        }
+    }
+
+    renderSubscriptionBadge() {
+        if (!this.subscriptionStatus) return '';
+        
+        if (this.subscriptionStatus.isSubscribed) {
+            return `<span class="subscription-badge active">Subscribed</span>`;
+        } else if (this.subscriptionStatus.isTrialActive) {
+            return `<span class="subscription-badge trial">Trial: ${this.subscriptionStatus.daysRemaining} days left</span>`;
+        } else {
+            return `<span class="subscription-badge expired">Trial Expired</span>`;
+        }
+    }
+
+    renderSubscriptionPrompt() {
+        return `
+            <div class="subscription-prompt">
+                <div class="prompt-content">
+                    <h3>🚀 Continue Your Journey</h3>
+                    <p>Your free trial has ended. Subscribe to continue accessing your personalized development plan.</p>
+                    <div class="subscription-options">
+                        <div class="plan-option">
+                            <h4>Monthly Plan</h4>
+                            <p class="price">$19.95/month</p>
+                            <button class="btn btn-primary" onclick="wayzeeApp.startSubscription('monthly')">
+                                Subscribe Monthly
+                            </button>
+                        </div>
+                        <div class="plan-option popular">
+                            <h4>Yearly Plan</h4>
+                            <p class="price">$199/year</p>
+                            <p class="savings">Save $40!</p>
+                            <button class="btn btn-primary" onclick="wayzeeApp.startSubscription('yearly')">
+                                Subscribe Yearly
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    async startSubscription(planType) {
+        try {
+            const response = await fetch('/api/subscription/create', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                },
+                body: JSON.stringify({ planType })
+            });
+            
+            const data = await response.json();
+            
+            if (!response.ok) {
+                throw new Error(data.error || 'Failed to create subscription');
+            }
+            
+            // Redirect to Stripe checkout
+            window.location.href = data.url;
+            
+        } catch (error) {
+            console.error('Subscription creation error:', error);
+            alert('Failed to start subscription: ' + error.message);
+        }
+    }
+
+    showMoodTracker() {
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="card fade-in-up">
+                <div class="card-header">
+                    <h2 class="card-title">Daily Mood Tracker</h2>
+                    <p class="card-subtitle">How are you feeling today?</p>
+                </div>
+                
+                <div class="mood-options">
+                    <div class="mood-grid">
+                        <div class="mood-option" data-mood="excited">
+                            <div class="mood-emoji">😄</div>
+                            <p>Excited</p>
+                        </div>
+                        <div class="mood-option" data-mood="happy">
+                            <div class="mood-emoji">😊</div>
+                            <p>Happy</p>
+                        </div>
+                        <div class="mood-option" data-mood="neutral">
+                            <div class="mood-emoji">😐</div>
+                            <p>Neutral</p>
+                        </div>
+                        <div class="mood-option" data-mood="sad">
+                            <div class="mood-emoji">😢</div>
+                            <p>Sad</p>
+                        </div>
+                        <div class="mood-option" data-mood="stressed">
+                            <div class="mood-emoji">😰</div>
+                            <p>Stressed</p>
+                        </div>
+                        <div class="mood-option" data-mood="angry">
+                            <div class="mood-emoji">😠</div>
+                            <p>Angry</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="actions">
+                    <button class="btn btn-secondary" onclick="wayzeeApp.showDashboard()">
+                        Back to Dashboard
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        // Attach mood selection handlers
+        document.querySelectorAll('.mood-option').forEach(option => {
+            option.addEventListener('click', () => {
+                const mood = option.dataset.mood;
+                this.saveMoodEntry(mood);
+            });
+        });
+    }
+
+    async saveMoodEntry(mood) {
+        try {
+            const response = await fetch('/api/journaling/mood', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                },
+                body: JSON.stringify({ mood })
+            });
+            
+            if (response.ok) {
+                alert('Mood saved successfully!');
+                this.showDashboard();
+            } else {
+                throw new Error('Failed to save mood');
+            }
+        } catch (error) {
+            console.error('Failed to save mood:', error);
+            alert('Failed to save mood entry');
+        }
+    }
+
+    logout() {
+        localStorage.removeItem('wayzee_token');
+        this.currentUser = null;
+        this.subscriptionStatus = null;
+        this.showWelcome();
     }
 
     showError(message) {

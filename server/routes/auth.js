@@ -30,7 +30,52 @@ const requireAuth = (req, res, next) => {
   next();
 };
 
-// Register/Login endpoint
+// Register endpoint for new users
+router.post('/register', async (req, res) => {
+  try {
+    const { email, assessmentData } = req.body;
+    
+    if (!email || !email.includes('@')) {
+      return res.status(400).json({ error: 'Valid email is required' });
+    }
+
+    // Check if user already exists
+    let user = await getUserByEmail(email);
+    if (user) {
+      return res.status(409).json({ error: 'User already exists with this email' });
+    }
+
+    // Create new user with assessment data
+    user = await createUser({
+      id: uuidv4(),
+      email,
+      createdAt: new Date().toISOString(),
+      onboardingCompleted: false,
+      subscriptionStatus: 'trial',
+      trialStartDate: new Date().toISOString(),
+      trialEndDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+      assessmentData: assessmentData || null
+    });
+
+    // Create session
+    const sessionToken = uuidv4();
+    sessions.set(sessionToken, { 
+      user, 
+      createdAt: new Date().toISOString() 
+    });
+
+    res.json({ 
+      token: sessionToken, 
+      user,
+      isNewUser: true
+    });
+  } catch (error) {
+    console.error('Registration error:', error);
+    res.status(500).json({ error: 'Registration failed' });
+  }
+});
+
+// Login endpoint for existing users
 router.post('/login', async (req, res) => {
   try {
     const { email } = req.body;
@@ -42,16 +87,7 @@ router.post('/login', async (req, res) => {
     let user = await getUserByEmail(email);
     
     if (!user) {
-      // Create new user
-      user = await createUser({
-        id: uuidv4(),
-        email,
-        createdAt: new Date().toISOString(),
-        onboardingCompleted: false,
-        subscriptionStatus: 'trial',
-        trialStartDate: new Date().toISOString(),
-        trialEndDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString()
-      });
+      return res.status(404).json({ error: 'User not found. Please register first.' });
     }
 
     // Create session

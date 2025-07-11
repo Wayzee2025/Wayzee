@@ -12,10 +12,13 @@
   "dependencies": {
     "@stripe/react-stripe-js": "^3.7.0",
     "@stripe/stripe-js": "^7.4.0",
+    "@types/memoizee": "^0.4.12",
     "cors": "^2.8.5",
     "express": "^4.21.2",
+    "memoizee": "^0.4.17",
     "multer": "^2.0.1",
     "openai": "^5.8.4",
+    "openid-client": "^6.6.2",
     "stripe": "^18.3.0",
     "uuid": "^11.1.0"
   }
