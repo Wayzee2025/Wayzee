@@ -8,5 +8,15 @@
     "progress": 0,
     "createdAt": "2025-07-10T18:17:48.569Z",
     "subGoals": []
+  },
+  {
+    "id": "382c25f8-550e-4f11-a017-420d12ed8b0d",
+    "userId": "49693824-be19-42b2-9146-94a09641970c",
+    "text": "Embrace Personal Growth Through Mindfulness",
+    "category": "personal_growth",
+    "status": "active",
+    "progress": 0,
+    "createdAt": "2025-07-11T03:08:01.983Z",
+    "subGoals": []
   }
 ]

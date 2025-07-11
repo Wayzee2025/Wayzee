@@ -19,5 +19,26 @@
     "text": "Dedicate one hour each week to explore a new skill or hobby related to a career path you're curious about.",
     "completed": false,
     "createdAt": "2025-07-10T18:17:48.572Z"
+  },
+  {
+    "id": "f4c31e1d-8a55-475a-8923-11e25ed546e2",
+    "goalId": "382c25f8-550e-4f11-a017-420d12ed8b0d",
+    "text": "Practice a daily mindfulness exercise for 10 minutes each morning",
+    "completed": false,
+    "createdAt": "2025-07-11T03:08:01.984Z"
+  },
+  {
+    "id": "3590ab88-666d-41e0-8953-4f4e9677ffe9",
+    "goalId": "382c25f8-550e-4f11-a017-420d12ed8b0d",
+    "text": "Take a mindful walk once a week in a Novato nature preserve",
+    "completed": false,
+    "createdAt": "2025-07-11T03:08:01.985Z"
+  },
+  {
+    "id": "91e36654-5deb-4546-9a7c-e5f8eca5dd48",
+    "goalId": "382c25f8-550e-4f11-a017-420d12ed8b0d",
+    "text": "Reflect on the meditation or walk in a journal entry afterwards",
+    "completed": false,
+    "createdAt": "2025-07-11T03:08:01.985Z"
   }
 ]

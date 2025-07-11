@@ -27,5 +27,53 @@
       "Doubt about traditional paths"
     ],
     "onboardingCompletedAt": "2025-07-10T18:06:40.996Z"
+  },
+  {
+    "id": "f495fdd6-0d9b-4478-a33b-4a352f92d409",
+    "email": "jab@b.com",
+    "createdAt": "2025-07-10T20:28:00.875Z",
+    "onboardingCompleted": false,
+    "subscriptionStatus": "trial",
+    "trialStartDate": "2025-07-10T20:28:00.875Z",
+    "trialEndDate": "2025-07-17T20:28:00.875Z"
+  },
+  {
+    "id": "49693824-be19-42b2-9146-94a09641970c",
+    "email": "t@t.com",
+    "createdAt": "2025-07-11T03:02:14.770Z",
+    "onboardingCompleted": true,
+    "subscriptionStatus": "trial",
+    "trialStartDate": "2025-07-11T03:02:14.770Z",
+    "trialEndDate": "2025-07-18T03:02:14.770Z",
+    "city": "Novato, Ca",
+    "values": [
+      "Integrity",
+      "Family & Connection"
+    ],
+    "blockers": [
+      "Doubt about traditional paths",
+      "Fear of failure"
+    ],
+    "onboardingCompletedAt": "2025-07-11T03:05:02.811Z"
+  },
+  {
+    "id": "03522ccc-3fac-43a6-bd35-b7c972e005d1",
+    "email": "Konstantinxharting@gmail.com",
+    "createdAt": "2025-07-11T04:01:46.375Z",
+    "onboardingCompleted": true,
+    "subscriptionStatus": "trial",
+    "trialStartDate": "2025-07-11T04:01:46.375Z",
+    "trialEndDate": "2025-07-18T04:01:46.375Z",
+    "city": "Novato",
+    "values": [
+      "Personal Growth",
+      "Purpose",
+      "Creativity & Expression"
+    ],
+    "blockers": [
+      "Not knowing where to start",
+      "Burnout or emotional fatigue"
+    ],
+    "onboardingCompletedAt": "2025-07-11T04:03:29.620Z"
   }
 ]

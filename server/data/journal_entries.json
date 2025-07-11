@@ -13,5 +13,28 @@
     "type": "action",
     "action": "I did go to the Collaborative and discovered apprentice ship paths. Not sure that is what I want, as I am more interested in taking entrepreneurial risks.",
     "createdAt": "2025-07-10T18:26:11.744Z"
+  },
+  {
+    "id": "07f88e5e-2a71-4dd2-8b26-d6eef60d1d5d",
+    "userId": "49693824-be19-42b2-9146-94a09641970c",
+    "type": "mood",
+    "mood": "peaceful",
+    "emoji": "😌",
+    "createdAt": "2025-07-11T03:05:20.848Z"
+  },
+  {
+    "id": "7f0a9f97-59a7-49c4-bb01-5bf305a4c112",
+    "userId": "49693824-be19-42b2-9146-94a09641970c",
+    "type": "action",
+    "action": "Great walk in Musik park. First time in 30 years that I went there. Very relaxing.",
+    "createdAt": "2025-07-11T03:10:04.746Z"
+  },
+  {
+    "id": "39014988-88ba-4661-845e-a7834a05ab8b",
+    "userId": "03522ccc-3fac-43a6-bd35-b7c972e005d1",
+    "type": "mood",
+    "mood": "tired",
+    "emoji": "😴",
+    "createdAt": "2025-07-11T04:04:20.944Z"
   }
 ]
