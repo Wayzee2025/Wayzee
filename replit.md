@@ -2,7 +2,7 @@
 
 ## Overview
 
-Wayzee is a React-based web application designed to help parents and young adults find clarity, purpose, and motivation. The platform features AI-powered goal generation, voice journaling, mood tracking, and daily nudges. It includes a subscription model with trial periods and Stripe payment integration.
+Wayzee.net is a location-based guidance platform designed to help young adults find clarity, purpose, and direction in life. The core focus is goal identification through guided questioning, followed by personalized daily actions and location-specific opportunities. Features the original green pin logo branding and maintains the essential flow: email signup → location input → goal identification questions → daily guidance with regional resources.
 
 ## User Preferences
 
@@ -10,24 +10,24 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
-- **July 10, 2025**: Complete branding integration with consistent green color scheme (#6B9B7F)
-- **July 10, 2025**: Enhanced voice journal with dedicated action recording tab for progress tracking
-- **July 10, 2025**: Added voice-to-action backend endpoint with AI-powered next action suggestions
-- **July 10, 2025**: Improved goal progress tracking with visual timeline estimates and green progress bars
-- **July 10, 2025**: Implemented cross-component action suggestion system for momentum building
-- **July 10, 2025**: Added "Today's Action" tracker with automatic follow-up suggestions
-- **July 10, 2025**: Fixed Daily Nudges to only appear after user analysis and goal setting
-- **July 10, 2025**: Implemented voice transcript visibility functionality
-- **July 10, 2025**: Fixed OpenAI API integration for goal generation and voice transcription
+- **July 11, 2025**: MAJOR RESTORATION - Reverted to original Wayzee app intent and design
+- **July 11, 2025**: Restored green pin logo branding (#6B9B7F) matching original Wayzee.net identity
+- **July 11, 2025**: Rebuilt core flow: Welcome → Email Signup → Location Input → Goal Questions → Dashboard
+- **July 11, 2025**: Implemented original goal identification through 3 focused questions (values, blockers, primary goal)
+- **July 11, 2025**: Restored location-based daily actions and regional opportunity suggestions
+- **July 11, 2025**: Maintained subscription system with 7-day free trial ($19.95/month or $199/year)
+- **July 11, 2025**: Enhanced authentication to support both original flow and subscription management
+- **July 11, 2025**: Created comprehensive original styling (wayzee-styles.css) with green pin theme
+- **July 11, 2025**: Preserved core purpose: guidance for young adults seeking direction
 
 ## System Architecture
 
 ### Frontend Architecture
-- **Framework**: Vanilla React using CDN (no build system)
-- **Styling**: Tailwind CSS via CDN with custom CSS for animations
-- **State Management**: React hooks (useState, useEffect)
-- **Routing**: Custom simple router implementation in `src/index.js`
-- **File Structure**: Component-based architecture organized by feature areas
+- **Framework**: Vanilla JavaScript (no build system for simplicity)
+- **Styling**: Custom CSS with original Wayzee green pin theme (#6B9B7F)
+- **State Management**: Class-based JavaScript application state
+- **Routing**: Single-page application with method-based navigation
+- **File Structure**: Original Wayzee flow focused on goal identification and location guidance
 
 ### Backend Architecture
 - **Runtime**: Node.js with Express.js framework
@@ -44,18 +44,24 @@ Preferred communication style: Simple, everyday language.
 
 ## Key Components
 
-### Onboarding Flow
-1. **Email Signup**: Simple email-based registration
-2. **Location Input**: City collection for localized resources
-3. **Value Selection**: 2-3 core values from predefined list
-4. **Blocker Selection**: 2 main challenges/obstacles identification
+### Onboarding Flow (Original Wayzee Intent)
+1. **Welcome Screen**: Original green pin logo and Wayzee.net branding
+2. **Email Signup**: Registration with 7-day free trial information
+3. **Location Input**: City collection for location-based opportunities and resources
+4. **Goal Questions**: Three-step process for goal identification:
+   - **Values Selection**: Choose 2-3 core values (Faith, Personal Growth, Purpose, etc.)
+   - **Blockers Selection**: Identify 2 main challenges (social media overwhelm, fear of failure, etc.)
+   - **Primary Goal**: Select initial focus area (daily rhythm, explore paths, build confidence, etc.)
 
-### Dashboard Features
-1. **Mood Tracker**: Daily emoji-based mood logging
-2. **Voice Journal**: Three-tab interface (Voice, Text, Action) with AI transcription and mood analysis
-3. **Goal Engine**: AI-generated personalized goals with visual progress tracking and timeline estimates
-4. **Today's Action**: Daily action logging with AI-powered follow-up suggestions
-5. **Daily Nudges**: Contextual motivation based on recent activity and user progress
+### Dashboard Features (Core Wayzee Purpose)
+1. **Today's Action**: Location-specific daily guidance with:
+   - One specific action step (15-30 minutes)
+   - Motivational statement aligned with user values
+   - Optional local opportunity in their city
+2. **Voice Journal**: Quick recording feature for progress tracking
+3. **Mood Check-in**: Simple emoji-based daily mood logging
+4. **Goal Management**: View and update progress on committed goals
+5. **Regional Guidance**: Location-based resources, events, and opportunities
 
 ### Subscription System
 - **Trial Period**: 7-day trial for new users

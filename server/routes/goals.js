@@ -180,4 +180,35 @@ router.post('/nudge', requireAuth, async (req, res) => {
   }
 });
 
+// Get daily action for user
+router.get('/daily-action', requireAuth, async (req, res) => {
+  try {
+    const user = await getUserById(req.user.id);
+    if (!user) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    // Generate daily nudge based on user data
+    const nudgeData = {
+      goal: { text: user.primaryGoal || 'Personal growth', progress: 0 },
+      values: user.values || ['Personal Growth'],
+      blockers: user.blockers || ['Not knowing where to start'],
+      city: user.city || 'Your city',
+      currentMood: 'neutral',
+      recentJournalEntry: null
+    };
+
+    const dailyAction = await generateGoalNudge(nudgeData);
+    res.json(dailyAction);
+  } catch (error) {
+    console.error('Daily action generation error:', error);
+    // Fallback action
+    res.json({
+      action: "Take 10 minutes to reflect on one thing you're grateful for today",
+      motivation: "Gratitude builds resilience and helps clarify what truly matters to you",
+      opportunity: null
+    });
+  }
+});
+
 module.exports = router;
