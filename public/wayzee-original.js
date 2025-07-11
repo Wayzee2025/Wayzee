@@ -176,9 +176,15 @@ class WayzeeNavigator {
             if (response.ok) {
                 localStorage.setItem('wayzee_token', data.token);
                 this.currentUser = data.user;
-                this.showLocationInput();
+                
+                // If user already completed onboarding, go to dashboard
+                if (data.user.onboardingCompleted) {
+                    this.showDashboard();
+                } else {
+                    this.showLocationInput();
+                }
             } else {
-                this.showFormError('email-error', data.error || 'Failed to create account');
+                this.showFormError('email-error', data.error || 'Failed to process request');
             }
         } catch (error) {
             this.showFormError('email-error', 'Network error. Please try again.');

@@ -41,21 +41,26 @@ router.post('/register', async (req, res) => {
 
     // Check if user already exists
     let user = await getUserByEmail(email);
+    let isExistingUser = false;
+    
     if (user) {
-      return res.status(409).json({ error: 'User already exists with this email' });
+      // User exists, log them in instead of showing error
+      isExistingUser = true;
     }
 
-    // Create new user with assessment data
-    user = await createUser({
-      id: uuidv4(),
-      email,
-      createdAt: new Date().toISOString(),
-      onboardingCompleted: false,
-      subscriptionStatus: 'trial',
-      trialStartDate: new Date().toISOString(),
-      trialEndDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
-      assessmentData: assessmentData || null
-    });
+    if (!isExistingUser) {
+      // Create new user with assessment data
+      user = await createUser({
+        id: uuidv4(),
+        email,
+        createdAt: new Date().toISOString(),
+        onboardingCompleted: false,
+        subscriptionStatus: 'trial',
+        trialStartDate: new Date().toISOString(),
+        trialEndDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+        assessmentData: assessmentData || null
+      });
+    }
 
     // Create session
     const sessionToken = uuidv4();
@@ -67,7 +72,8 @@ router.post('/register', async (req, res) => {
     res.json({ 
       token: sessionToken, 
       user,
-      isNewUser: true
+      isNewUser: !isExistingUser,
+      message: isExistingUser ? 'Welcome back!' : 'Account created successfully!'
     });
   } catch (error) {
     console.error('Registration error:', error);
