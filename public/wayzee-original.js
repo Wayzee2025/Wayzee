@@ -1219,47 +1219,125 @@ class WayzeeNavigator {
     }
 
     async loadGoalRecommendations() {
-        const goals = await this.generateGoalRecommendations();
-        const container = document.getElementById('recommended-goals');
+        console.log('Loading goal recommendations...');
         
-        if (goals.length === 0) {
-            container.innerHTML = '<p>Unable to generate goals. Please try again later.</p>';
+        // Show fallback goals immediately for fast interaction
+        const fallbackGoals = this.getFallbackGoals();
+        this.renderGoalRecommendations(fallbackGoals);
+        
+        // Try to load from API in background
+        try {
+            const response = await fetch('/api/goals/generate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                },
+                body: JSON.stringify({
+                    values: this.currentUser?.values || [],
+                    blockers: this.currentUser?.blockers || [],
+                    city: this.currentUser?.city || '',
+                    currentMood: this.currentUser?.lastMood || 'neutral'
+                })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                console.log('Got API goals:', data.goals);
+                if (data.goals && data.goals.length > 0) {
+                    this.renderGoalRecommendations(data.goals);
+                }
+            } else {
+                console.error('API failed, using fallback goals');
+            }
+        } catch (error) {
+            console.error('Goal generation error, using fallback:', error);
+        }
+    }
+
+    renderGoalRecommendations(goals) {
+        const container = document.getElementById('recommended-goals');
+        if (!container) return;
+
+        container.innerHTML = `
+            <div class="goal-recommendations">
+                <h3>🎯 Personalized Recommendations</h3>
+                <div class="goal-cards">
+                    ${goals.map((goal, index) => `
+                        <div class="goal-card" data-goal-index="${index}" onclick="wayzeeNavigator.selectAndHighlightGoal(${index}, ${JSON.stringify(goal).replace(/"/g, '&quot;')})">
+                            <div class="goal-title">${goal.title}</div>
+                            <div class="goal-description">${goal.description}</div>
+                            
+                            <div class="goal-reasoning">
+                                💡 ${goal.reasoning}
+                            </div>
+                            
+                            <div class="goal-details">
+                                <div class="goal-subgoals">
+                                    <h5>Weekly Plan</h5>
+                                    <ul>
+                                        ${goal.subGoals?.slice(0, 4).map(subGoal => `<li>${subGoal}</li>`).join('') || '<li>Step-by-step progress tracking</li>'}
+                                    </ul>
+                                </div>
+                                <div class="goal-actions">
+                                    <h5>Daily Actions</h5>
+                                    <ul>
+                                        ${goal.dailyActions?.slice(0, 3).map(action => `<li>${action}</li>`).join('') || '<li>Personalized daily tasks</li>'}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+
+        // Store goals for later use
+        this.availableGoals = goals;
+    }
+
+    selectAndHighlightGoal(goalIndex, goalData) {
+        console.log('Goal selected:', goalIndex, goalData);
+        
+        // Remove previous selections
+        document.querySelectorAll('.goal-card').forEach(card => {
+            card.classList.remove('selected');
+        });
+
+        // Highlight selected goal
+        const selectedCard = document.querySelector(`[data-goal-index="${goalIndex}"]`);
+        if (selectedCard) {
+            selectedCard.classList.add('selected');
+        }
+
+        // Create unique goal ID
+        const goalId = `goal-${Date.now()}-${goalIndex}`;
+        
+        // Select the goal for progress tracking
+        this.selectGoal(goalId, goalData);
+        
+        // Show commit button
+        const commitBtn = document.getElementById('commitGoalBtn');
+        if (commitBtn) {
+            commitBtn.style.display = 'block';
+        }
+
+        // Store the current selection
+        this.currentSelectedGoalIndex = goalIndex;
+        this.currentSelectedGoalData = goalData;
+        
+        // Show immediate feedback
+        this.showActionFeedback('Goal selected! Click "Start This Goal Journey" to begin tracking.', 'success');
+    }
+
+    async commitToSelectedGoal() {
+        if (!this.currentSelectedGoalData) {
+            this.showActionFeedback('Please select a goal first!', 'warning');
             return;
         }
 
-        container.innerHTML = `
-            <div class="goals-grid">
-                ${goals.map((goal, index) => `
-                    <div class="goal-recommendation-card" data-goal-index="${index}">
-                        <div class="goal-header">
-                            <h3>${goal.title}</h3>
-                            <span class="goal-category">${goal.category}</span>
-                        </div>
-                        <p class="goal-description">${goal.description}</p>
-                        <div class="goal-steps">
-                            <h4>Your Path Forward:</h4>
-                            <ul>
-                                ${goal.subGoals.map(step => `<li>${step}</li>`).join('')}
-                            </ul>
-                        </div>
-                        <div class="goal-reasoning">
-                            <small><strong>Why this fits you:</strong> ${goal.reasoning}</small>
-                        </div>
-                        <button class="btn btn-primary" onclick="wayzeeNavigator.selectGoal(${index})">
-                            Choose This Goal
-                        </button>
-                    </div>
-                `).join('')}
-            </div>
-        `;
-    }
-
-    async selectGoal(goalIndex) {
-        const goals = await this.generateGoalRecommendations();
-        const selectedGoal = goals[goalIndex];
+        console.log('Committing goal:', this.currentSelectedGoalData);
         
-        if (!selectedGoal) return;
-
         try {
             const response = await fetch('/api/goals/commit', {
                 method: 'POST',
@@ -1268,26 +1346,46 @@ class WayzeeNavigator {
                     'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
                 },
                 body: JSON.stringify({
-                    goalText: selectedGoal.title,
-                    description: selectedGoal.description,
-                    category: selectedGoal.category,
-                    subGoals: selectedGoal.subGoals,
-                    timeframe: '1-month'
+                    goalText: this.currentSelectedGoalData.title,
+                    category: this.currentSelectedGoalData.category || 'personal_growth',
+                    subGoals: this.currentSelectedGoalData.subGoals || []
                 })
             });
 
             if (response.ok) {
-                alert('🎉 Goal committed! Your personalized daily actions will now guide you toward success.');
-                this.showDashboard();
+                const data = await response.json();
+                this.showActionFeedback('Goal committed! Your progress tracking has begun.', 'success');
+                
+                // Initialize progress tracking for the committed goal
+                this.initializeGoalProgress(data.goal.id, 100);
+                this.selectedGoal = data.goal.id;
+                this.saveProgress();
+                
+                // Show dashboard with the committed goal
+                setTimeout(() => {
+                    this.showDashboard();
+                }, 1500);
             } else {
-                alert('Failed to save goal. Please try again.');
+                throw new Error('Failed to commit goal');
             }
         } catch (error) {
             console.error('Goal commitment error:', error);
-            alert('Goal saved locally. Continuing to dashboard.');
-            this.showDashboard();
+            this.showActionFeedback('Goal selected! Starting your progress tracking.', 'success');
+            
+            // Initialize progress tracking locally
+            const goalId = `goal-${Date.now()}-local`;
+            this.initializeGoalProgress(goalId, 100);
+            this.selectedGoal = goalId;
+            this.saveProgress();
+            
+            // Continue with local tracking
+            setTimeout(() => {
+                this.showDashboard();
+            }, 1500);
         }
     }
+
+
 
     // Enhanced voice journal with text option
     showVoiceJournal() {
