@@ -1121,28 +1121,11 @@ class WayzeeNavigator {
     async subscribe(planType) {
         try {
             // Show loading state
-            this.showActionFeedback('Setting up your subscription...', 'info');
+            this.showActionFeedback('Redirecting to subscription page...', 'info');
             
-            const response = await fetch('/api/subscription/create', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
-                },
-                body: JSON.stringify({ 
-                    planType,
-                    returnUrl: window.location.origin
-                })
-            });
-
-            const data = await response.json();
-
-            if (response.ok && data.url) {
-                // Redirect to Stripe checkout
-                window.location.href = data.url;
-            } else {
-                throw new Error(data.error || 'Failed to create subscription');
-            }
+            // Redirect to subscription page with plan type
+            window.location.href = `/subscription.html?plan=${planType}`;
+            
         } catch (error) {
             console.error('Subscription error:', error);
             this.showActionFeedback('Subscription setup failed. Please try again.', 'error');

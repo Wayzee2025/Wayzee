@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subscribe to Wayzee - Unlock Your Full Potential</title>
+    <link rel="stylesheet" href="wayzee-styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://js.stripe.com/v3/"></script>
+</head>
+<body>
+    <div class="container">
+        <div class="subscription-page">
+            <div class="wayzee-header">
+                <div class="wayzee-pin-large">W</div>
+                <h1>Unlock Your Full Potential</h1>
+                <p>Join thousands who are finding clarity, purpose, and direction with Wayzee</p>
+            </div>
+
+            <div class="subscription-plans">
+                <div class="plan-card recommended" data-plan="monthly">
+                    <div class="plan-badge">Most Popular</div>
+                    <h3>Monthly Plan</h3>
+                    <div class="plan-price">
+                        <span class="currency">$</span>
+                        <span class="amount">19.95</span>
+                        <span class="period">/month</span>
+                    </div>
+                    <ul class="plan-features">
+                        <li>✓ AI-powered goal recommendations</li>
+                        <li>✓ Daily personalized actions</li>
+                        <li>✓ Progress tracking & analytics</li>
+                        <li>✓ Voice & text journaling</li>
+                        <li>✓ Mood tracking insights</li>
+                        <li>✓ Location-based opportunities</li>
+                        <li>✓ Priority support</li>
+                    </ul>
+                    <button class="btn btn-primary plan-select" data-plan="monthly" data-amount="19.95">
+                        Start Monthly Plan
+                    </button>
+                </div>
+
+                <div class="plan-card" data-plan="yearly">
+                    <div class="plan-savings">Save $40/year!</div>
+                    <h3>Yearly Plan</h3>
+                    <div class="plan-price">
+                        <span class="currency">$</span>
+                        <span class="amount">199</span>
+                        <span class="period">/year</span>
+                    </div>
+                    <div class="plan-monthly-equiv">Just $16.58/month</div>
+                    <ul class="plan-features">
+                        <li>✓ Everything in Monthly Plan</li>
+                        <li>✓ Advanced AI insights</li>
+                        <li>✓ Priority feature access</li>
+                        <li>✓ Quarterly progress reports</li>
+                        <li>✓ Extended goal templates</li>
+                        <li>✓ Premium support</li>
+                    </ul>
+                    <button class="btn btn-secondary plan-select" data-plan="yearly" data-amount="199">
+                        Start Yearly Plan
+                    </button>
+                </div>
+            </div>
+
+            <div class="payment-section" id="payment-section" style="display: none;">
+                <h3>Complete Your Subscription</h3>
+                <div class="selected-plan-summary" id="selected-plan-summary"></div>
+                
+                <form id="payment-form">
+                    <div id="payment-element">
+                        <!-- Stripe Elements will create form elements here -->
+                    </div>
+                    <div class="payment-actions">
+                        <button type="submit" id="submit-payment" class="btn btn-primary">
+                            <span id="button-text">Complete Subscription</span>
+                            <div id="spinner" class="spinner hidden"></div>
+                        </button>
+                        <button type="button" class="btn btn-secondary" onclick="hidePaymentSection()">
+                            Back to Plans
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="trust-indicators">
+                <div class="security-badges">
+                    <div class="badge">
+                        <span class="badge-icon">🔒</span>
+                        <span>SSL Secured</span>
+                    </div>
+                    <div class="badge">
+                        <span class="badge-icon">💳</span>
+                        <span>Stripe Payments</span>
+                    </div>
+                    <div class="badge">
+                        <span class="badge-icon">↩️</span>
+                        <span>Cancel Anytime</span>
+                    </div>
+                </div>
+                <p class="guarantee">7-day free trial • Cancel anytime • No hidden fees</p>
+            </div>
+
+            <div class="back-to-app">
+                <a href="/" class="btn btn-link">← Back to Wayzee</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class SubscriptionPage {
+            constructor() {
+                this.stripe = null;
+                this.elements = null;
+                this.paymentElement = null;
+                this.clientSecret = null;
+                this.selectedPlan = null;
+                this.init();
+            }
+
+            async init() {
+                // Initialize Stripe
+                this.stripe = Stripe(window.STRIPE_PUBLIC_KEY || 'pk_test_example');
+                
+                // Attach event listeners
+                this.attachEventListeners();
+                
+                // Get Stripe public key from server
+                await this.loadStripeConfig();
+            }
+
+            async loadStripeConfig() {
+                try {
+                    const response = await fetch('/api/subscription/config');
+                    if (response.ok) {
+                        const config = await response.json();
+                        this.stripe = Stripe(config.publicKey);
+                    }
+                } catch (error) {
+                    console.error('Failed to load Stripe config:', error);
+                }
+            }
+
+            attachEventListeners() {
+                document.querySelectorAll('.plan-select').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const plan = e.target.dataset.plan;
+                        const amount = e.target.dataset.amount;
+                        this.selectPlan(plan, amount);
+                    });
+                });
+
+                document.getElementById('payment-form').addEventListener('submit', (e) => {
+                    this.handlePaymentSubmit(e);
+                });
+            }
+
+            async selectPlan(planType, amount) {
+                this.selectedPlan = { type: planType, amount: parseFloat(amount) };
+                
+                // Show loading state
+                this.showLoadingState();
+                
+                try {
+                    // Create payment intent
+                    const response = await fetch('/api/subscription/create-payment-intent', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                        },
+                        body: JSON.stringify({
+                            planType: planType,
+                            amount: amount
+                        })
+                    });
+
+                    if (!response.ok) {
+                        throw new Error('Failed to create payment intent');
+                    }
+
+                    const { clientSecret } = await response.json();
+                    this.clientSecret = clientSecret;
+                    
+                    // Setup Stripe Elements
+                    await this.setupStripeElements();
+                    
+                    // Show payment section
+                    this.showPaymentSection();
+                    
+                } catch (error) {
+                    console.error('Payment setup error:', error);
+                    this.showError('Failed to setup payment. Please try again.');
+                }
+            }
+
+            async setupStripeElements() {
+                const appearance = {
+                    theme: 'stripe',
+                    variables: {
+                        colorPrimary: '#6B9B7F',
+                        colorBackground: '#ffffff',
+                        colorText: '#2D3748',
+                        colorDanger: '#df1b41',
+                        fontFamily: 'Inter, sans-serif',
+                        spacingUnit: '4px',
+                        borderRadius: '8px'
+                    }
+                };
+
+                this.elements = this.stripe.elements({
+                    clientSecret: this.clientSecret,
+                    appearance
+                });
+
+                this.paymentElement = this.elements.create('payment');
+                this.paymentElement.mount('#payment-element');
+            }
+
+            showPaymentSection() {
+                // Update plan summary
+                const summary = document.getElementById('selected-plan-summary');
+                summary.innerHTML = `
+                    <div class="plan-summary">
+                        <h4>${this.selectedPlan.type === 'yearly' ? 'Yearly Plan' : 'Monthly Plan'}</h4>
+                        <div class="plan-total">$${this.selectedPlan.amount}</div>
+                    </div>
+                `;
+                
+                // Show payment section
+                document.getElementById('payment-section').style.display = 'block';
+                document.querySelector('.subscription-plans').style.display = 'none';
+                
+                // Scroll to payment section
+                document.getElementById('payment-section').scrollIntoView({ behavior: 'smooth' });
+            }
+
+            async handlePaymentSubmit(event) {
+                event.preventDefault();
+                
+                if (!this.stripe || !this.elements) {
+                    return;
+                }
+
+                this.setLoadingState(true);
+
+                const { error } = await this.stripe.confirmPayment({
+                    elements: this.elements,
+                    confirmParams: {
+                        return_url: `${window.location.origin}/subscription-success`,
+                    },
+                });
+
+                if (error) {
+                    this.showError(error.message);
+                    this.setLoadingState(false);
+                } else {
+                    // Payment succeeded, redirect handled by Stripe
+                }
+            }
+
+            setLoadingState(isLoading) {
+                const submitButton = document.getElementById('submit-payment');
+                const buttonText = document.getElementById('button-text');
+                const spinner = document.getElementById('spinner');
+                
+                if (isLoading) {
+                    submitButton.disabled = true;
+                    buttonText.textContent = 'Processing...';
+                    spinner.classList.remove('hidden');
+                } else {
+                    submitButton.disabled = false;
+                    buttonText.textContent = 'Complete Subscription';
+                    spinner.classList.add('hidden');
+                }
+            }
+
+            showLoadingState() {
+                document.querySelectorAll('.plan-select').forEach(btn => {
+                    btn.disabled = true;
+                    btn.textContent = 'Setting up...';
+                });
+            }
+
+            showError(message) {
+                // Create error message element
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'error-message';
+                errorDiv.textContent = message;
+                
+                // Insert before payment form
+                const paymentForm = document.getElementById('payment-form');
+                paymentForm.parentNode.insertBefore(errorDiv, paymentForm);
+                
+                // Remove after 5 seconds
+                setTimeout(() => {
+                    errorDiv.remove();
+                }, 5000);
+            }
+        }
+
+        function hidePaymentSection() {
+            document.getElementById('payment-section').style.display = 'none';
+            document.querySelector('.subscription-plans').style.display = 'block';
+            
+            // Reset plan selection buttons
+            document.querySelectorAll('.plan-select').forEach(btn => {
+                btn.disabled = false;
+                btn.textContent = btn.dataset.plan === 'yearly' ? 'Start Yearly Plan' : 'Start Monthly Plan';
+            });
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            new SubscriptionPage();
+        });
+    </script>
+</body>
+</html>

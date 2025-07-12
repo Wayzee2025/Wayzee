@@ -1,6 +1,17 @@
 const express = require('express');
 const { requireAuth } = require('./auth');
+const Stripe = require('stripe');
 const router = express.Router();
+
+// Initialize Stripe
+const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
+
+// Get Stripe configuration
+router.get('/config', (req, res) => {
+    res.json({
+        publicKey: process.env.VITE_STRIPE_PUBLIC_KEY
+    });
+});
 
 // Create subscription checkout session
 router.post('/create', requireAuth, async (req, res) => {
@@ -34,14 +45,24 @@ router.post('/create-payment-intent', requireAuth, async (req, res) => {
   try {
     const { planType, amount } = req.body;
     
-    // Simulate payment intent creation
-    const clientSecret = `pi_${Date.now()}_secret_${Math.random().toString(36).substr(2, 9)}`;
+    // Create a PaymentIntent with Stripe
+    const paymentIntent = await stripe.paymentIntents.create({
+      amount: Math.round(amount * 100), // Convert to cents
+      currency: 'usd',
+      automatic_payment_methods: {
+        enabled: true,
+      },
+      metadata: {
+        planType: planType,
+        userId: req.user.id,
+      },
+    });
     
     res.json({
-      clientSecret,
+      clientSecret: paymentIntent.client_secret,
+      paymentIntentId: paymentIntent.id,
       planType,
-      amount,
-      message: 'Payment intent created successfully'
+      amount
     });
   } catch (error) {
     console.error('Payment intent creation error:', error);
@@ -75,6 +96,39 @@ router.post('/process', requireAuth, async (req, res) => {
   } catch (error) {
     console.error('Subscription processing error:', error);
     res.status(500).json({ error: 'Failed to process subscription' });
+  }
+});
+
+// Confirm subscription after successful payment
+router.post('/confirm', requireAuth, async (req, res) => {
+  try {
+    const { paymentIntentId } = req.body;
+    
+    // Retrieve payment intent from Stripe to confirm it was successful
+    const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+    
+    if (paymentIntent.status === 'succeeded') {
+      // Update user subscription status
+      const { updateUser } = require('../services/database');
+      await updateUser(req.user.id, {
+        subscribed: true,
+        subscriptionType: paymentIntent.metadata.planType,
+        subscriptionStartDate: new Date().toISOString(),
+        paymentIntentId: paymentIntentId
+      });
+      
+      res.json({
+        success: true,
+        message: 'Subscription confirmed successfully'
+      });
+    } else {
+      res.status(400).json({
+        error: 'Payment not successful'
+      });
+    }
+  } catch (error) {
+    console.error('Subscription confirmation error:', error);
+    res.status(500).json({ error: 'Failed to confirm subscription' });
   }
 });
 
