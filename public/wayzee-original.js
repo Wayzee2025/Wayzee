@@ -12,6 +12,17 @@ class WayzeeNavigator {
         this.userAnswers = {};
         this.onboardingData = {};
         this.subscriptionStatus = null;
+        
+        // Progress tracking properties
+        this.selectedGoal = null;
+        this.goalProgress = {};
+        this.actionCompletions = {};
+        this.progressSaveTimeout = null;
+        this.dailyStats = {
+            actionsCompleted: 0,
+            pointsEarned: 0,
+            streak: 0
+        };
     }
 
     async init() {
@@ -25,6 +36,9 @@ class WayzeeNavigator {
             } else {
                 this.showWelcome();
             }
+            
+            // Load saved progress
+            this.loadProgress();
             
             this.initialized = true;
             console.log('Wayzee Navigator fully initialized');
@@ -481,6 +495,13 @@ class WayzeeNavigator {
                         ${this.renderSubscriptionBadge()}
                     </div>
                 </div>
+
+                <!-- Selected Goal Display Container -->
+                <div class="selected-goal-container">
+                    <div class="no-goal-selected">
+                        <p>Select a goal to start tracking your progress!</p>
+                    </div>
+                </div>
                 
                 <div class="dashboard-content">
                     <div class="today-section">
@@ -510,8 +531,8 @@ class WayzeeNavigator {
                         <div class="dashboard-card">
                             <h3>Your Goals</h3>
                             <p>View and update your progress</p>
-                            <button class="btn btn-secondary" onclick="wayzeeNavigator.showGoals()">
-                                Manage Goals
+                            <button class="btn btn-secondary" onclick="wayzeeNavigator.showGoalSelection()">
+                                Choose Goal
                             </button>
                         </div>
                     </div>
@@ -520,12 +541,18 @@ class WayzeeNavigator {
                 ${this.renderSubscriptionPrompt()}
                 
                 <div class="dashboard-footer">
+                    <button class="btn btn-tertiary" onclick="wayzeeNavigator.resetProgress()">
+                        Reset Progress
+                    </button>
                     <button class="btn btn-link" onclick="wayzeeNavigator.logout()">
                         Sign Out
                     </button>
                 </div>
             </div>
         `;
+
+        // Update the selected goal display
+        this.updateSelectedGoalDisplay(this.currentSelectedGoalData);
 
         // Load today's action
         this.loadDailyAction();
@@ -1163,6 +1190,13 @@ class WayzeeNavigator {
                     <h2>Choose Your Goal</h2>
                     <p>Based on your values and challenges, here are personalized goals for you</p>
                 </div>
+
+                <!-- Selected Goal Display Container -->
+                <div class="selected-goal-container">
+                    <div class="no-goal-selected">
+                        <p>Select a goal below to start tracking your progress!</p>
+                    </div>
+                </div>
                 
                 <div class="goal-selection-content">
                     <div id="recommended-goals">
@@ -1171,6 +1205,9 @@ class WayzeeNavigator {
                 </div>
                 
                 <div class="goal-selection-actions">
+                    <button class="btn btn-primary" id="commitGoalBtn" onclick="wayzeeNavigator.commitToSelectedGoal()" style="display: none;">
+                        Start This Goal Journey
+                    </button>
                     <button class="btn btn-secondary" onclick="wayzeeNavigator.showDashboard()">
                         Skip for Now
                     </button>
@@ -1539,6 +1576,369 @@ class WayzeeNavigator {
                 <button class="btn btn-primary" onclick="location.reload()">
                     Reload Page
                 </button>
+            </div>
+        `;
+    }
+
+    // PROGRESS TRACKING SYSTEM
+    
+    // Load progress from localStorage
+    loadProgress() {
+        try {
+            const saved = localStorage.getItem('wayzee-progress');
+            if (saved) {
+                const data = JSON.parse(saved);
+                this.goalProgress = data.goalProgress || {};
+                this.actionCompletions = data.actionCompletions || {};
+                this.selectedGoal = data.selectedGoal || null;
+                this.dailyStats = data.dailyStats || { actionsCompleted: 0, pointsEarned: 0, streak: 0 };
+                
+                // Validate progress integrity
+                this.validateProgressData();
+            }
+        } catch (error) {
+            console.error('Failed to load progress:', error);
+            this.resetProgress();
+        }
+    }
+
+    // Save progress with debouncing
+    saveProgress() {
+        clearTimeout(this.progressSaveTimeout);
+        this.progressSaveTimeout = setTimeout(() => {
+            try {
+                const progressData = {
+                    goalProgress: this.goalProgress,
+                    actionCompletions: this.actionCompletions,
+                    selectedGoal: this.selectedGoal,
+                    dailyStats: this.dailyStats,
+                    lastSaved: new Date().toISOString()
+                };
+                localStorage.setItem('wayzee-progress', JSON.stringify(progressData));
+            } catch (error) {
+                console.error('Failed to save progress:', error);
+            }
+        }, 1000); // Debounce to max once per second
+    }
+
+    // Validate data integrity
+    validateProgressData() {
+        Object.keys(this.goalProgress).forEach(goalId => {
+            const progress = this.goalProgress[goalId];
+            progress.currentProgress = Math.max(0, Math.min(progress.currentProgress || 0, progress.targetProgress || 100));
+            progress.lastMilestoneReached = Math.max(0, Math.min(progress.lastMilestoneReached || 0, 100));
+        });
+    }
+
+    // Reset all progress with confirmation
+    resetProgress() {
+        if (confirm('Are you sure you want to reset all progress? This cannot be undone.')) {
+            this.goalProgress = {};
+            this.actionCompletions = {};
+            this.selectedGoal = null;
+            this.dailyStats = { actionsCompleted: 0, pointsEarned: 0, streak: 0 };
+            this.saveProgress();
+            
+            // Refresh current view
+            if (this.currentStep === 'dashboard') {
+                this.showDashboard();
+            }
+        }
+    }
+
+    // Initialize goal progress
+    initializeGoalProgress(goalId, targetProgress = 100) {
+        if (!this.goalProgress[goalId]) {
+            this.goalProgress[goalId] = {
+                targetProgress: targetProgress,
+                currentProgress: 0,
+                milestones: [25, 50, 75, 100],
+                lastMilestoneReached: 0,
+                createdAt: new Date().toISOString()
+            };
+            this.saveProgress();
+        }
+    }
+
+    // Select a goal and focus tracking on it
+    selectGoal(goalId, goalData) {
+        this.selectedGoal = goalId;
+        this.initializeGoalProgress(goalId);
+        
+        // Update UI to show selected goal
+        this.updateSelectedGoalDisplay(goalData);
+        this.saveProgress();
+    }
+
+    // Complete an action and update goal progress
+    completeAction(actionId, pointsContribution = 10) {
+        if (!this.selectedGoal) {
+            this.showActionFeedback('Please select a goal first to track progress!', 'warning');
+            return;
+        }
+
+        // Update action completion count
+        this.actionCompletions[actionId] = (this.actionCompletions[actionId] || 0) + 1;
+        
+        // Update goal progress
+        const goalProgress = this.goalProgress[this.selectedGoal];
+        if (goalProgress) {
+            const oldProgress = goalProgress.currentProgress;
+            goalProgress.currentProgress = Math.min(goalProgress.currentProgress + pointsContribution, goalProgress.targetProgress);
+            
+            // Update daily stats
+            this.dailyStats.actionsCompleted++;
+            this.dailyStats.pointsEarned += pointsContribution;
+            
+            // Check for milestone achievement
+            const percentComplete = (goalProgress.currentProgress / goalProgress.targetProgress) * 100;
+            this.checkMilestone(goalProgress, percentComplete);
+            
+            // Show progress feedback
+            this.showProgressFeedback(pointsContribution, oldProgress, goalProgress.currentProgress, goalProgress.targetProgress);
+            
+            // Update progress bars
+            this.updateProgressDisplay();
+            
+            this.saveProgress();
+        }
+    }
+
+    // Check if a milestone was reached
+    checkMilestone(goalProgress, percentComplete) {
+        const currentMilestone = Math.floor(percentComplete / 25) * 25;
+        
+        if (currentMilestone > goalProgress.lastMilestoneReached && currentMilestone > 0) {
+            goalProgress.lastMilestoneReached = currentMilestone;
+            this.showMilestoneModal(currentMilestone);
+        }
+    }
+
+    // Show milestone achievement modal
+    showMilestoneModal(milestone) {
+        const messages = {
+            25: { title: 'Great Start! 🌱', message: 'You\'re building momentum!' },
+            50: { title: 'Halfway There! 🚀', message: 'You\'re making real progress!' },
+            75: { title: 'Almost Done! ⭐', message: 'Keep pushing forward!' },
+            100: { title: 'Goal Achieved! 🎉', message: 'Congratulations on completing your goal!' }
+        };
+
+        const { title, message } = messages[milestone];
+        
+        // Create modal
+        const modal = document.createElement('div');
+        modal.className = 'milestone-modal';
+        modal.innerHTML = `
+            <div class="milestone-content ${milestone === 100 ? 'milestone-complete' : ''}">
+                <div class="milestone-header">
+                    <h2>${title}</h2>
+                    <div class="milestone-progress">${milestone}% Complete</div>
+                </div>
+                <p>${message}</p>
+                <button class="btn btn-primary" onclick="this.closest('.milestone-modal').remove()">
+                    Continue
+                </button>
+            </div>
+        `;
+
+        document.body.appendChild(modal);
+
+        // Add confetti for 100% completion
+        if (milestone === 100) {
+            this.showConfetti();
+        }
+
+        // Auto-close after 5 seconds
+        setTimeout(() => {
+            if (modal.parentNode) {
+                modal.remove();
+            }
+        }, 5000);
+    }
+
+    // Show confetti animation
+    showConfetti() {
+        // Simple confetti effect
+        for (let i = 0; i < 50; i++) {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.left = Math.random() * 100 + '%';
+            confetti.style.animationDelay = Math.random() * 2 + 's';
+            confetti.style.backgroundColor = ['#6B9B7F', '#F97316', '#EAB308', '#22C55E'][Math.floor(Math.random() * 4)];
+            document.body.appendChild(confetti);
+            
+            setTimeout(() => confetti.remove(), 3000);
+        }
+    }
+
+    // Show progress feedback animation
+    showProgressFeedback(points, oldProgress, newProgress, targetProgress) {
+        const feedback = document.createElement('div');
+        feedback.className = 'progress-feedback';
+        feedback.textContent = `+${points} points`;
+        
+        // Position near progress bar
+        const progressBar = document.querySelector('.progress-container');
+        if (progressBar) {
+            const rect = progressBar.getBoundingClientRect();
+            feedback.style.position = 'fixed';
+            feedback.style.left = rect.left + rect.width / 2 + 'px';
+            feedback.style.top = rect.top - 10 + 'px';
+        }
+        
+        document.body.appendChild(feedback);
+        
+        // Animate and remove
+        setTimeout(() => feedback.remove(), 2000);
+        
+        // Also show action feedback
+        const progressPercent = Math.round((newProgress / targetProgress) * 100);
+        this.showActionFeedback(`Progress: ${progressPercent}% (+${points} points)`, 'success');
+    }
+
+    // Show action feedback
+    showActionFeedback(message, type = 'info') {
+        const feedback = document.createElement('div');
+        feedback.className = `action-feedback action-feedback-${type}`;
+        feedback.textContent = message;
+        
+        document.body.appendChild(feedback);
+        
+        setTimeout(() => {
+            feedback.classList.add('fade-out');
+            setTimeout(() => feedback.remove(), 300);
+        }, 3000);
+    }
+
+    // Create progress bar component
+    createProgressBar(goalId, showLabel = true) {
+        const progress = this.goalProgress[goalId];
+        if (!progress) return '';
+        
+        const percentage = Math.round((progress.currentProgress / progress.targetProgress) * 100);
+        const progressClass = this.getProgressColorClass(percentage);
+        
+        return `
+            <div class="progress-container">
+                ${showLabel ? `<div class="progress-label">
+                    Progress: ${progress.currentProgress}/${progress.targetProgress} points (${percentage}%)
+                </div>` : ''}
+                <div class="progress-bar">
+                    <div class="progress-fill ${progressClass}" style="width: ${percentage}%"></div>
+                </div>
+                <div class="progress-milestones">
+                    ${progress.milestones.map(milestone => `
+                        <div class="milestone-marker ${milestone <= percentage ? 'reached' : ''}" 
+                             style="left: ${milestone}%"
+                             title="${milestone}%">
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    }
+
+    // Get progress color class based on percentage
+    getProgressColorClass(percentage) {
+        if (percentage >= 100) return 'progress-complete';
+        if (percentage >= 76) return 'progress-high';
+        if (percentage >= 51) return 'progress-medium';
+        if (percentage >= 26) return 'progress-low';
+        return 'progress-start';
+    }
+
+    // Update selected goal display
+    updateSelectedGoalDisplay(goalData) {
+        const selectedGoalContainer = document.querySelector('.selected-goal-container');
+        if (!selectedGoalContainer) return;
+        
+        if (this.selectedGoal && goalData) {
+            selectedGoalContainer.innerHTML = `
+                <div class="current-focus">
+                    <h3>🎯 Current Focus</h3>
+                    <div class="selected-goal-card">
+                        <h4>${goalData.title}</h4>
+                        <p>${goalData.description}</p>
+                        ${this.createProgressBar(this.selectedGoal)}
+                        <div class="goal-stats">
+                            <span>Actions completed today: ${this.dailyStats.actionsCompleted}</span>
+                            <span>Points earned: ${this.dailyStats.pointsEarned}</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else {
+            selectedGoalContainer.innerHTML = `
+                <div class="no-goal-selected">
+                    <p>Select a goal to start tracking your progress!</p>
+                </div>
+            `;
+        }
+    }
+
+    // Update all progress displays
+    updateProgressDisplay() {
+        // Update main progress bar
+        const progressContainer = document.querySelector('.progress-container');
+        if (progressContainer && this.selectedGoal) {
+            const progress = this.goalProgress[this.selectedGoal];
+            if (progress) {
+                const percentage = Math.round((progress.currentProgress / progress.targetProgress) * 100);
+                const progressFill = progressContainer.querySelector('.progress-fill');
+                const progressLabel = progressContainer.querySelector('.progress-label');
+                
+                if (progressFill) {
+                    progressFill.style.width = percentage + '%';
+                    progressFill.className = 'progress-fill ' + this.getProgressColorClass(percentage);
+                }
+                
+                if (progressLabel) {
+                    progressLabel.textContent = `Progress: ${progress.currentProgress}/${progress.targetProgress} points (${percentage}%)`;
+                }
+                
+                // Update milestone markers
+                const milestoneMarkers = progressContainer.querySelectorAll('.milestone-marker');
+                milestoneMarkers.forEach((marker, index) => {
+                    const milestonePercentage = progress.milestones[index];
+                    if (milestonePercentage <= percentage) {
+                        marker.classList.add('reached');
+                    } else {
+                        marker.classList.remove('reached');
+                    }
+                });
+            }
+        }
+        
+        // Update daily stats
+        const statsContainer = document.querySelector('.goal-stats');
+        if (statsContainer) {
+            statsContainer.innerHTML = `
+                <span>Actions completed today: ${this.dailyStats.actionsCompleted}</span>
+                <span>Points earned: ${this.dailyStats.pointsEarned}</span>
+            `;
+        }
+    }
+
+    // Enhanced action card with progress indicators
+    createActionCard(action, goalId = null) {
+        const pointsForGoal = goalId && action.goalContributions ? action.goalContributions[goalId] || 0 : 10;
+        const isRelevant = !goalId || pointsForGoal > 0;
+        const completedCount = this.actionCompletions[action.id] || 0;
+        
+        return `
+            <div class="action-card ${isRelevant ? 'action-relevant' : 'action-dimmed'}" data-action-id="${action.id}">
+                <div class="action-header">
+                    <h4>${action.name || action.action}</h4>
+                    ${isRelevant ? `<div class="points-badge">+${pointsForGoal} points</div>` : ''}
+                </div>
+                <p>${action.motivation || action.description}</p>
+                ${action.opportunity ? `<div class="action-opportunity">💡 ${action.opportunity}</div>` : ''}
+                <div class="action-footer">
+                    <div class="completion-count">Completed ${completedCount} times</div>
+                    <button class="btn btn-action" onclick="wayzeeNavigator.completeAction('${action.id}', ${pointsForGoal})">
+                        Complete Action
+                    </button>
+                </div>
             </div>
         `;
     }

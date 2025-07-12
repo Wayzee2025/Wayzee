@@ -87,16 +87,18 @@
     "assessmentData": null,
     "city": "Novato, ca",
     "values": [
-      "family_connection",
-      "creativity",
-      "personal_growth"
+      "personal_growth",
+      "purpose",
+      "integrity",
+      "family_connection"
     ],
     "blockers": [
       "lack_of_confidence",
-      "school_family_pressure",
       "not_knowing_where_to_start"
     ],
-    "onboardingCompletedAt": "2025-07-11T17:33:46.147Z"
+    "onboardingCompletedAt": "2025-07-11T17:33:46.147Z",
+    "lastActionDate": "Sat Jul 12 2025",
+    "totalActionsCompleted": 8
   },
   {
     "id": "68297027-dbfc-4207-b3fa-dbb5a0617f0a",
@@ -119,5 +121,29 @@
       "lack_of_confidence"
     ],
     "onboardingCompletedAt": "2025-07-11T20:32:26.517Z"
+  },
+  {
+    "id": "985dc6b4-e1ca-4d71-b1f4-789ff8fcc45c",
+    "email": "k@k.com",
+    "createdAt": "2025-07-12T21:01:11.352Z",
+    "onboardingCompleted": true,
+    "subscriptionStatus": "trial",
+    "trialStartDate": "2025-07-12T21:01:11.352Z",
+    "trialEndDate": "2025-07-19T21:01:11.352Z",
+    "assessmentData": null,
+    "city": "Novato, ca",
+    "values": [
+      "family_connection",
+      "creativity",
+      "integrity"
+    ],
+    "blockers": [
+      "fear_of_failure",
+      "ai_future_anxiety",
+      "doubt_traditional_paths"
+    ],
+    "onboardingCompletedAt": "2025-07-12T21:01:59.517Z",
+    "lastActionDate": "Sat Jul 12 2025",
+    "totalActionsCompleted": 1
   }
 ]

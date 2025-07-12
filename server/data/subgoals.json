@@ -40,5 +40,75 @@
     "text": "Reflect on the meditation or walk in a journal entry afterwards",
     "completed": false,
     "createdAt": "2025-07-11T03:08:01.985Z"
+  },
+  {
+    "id": "5ef4558e-d91c-4359-a06e-1ba4794d228f",
+    "goalId": "08df15f9-1ec0-4024-85d2-b418c83c8308",
+    "text": "Week 1: Research 5 AI-related careers that emphasize ethical practices.",
+    "completed": false,
+    "createdAt": "2025-07-12T21:05:19.022Z"
+  },
+  {
+    "id": "9aa566e2-7a4e-4403-9548-5d85528bdec7",
+    "goalId": "08df15f9-1ec0-4024-85d2-b418c83c8308",
+    "text": "Week 2: Identify 2 professionals in these fields to reach out to for informational interviews.",
+    "completed": false,
+    "createdAt": "2025-07-12T21:05:19.022Z"
+  },
+  {
+    "id": "5931850f-4e0c-4502-90a0-8689b3b93812",
+    "goalId": "08df15f9-1ec0-4024-85d2-b418c83c8308",
+    "text": "Week 3: Conduct informational interviews to gain insights into ethical AI careers.",
+    "completed": false,
+    "createdAt": "2025-07-12T21:05:19.023Z"
+  },
+  {
+    "id": "e10de3c7-17b1-4173-9828-9b0c7a450f3a",
+    "goalId": "08df15f9-1ec0-4024-85d2-b418c83c8308",
+    "text": "Week 4: Reflect on learnings and identify 1-2 potential career paths.",
+    "completed": false,
+    "createdAt": "2025-07-12T21:05:19.024Z"
+  },
+  {
+    "id": "3d10e0f0-5ba6-45f1-a1a8-f4f0adeb61d9",
+    "goalId": "94e3dc35-a382-41d7-9970-11a13b54465a",
+    "text": "Week 1: List activities and subjects you are curious about.",
+    "completed": false,
+    "createdAt": "2025-07-12T21:09:13.347Z"
+  },
+  {
+    "id": "055e5306-b034-4b53-88ee-d9266e06989d",
+    "goalId": "94e3dc35-a382-41d7-9970-11a13b54465a",
+    "text": "Week 2: Research and engage in an activity related to one interest.",
+    "completed": false,
+    "createdAt": "2025-07-12T21:09:13.348Z"
+  },
+  {
+    "id": "69f6ca18-03fc-4b23-bb8a-05142663ae37",
+    "goalId": "94e3dc35-a382-41d7-9970-11a13b54465a",
+    "text": "Week 3: Reflect on the experience and identify what aspects were fulfilling.",
+    "completed": false,
+    "createdAt": "2025-07-12T21:09:13.356Z"
+  },
+  {
+    "id": "a8ba6b3c-03c7-4bd5-83c8-474f1b8a80cb",
+    "goalId": "94e3dc35-a382-41d7-9970-11a13b54465a",
+    "text": "Week 4: Repeat with a new interest.",
+    "completed": false,
+    "createdAt": "2025-07-12T21:09:13.356Z"
+  },
+  {
+    "id": "d0dc74af-63c6-4437-b421-3c0862eb7da7",
+    "goalId": "94e3dc35-a382-41d7-9970-11a13b54465a",
+    "text": "Week 5: Synthesize experiences to identify common themes.",
+    "completed": false,
+    "createdAt": "2025-07-12T21:09:13.365Z"
+  },
+  {
+    "id": "363ff4c9-7d23-4658-a439-297ff502f331",
+    "goalId": "94e3dc35-a382-41d7-9970-11a13b54465a",
+    "text": "Week 6: Draft a personal purpose statement.",
+    "completed": false,
+    "createdAt": "2025-07-12T21:09:13.367Z"
   }
 ]

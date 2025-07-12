@@ -52,5 +52,29 @@
     "mood": "anxious",
     "emoji": "😰",
     "createdAt": "2025-07-11T20:53:24.357Z"
+  },
+  {
+    "id": "147af36a-3143-4f5a-95f0-a2e7dbf85f23",
+    "userId": "1154b9e0-29b6-4c18-9ecd-3bc57c3d54c4",
+    "type": "mood",
+    "mood": "sad",
+    "emoji": "😔",
+    "createdAt": "2025-07-11T21:00:09.467Z"
+  },
+  {
+    "id": "2b1c6475-63ce-4364-a88a-a5286bb92e1e",
+    "userId": "e14ad2e6-69c3-490c-bb01-50d6999a401d",
+    "type": "mood",
+    "mood": "motivated",
+    "emoji": "💪",
+    "createdAt": "2025-07-12T21:06:59.284Z"
+  },
+  {
+    "id": "c1606bb7-fa1f-4b4e-bfa5-dc5b2f84c709",
+    "userId": "e14ad2e6-69c3-490c-bb01-50d6999a401d",
+    "type": "mood",
+    "mood": "neutral",
+    "emoji": "😐",
+    "createdAt": "2025-07-12T21:08:03.986Z"
   }
 ]

@@ -18,5 +18,25 @@
     "progress": 0,
     "createdAt": "2025-07-11T03:08:01.983Z",
     "subGoals": []
+  },
+  {
+    "id": "08df15f9-1ec0-4024-85d2-b418c83c8308",
+    "userId": "985dc6b4-e1ca-4d71-b1f4-789ff8fcc45c",
+    "text": "Explore Future Careers in AI with Integrity",
+    "category": "career",
+    "status": "active",
+    "progress": 0,
+    "createdAt": "2025-07-12T21:05:19.021Z",
+    "subGoals": []
+  },
+  {
+    "id": "94e3dc35-a382-41d7-9970-11a13b54465a",
+    "userId": "e14ad2e6-69c3-490c-bb01-50d6999a401d",
+    "text": "Discover and Define Personal Purpose through Exploration",
+    "category": "purpose",
+    "status": "active",
+    "progress": 0,
+    "createdAt": "2025-07-12T21:09:13.344Z",
+    "subGoals": []
   }
 ]
