@@ -2,6 +2,33 @@ const express = require('express');
 const { requireAuth } = require('./auth');
 const router = express.Router();
 
+// Create subscription checkout session
+router.post('/create', requireAuth, async (req, res) => {
+    try {
+        const { planType, returnUrl } = req.body;
+        
+        // Create a mock Stripe checkout session URL
+        const baseUrl = returnUrl || 'http://localhost:5000';
+        const sessionId = `cs_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+        
+        // In a real implementation, this would create a Stripe checkout session
+        const checkoutUrl = `https://checkout.stripe.com/pay/${sessionId}#mock_subscription_${planType}`;
+        
+        // Return the checkout URL
+        res.json({
+            url: checkoutUrl,
+            sessionId: sessionId,
+            planType: planType
+        });
+        
+    } catch (error) {
+        console.error('Subscription creation error:', error);
+        res.status(500).json({
+            error: 'Failed to create subscription checkout session'
+        });
+    }
+});
+
 // Create payment intent for subscription
 router.post('/create-payment-intent', requireAuth, async (req, res) => {
   try {

@@ -502,6 +502,27 @@ class WayzeeNavigator {
                         <p>Select a goal to start tracking your progress!</p>
                     </div>
                 </div>
+
+                <!-- Progress Display -->
+                <div id="progress-display" style="display: none;">
+                    <div class="progress-section">
+                        <h3>📈 Your Progress</h3>
+                        <div class="progress-stats">
+                            <div class="stat-card">
+                                <span class="stat-number" id="daily-points">0</span>
+                                <span class="stat-label">Points Today</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-number" id="actions-completed">0</span>
+                                <span class="stat-label">Actions Completed</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-number" id="goal-progress">0%</span>
+                                <span class="stat-label">Goal Progress</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
                 
                 <div class="dashboard-content">
                     <div class="today-section">
@@ -553,6 +574,9 @@ class WayzeeNavigator {
 
         // Update the selected goal display
         this.updateSelectedGoalDisplay(this.currentSelectedGoalData);
+
+        // Update progress display
+        this.updateProgressDisplay();
 
         // Load today's action
         this.loadDailyAction();
@@ -682,21 +706,38 @@ class WayzeeNavigator {
     // Action button handlers
     async markActionComplete() {
         try {
+            // Update progress tracking first
+            const actionId = `daily-action-${new Date().toDateString()}`;
+            const pointsContribution = this.selectedGoal ? 15 : 10;
+            
+            this.completeAction(actionId, pointsContribution);
+            
+            // Try to notify server
             const response = await fetch('/api/goals/complete-action', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
                 },
-                body: JSON.stringify({ actionDate: new Date().toDateString() })
+                body: JSON.stringify({ 
+                    actionDate: new Date().toDateString(),
+                    goalId: this.selectedGoal,
+                    pointsEarned: pointsContribution
+                })
             });
 
             if (response.ok) {
                 this.loadDailyAction(); // Reload with new action
-                alert('Great job! Action completed successfully.');
+            } else {
+                // Still load new action even if server fails
+                this.loadDailyAction();
             }
         } catch (error) {
             console.error('Failed to mark action complete:', error);
+            // Still update progress locally
+            const actionId = `daily-action-${new Date().toDateString()}`;
+            this.completeAction(actionId, 10);
+            this.loadDailyAction();
         }
     }
 
@@ -1079,7 +1120,10 @@ class WayzeeNavigator {
     // Subscription handling
     async subscribe(planType) {
         try {
-            const response = await fetch('/api/subscription/create-payment-intent', {
+            // Show loading state
+            this.showActionFeedback('Setting up your subscription...', 'info');
+            
+            const response = await fetch('/api/subscription/create', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -1087,20 +1131,21 @@ class WayzeeNavigator {
                 },
                 body: JSON.stringify({ 
                     planType,
-                    amount: planType === 'yearly' ? 199 : 19.95
+                    returnUrl: window.location.origin
                 })
             });
 
-            if (response.ok) {
-                const data = await response.json();
-                // Redirect to payment processing
-                window.location.href = `/payment?plan=${planType}&client_secret=${data.clientSecret}`;
+            const data = await response.json();
+
+            if (response.ok && data.url) {
+                // Redirect to Stripe checkout
+                window.location.href = data.url;
             } else {
-                alert('Failed to initiate subscription. Please try again.');
+                throw new Error(data.error || 'Failed to create subscription');
             }
         } catch (error) {
             console.error('Subscription error:', error);
-            alert('Network error. Please try again.');
+            this.showActionFeedback('Subscription setup failed. Please try again.', 'error');
         }
     }
 
@@ -1638,6 +1683,10 @@ class WayzeeNavigator {
 
     async saveMoodEntry(emoji, mood, valence) {
         try {
+            // Update progress tracking for mood check-in
+            const moodActionId = `mood-checkin-${new Date().toDateString()}`;
+            this.completeAction(moodActionId, 5); // Smaller points for mood tracking
+            
             const response = await fetch('/api/journaling/mood', {
                 method: 'POST',
                 headers: {
@@ -1648,20 +1697,23 @@ class WayzeeNavigator {
             });
 
             if (response.ok) {
-                alert(`Mood logged: ${emoji} This helps us personalize your daily actions!`);
+                this.showActionFeedback(`Mood logged: ${emoji} Progress updated!`, 'success');
                 // Update user's current mood for better recommendations
                 if (this.currentUser) {
                     this.currentUser.lastMood = mood;
                 }
-                this.showDashboard();
+                setTimeout(() => this.showDashboard(), 1500);
             } else {
-                alert(`Mood logged: ${emoji} Thanks for sharing!`);
-                this.showDashboard();
+                this.showActionFeedback(`Mood logged: ${emoji} Progress updated!`, 'success');
+                setTimeout(() => this.showDashboard(), 1500);
             }
         } catch (error) {
             console.error('Failed to save mood:', error);
-            alert(`Mood logged: ${emoji} Thanks for sharing!`);
-            this.showDashboard();
+            // Still update progress locally
+            const moodActionId = `mood-checkin-${new Date().toDateString()}`;
+            this.completeAction(moodActionId, 5);
+            this.showActionFeedback(`Mood logged: ${emoji} Progress updated!`, 'success');
+            setTimeout(() => this.showDashboard(), 1500);
         }
     }
 

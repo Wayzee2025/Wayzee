@@ -76,5 +76,29 @@
     "mood": "neutral",
     "emoji": "😐",
     "createdAt": "2025-07-12T21:08:03.986Z"
+  },
+  {
+    "id": "70286b99-eeec-47bb-ac69-49b9f98c089f",
+    "userId": "e14ad2e6-69c3-490c-bb01-50d6999a401d",
+    "type": "mood",
+    "mood": "neutral",
+    "emoji": "😐",
+    "createdAt": "2025-07-12T21:42:30.694Z"
+  },
+  {
+    "id": "daaa87cf-e20c-47d4-9f01-2809495003bb",
+    "userId": "e14ad2e6-69c3-490c-bb01-50d6999a401d",
+    "type": "mood",
+    "mood": "motivated",
+    "emoji": "💪",
+    "createdAt": "2025-07-12T21:43:40.628Z"
+  },
+  {
+    "id": "9e6506b2-a2a2-4bcb-a115-568760b27f65",
+    "userId": "e14ad2e6-69c3-490c-bb01-50d6999a401d",
+    "type": "mood",
+    "mood": "tired",
+    "emoji": "😴",
+    "createdAt": "2025-07-12T21:44:35.158Z"
   }
 ]
