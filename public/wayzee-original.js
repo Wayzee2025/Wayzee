@@ -1123,8 +1123,8 @@ class WayzeeNavigator {
             // Show loading state
             this.showActionFeedback('Redirecting to subscription page...', 'info');
             
-            // Redirect to subscription page with plan type
-            window.location.href = `/subscription.html?plan=${planType}`;
+            // Redirect to demo subscription page temporarily
+            window.location.href = `/subscription-demo.html?plan=${planType}`;
             
         } catch (error) {
             console.error('Subscription error:', error);

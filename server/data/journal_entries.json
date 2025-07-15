@@ -100,5 +100,21 @@
     "mood": "tired",
     "emoji": "😴",
     "createdAt": "2025-07-12T21:44:35.158Z"
+  },
+  {
+    "id": "dab35e04-1f5d-4b5b-adb3-6221a18e1a0a",
+    "userId": "e14ad2e6-69c3-490c-bb01-50d6999a401d",
+    "type": "mood",
+    "mood": "happy",
+    "emoji": "😊",
+    "createdAt": "2025-07-12T21:59:18.187Z"
+  },
+  {
+    "id": "2ffd6986-b2c6-4c82-ad3a-653fd214ece0",
+    "userId": "1154b9e0-29b6-4c18-9ecd-3bc57c3d54c4",
+    "type": "mood",
+    "mood": "motivated",
+    "emoji": "💪",
+    "createdAt": "2025-07-15T00:39:19.266Z"
   }
 ]

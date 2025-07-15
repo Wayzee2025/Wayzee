@@ -3,11 +3,20 @@ const { requireAuth } = require('./auth');
 const Stripe = require('stripe');
 const router = express.Router();
 
-// Initialize Stripe
+// Initialize Stripe with error checking
+if (!process.env.STRIPE_SECRET_KEY) {
+  throw new Error('STRIPE_SECRET_KEY environment variable is required');
+}
 const stripe = Stripe(process.env.STRIPE_SECRET_KEY);
 
 // Get Stripe configuration
 router.get('/config', (req, res) => {
+    console.log('Stripe config requested');
+    if (!process.env.VITE_STRIPE_PUBLIC_KEY) {
+        return res.status(500).json({
+            error: 'Stripe public key not configured'
+        });
+    }
     res.json({
         publicKey: process.env.VITE_STRIPE_PUBLIC_KEY
     });
@@ -45,6 +54,13 @@ router.post('/create-payment-intent', requireAuth, async (req, res) => {
   try {
     const { planType, amount } = req.body;
     
+    console.log('Creating payment intent:', { planType, amount, userId: req.user.id });
+    
+    // Validate input
+    if (!planType || !amount) {
+      return res.status(400).json({ error: 'Plan type and amount are required' });
+    }
+    
     // Create a PaymentIntent with Stripe
     const paymentIntent = await stripe.paymentIntents.create({
       amount: Math.round(amount * 100), // Convert to cents
@@ -58,6 +74,8 @@ router.post('/create-payment-intent', requireAuth, async (req, res) => {
       },
     });
     
+    console.log('Payment intent created successfully:', paymentIntent.id);
+    
     res.json({
       clientSecret: paymentIntent.client_secret,
       paymentIntentId: paymentIntent.id,
@@ -66,7 +84,10 @@ router.post('/create-payment-intent', requireAuth, async (req, res) => {
     });
   } catch (error) {
     console.error('Payment intent creation error:', error);
-    res.status(500).json({ error: 'Failed to create payment intent' });
+    res.status(500).json({ 
+      error: 'Failed to create payment intent',
+      details: error.message 
+    });
   }
 });
 
@@ -96,6 +117,31 @@ router.post('/process', requireAuth, async (req, res) => {
   } catch (error) {
     console.error('Subscription processing error:', error);
     res.status(500).json({ error: 'Failed to process subscription' });
+  }
+});
+
+// Demo subscription confirmation (temporary workaround)
+router.post('/demo-confirm', requireAuth, async (req, res) => {
+  try {
+    const { planType, amount } = req.body;
+    
+    // Update user subscription status for demo
+    const { updateUser } = require('../services/database');
+    await updateUser(req.user.id, {
+      subscribed: true,
+      subscriptionType: planType,
+      subscriptionStartDate: new Date().toISOString(),
+      demoPayment: true,
+      amount: amount
+    });
+    
+    res.json({
+      success: true,
+      message: 'Demo subscription confirmed successfully'
+    });
+  } catch (error) {
+    console.error('Demo subscription confirmation error:', error);
+    res.status(500).json({ error: 'Failed to confirm demo subscription' });
   }
 });
 

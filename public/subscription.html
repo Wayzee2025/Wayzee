@@ -136,10 +136,18 @@
                     const response = await fetch('/api/subscription/config');
                     if (response.ok) {
                         const config = await response.json();
-                        this.stripe = Stripe(config.publicKey);
+                        if (config.publicKey) {
+                            this.stripe = Stripe(config.publicKey);
+                            console.log('Stripe initialized successfully');
+                        } else {
+                            throw new Error('No public key received from server');
+                        }
+                    } else {
+                        throw new Error('Failed to fetch Stripe config');
                     }
                 } catch (error) {
                     console.error('Failed to load Stripe config:', error);
+                    this.showError('Payment system unavailable. Please try again later.');
                 }
             }
 
