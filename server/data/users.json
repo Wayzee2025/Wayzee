@@ -147,5 +147,15 @@
     "onboardingCompletedAt": "2025-07-12T21:01:59.517Z",
     "lastActionDate": "Sat Jul 12 2025",
     "totalActionsCompleted": 1
+  },
+  {
+    "id": "7e357b7f-c62f-444a-a9b1-7e5021558ad4",
+    "email": "Harting@comcast.net",
+    "createdAt": "2025-07-15T00:41:58.174Z",
+    "onboardingCompleted": false,
+    "subscriptionStatus": "trial",
+    "trialStartDate": "2025-07-15T00:41:58.174Z",
+    "trialEndDate": "2025-07-22T00:41:58.174Z",
+    "assessmentData": null
   }
 ]
