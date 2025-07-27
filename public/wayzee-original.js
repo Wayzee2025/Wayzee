@@ -631,6 +631,13 @@ class WayzeeNavigator {
 
     async loadDailyAction() {
         try {
+            // Check if the container exists first
+            const container = document.getElementById('daily-action');
+            if (!container) {
+                console.log('Daily action container not found, skipping load');
+                return;
+            }
+
             const response = await fetch('/api/goals/daily-action', {
                 headers: {
                     'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
@@ -641,19 +648,66 @@ class WayzeeNavigator {
                 const data = await response.json();
                 this.renderDailyAction(data);
             } else {
-                this.renderDailyAction({
-                    action: "Take 10 minutes to reflect on one thing you're grateful for today",
-                    motivation: "Gratitude builds resilience and helps clarify what truly matters to you",
-                    opportunity: null
-                });
+                // Use fallback action based on user's primary goal
+                const fallbackAction = this.getFallbackDailyAction();
+                this.renderDailyAction(fallbackAction);
             }
         } catch (error) {
             console.error('Failed to load daily action:', error);
+            // Still render a fallback action
+            const fallbackAction = this.getFallbackDailyAction();
+            this.renderDailyAction(fallbackAction);
         }
+    }
+
+    getFallbackDailyAction() {
+        const primaryGoal = this.currentUser?.primaryGoal;
+        const city = this.currentUser?.city || 'your area';
+        
+        const actionTemplates = {
+            'daily_rhythm': {
+                action: "Start your day with a 5-minute morning routine - make your bed, drink a glass of water, and set one intention for the day",
+                motivation: "Small consistent actions build the foundation for a stable daily rhythm and reduce decision fatigue",
+                opportunity: `Check out morning workout classes or meditation groups in ${city}`
+            },
+            'explore_paths': {
+                action: "Spend 15 minutes researching one career path or life direction that interests you today",
+                motivation: "Regular exploration helps you discover opportunities that align with your values and interests",
+                opportunity: `Look for networking events, job fairs, or career workshops in ${city}`
+            },
+            'creative_reconnection': {
+                action: "Dedicate 20 minutes to any creative activity - drawing, writing, music, or crafting",
+                motivation: "Creativity reconnects you with your authentic self and builds confidence in your unique abilities",
+                opportunity: `Search for art classes, creative workshops, or maker spaces in ${city}`
+            },
+            'build_confidence': {
+                action: "Take one small action today that pushes you slightly outside your comfort zone",
+                motivation: "Confidence grows through action, not thought. Each small step builds momentum for bigger challenges",
+                opportunity: `Look for public speaking groups, sports clubs, or volunteer opportunities in ${city}`
+            },
+            'clarify_success': {
+                action: "Write down 3 things that would make today feel successful, then choose one to focus on",
+                motivation: "Defining success on your own terms helps you focus on what truly matters to you",
+                opportunity: `Find mentorship programs or goal-setting workshops in ${city}`
+            },
+            'improve_relationships': {
+                action: "Reach out to one person you care about and have a meaningful 10-minute conversation",
+                motivation: "Strong relationships are built through consistent, intentional connection and genuine interest in others",
+                opportunity: `Look for community groups, volunteer activities, or social clubs in ${city}`
+            }
+        };
+
+        const template = actionTemplates[primaryGoal] || actionTemplates['daily_rhythm'];
+        return template;
     }
 
     renderDailyAction(actionData) {
         const container = document.getElementById('daily-action');
+        if (!container) {
+            console.log('Daily action container not found for rendering');
+            return;
+        }
+
         container.innerHTML = `
             <div class="action-content">
                 <div class="action-main">
@@ -668,7 +722,7 @@ class WayzeeNavigator {
                 
                 ${actionData.opportunity ? `
                     <div class="opportunity-section">
-                        <h4>Local Opportunity</h4>
+                        <h4>Local Opportunity in ${this.currentUser?.city || 'Your Area'}</h4>
                         <p class="opportunity-text">${actionData.opportunity}</p>
                     </div>
                 ` : ''}
@@ -3287,73 +3341,89 @@ class WayzeeNavigator {
 
     // Update selected goal display
     updateSelectedGoalDisplay(goalData) {
-        const selectedGoalContainer = document.querySelector('.selected-goal-container');
-        if (!selectedGoalContainer) return;
-        
-        if (this.selectedGoal && goalData) {
-            selectedGoalContainer.innerHTML = `
-                <div class="current-focus">
-                    <h3>🎯 Current Focus</h3>
-                    <div class="selected-goal-card">
-                        <h4>${goalData.title}</h4>
-                        <p>${goalData.description}</p>
-                        ${this.createProgressBar(this.selectedGoal)}
-                        <div class="goal-stats">
-                            <span>Actions completed today: ${this.dailyStats.actionsCompleted}</span>
-                            <span>Points earned: ${this.dailyStats.pointsEarned}</span>
+        try {
+            const selectedGoalContainer = document.querySelector('.selected-goal-container');
+            if (!selectedGoalContainer) {
+                console.log('Selected goal container not found');
+                return;
+            }
+            
+            if (this.selectedGoal && goalData) {
+                selectedGoalContainer.innerHTML = `
+                    <div class="current-focus">
+                        <h3>🎯 Current Focus</h3>
+                        <div class="selected-goal-card">
+                            <h4>${goalData.title}</h4>
+                            <p>${goalData.description}</p>
+                            ${this.createProgressBar ? this.createProgressBar(this.selectedGoal) : ''}
+                            <div class="goal-stats">
+                                <span>Actions completed today: ${this.dailyStats.actionsCompleted || 0}</span>
+                                <span>Points earned: ${this.dailyStats.pointsEarned || 0}</span>
+                            </div>
                         </div>
                     </div>
-                </div>
-            `;
-        } else {
-            selectedGoalContainer.innerHTML = `
-                <div class="no-goal-selected">
-                    <p>Select a goal to start tracking your progress!</p>
-                </div>
-            `;
+                `;
+            } else {
+                selectedGoalContainer.innerHTML = `
+                    <div class="no-goal-selected">
+                        <p>Select a goal to start tracking your progress!</p>
+                    </div>
+                `;
+            }
+        } catch (error) {
+            console.error('Error updating selected goal display:', error);
         }
     }
 
     // Update all progress displays
     updateProgressDisplay() {
-        // Update main progress bar
-        const progressContainer = document.querySelector('.progress-container');
-        if (progressContainer && this.selectedGoal) {
-            const progress = this.goalProgress[this.selectedGoal];
-            if (progress) {
-                const percentage = Math.round((progress.currentProgress / progress.targetProgress) * 100);
-                const progressFill = progressContainer.querySelector('.progress-fill');
-                const progressLabel = progressContainer.querySelector('.progress-label');
-                
-                if (progressFill) {
-                    progressFill.style.width = percentage + '%';
-                    progressFill.className = 'progress-fill ' + this.getProgressColorClass(percentage);
-                }
-                
-                if (progressLabel) {
-                    progressLabel.textContent = `Progress: ${progress.currentProgress}/${progress.targetProgress} points (${percentage}%)`;
-                }
-                
-                // Update milestone markers
-                const milestoneMarkers = progressContainer.querySelectorAll('.milestone-marker');
-                milestoneMarkers.forEach((marker, index) => {
-                    const milestonePercentage = progress.milestones[index];
-                    if (milestonePercentage <= percentage) {
-                        marker.classList.add('reached');
-                    } else {
-                        marker.classList.remove('reached');
-                    }
-                });
+        try {
+            // Update progress stats in dashboard
+            const dailyPointsEl = document.getElementById('daily-points');
+            const actionsCompletedEl = document.getElementById('actions-completed');
+            const goalProgressEl = document.getElementById('goal-progress');
+            
+            if (dailyPointsEl) {
+                dailyPointsEl.textContent = this.dailyStats.pointsEarned || 0;
             }
-        }
-        
-        // Update daily stats
-        const statsContainer = document.querySelector('.goal-stats');
-        if (statsContainer) {
-            statsContainer.innerHTML = `
-                <span>Actions completed today: ${this.dailyStats.actionsCompleted}</span>
-                <span>Points earned: ${this.dailyStats.pointsEarned}</span>
-            `;
+            
+            if (actionsCompletedEl) {
+                actionsCompletedEl.textContent = this.dailyStats.actionsCompleted || 0;
+            }
+            
+            if (goalProgressEl && this.selectedGoal) {
+                const progress = this.goalProgress[this.selectedGoal];
+                if (progress) {
+                    const percentage = Math.round((progress.currentProgress / progress.targetProgress) * 100);
+                    goalProgressEl.textContent = percentage + '%';
+                } else {
+                    goalProgressEl.textContent = '0%';
+                }
+            } else if (goalProgressEl) {
+                goalProgressEl.textContent = '0%';
+            }
+            
+            // Update main progress bar if exists
+            const progressContainer = document.querySelector('.progress-container');
+            if (progressContainer && this.selectedGoal) {
+                const progress = this.goalProgress[this.selectedGoal];
+                if (progress) {
+                    const percentage = Math.round((progress.currentProgress / progress.targetProgress) * 100);
+                    const progressFill = progressContainer.querySelector('.progress-fill');
+                    const progressLabel = progressContainer.querySelector('.progress-label');
+                    
+                    if (progressFill) {
+                        progressFill.style.width = percentage + '%';
+                        progressFill.className = 'progress-fill ' + this.getProgressColorClass(percentage);
+                    }
+                    
+                    if (progressLabel) {
+                        progressLabel.textContent = `Progress: ${progress.currentProgress}/${progress.targetProgress} points (${percentage}%)`;
+                    }
+                }
+            }
+        } catch (error) {
+            console.error('Error updating progress display:', error);
         }
     }
 

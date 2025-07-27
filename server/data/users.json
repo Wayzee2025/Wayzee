@@ -222,5 +222,27 @@
     "trialStartDate": "2025-07-27T11:26:02.514Z",
     "trialEndDate": "2025-08-03T11:26:02.514Z",
     "assessmentData": null
+  },
+  {
+    "id": "aef1e846-7280-437e-90d0-b147bc22fa98",
+    "email": "test6@test.com",
+    "createdAt": "2025-07-27T11:30:12.931Z",
+    "onboardingCompleted": true,
+    "subscriptionStatus": "trial",
+    "trialStartDate": "2025-07-27T11:30:12.931Z",
+    "trialEndDate": "2025-08-03T11:30:12.931Z",
+    "assessmentData": null,
+    "city": "San Francisco, CA",
+    "values": [
+      "personal_growth",
+      "integrity",
+      "creativity"
+    ],
+    "blockers": [
+      "fear_of_failure",
+      "not_knowing_where_to_start",
+      "ai_future_anxiety"
+    ],
+    "onboardingCompletedAt": "2025-07-27T11:30:49.254Z"
   }
 ]
