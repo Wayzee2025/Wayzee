@@ -2,20 +2,18 @@
  * Original Wayzee Styles - Green pin logo theme with location-based focus
  */
 
-/* Wayzee Brand Colors - Updated to match provided design */
+/* Wayzee Brand Colors */
 :root {
-    --wayzee-purple: #8C4DFF;
-    --wayzee-purple-dark: #7A42E6;
-    --wayzee-purple-light: #9F5CFF;
-    --wayzee-dark: #0B0B10;
-    --wayzee-dark-light: #1A1A2E;
-    --wayzee-text: #FFFFFF;
-    --wayzee-text-light: #B8B8C4;
-    --wayzee-text-muted: #8A8A96;
-    --wayzee-border: #2A2A3E;
-    --wayzee-shadow: 0 4px 20px rgba(140, 77, 255, 0.15);
-    --wayzee-shadow-lg: 0 10px 30px rgba(140, 77, 255, 0.2);
-    --wayzee-glow: 0 0 20px rgba(140, 77, 255, 0.3);
+    --wayzee-green: #6B9B7F;
+    --wayzee-green-dark: #5A8970;
+    --wayzee-green-light: #7CAA8F;
+    --wayzee-cream: #F8F6F0;
+    --wayzee-text: #2D3748;
+    --wayzee-text-light: #718096;
+    --wayzee-white: #FFFFFF;
+    --wayzee-border: #E2E8F0;
+    --wayzee-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+    --wayzee-shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
 }
 
 /* Base Styles */
