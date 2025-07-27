@@ -1890,6 +1890,13 @@ class WayzeeNavigator {
                             { id: 'health', text: 'Health & Vitality', emoji: '💪' },
                             { id: 'adventure', text: 'Adventure & Fun', emoji: '🚀' }
                         ]
+                    },
+                    {
+                        id: 'success_feeling',
+                        text: "When you achieve this goal, what emotion will you feel most? What will achieving this mean to you personally?",
+                        type: 'textarea',
+                        placeholder: 'Dig deep - what will this success represent?',
+                        purpose: 'motivation_anchor'
                     }
                 ]
             },
@@ -1911,6 +1918,29 @@ class WayzeeNavigator {
                             'Self-doubt',
                             'Analysis paralysis'
                         ]
+                    },
+                    {
+                        id: 'obstacle_strategies',
+                        text: "You mentioned some challenges earlier. What has helped you overcome similar obstacles in the past?",
+                        type: 'textarea',
+                        placeholder: 'Think of times you pushed through difficulties...',
+                        purpose: 'strategy_patterns'
+                    },
+                    {
+                        id: 'motivation_killers',
+                        text: "What typically makes you lose steam or give up on goals? (So we can plan around it)",
+                        type: 'checkbox',
+                        options: [
+                            'Losing initial excitement',
+                            'Not seeing progress fast enough', 
+                            'Other priorities taking over',
+                            'Self-doubt creeping in',
+                            'Perfectionism paralysis',
+                            'Lack of support/encouragement',
+                            'Unclear next steps',
+                            'Comparing myself to others'
+                        ],
+                        purpose: 'prevention_planning'
                     }
                 ]
             },
@@ -1931,6 +1961,21 @@ class WayzeeNavigator {
                         text: "What's the very first thing you'll do in the next 48 hours to move toward your goal?",
                         type: 'textarea',
                         placeholder: 'Make it super specific and small...'
+                    },
+                    {
+                        id: 'ideal_support',
+                        text: "What kind of encouragement or reminders would actually motivate you? (Not just generic check-ins)",
+                        type: 'multi_select',
+                        maxSelections: 3,
+                        options: [
+                            { id: 'progress_celebration', text: 'Celebrating small wins', emoji: '🎉' },
+                            { id: 'why_reminder', text: 'Reminding me why this matters', emoji: '❤️' },
+                            { id: 'accountability_check', text: 'Gentle accountability check-ins', emoji: '👥' },
+                            { id: 'strategy_tips', text: 'Practical tips and strategies', emoji: '💡' },
+                            { id: 'obstacle_support', text: 'Help when I\'m stuck', emoji: '🤝' },
+                            { id: 'energy_boost', text: 'Motivational energy boosts', emoji: '⚡' }
+                        ],
+                        purpose: 'personalized_nudging'
                     }
                 ]
             }
@@ -2181,8 +2226,8 @@ class WayzeeNavigator {
                 </div>
 
                 <div class="goal-actions">
-                    <button class="btn btn-primary btn-large" onclick="wayzeeNavigator.startActionPlanning()">
-                        Yes, Let's Create My Action Plan! 🚀
+                    <button class="btn btn-primary btn-large" onclick="wayzeeNavigator.showGoalBridge()">
+                        Connect Vision to Action
                     </button>
                     
                     <button class="btn btn-secondary" onclick="wayzeeNavigator.showDiscoveryQuestion()">
@@ -2213,7 +2258,71 @@ class WayzeeNavigator {
         return insights.map(insight => `<div class="insight-item">${insight}</div>`).join('');
     }
 
-    startActionPlanning() {
+    // Goal Bridge Component - Connects Discovery to Action Planning
+    showGoalBridge() {
+        const responses = this.discoveryState.responses;
+        const motivationAnchor = responses.success_feeling;
+        const obstacles = responses.current_challenges || [];
+        const pastStrategies = responses.obstacle_strategies;
+        const values = responses.values_check || [];
+        
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="goal-bridge">
+                <div class="bridge-header">
+                    <h1>Let's Connect Your Vision to Action</h1>
+                    <p>Before we plan, let's make sure we're building on your insights...</p>
+                </div>
+                
+                <div class="insight-summary">
+                    ${motivationAnchor ? `
+                        <div class="insight-card motivation">
+                            <h3>🎯 Your Motivation Anchor</h3>
+                            <p>"${motivationAnchor}"</p>
+                            <small>We'll use this to keep you connected to your why</small>
+                        </div>
+                    ` : ''}
+                    
+                    ${obstacles.length > 0 ? `
+                        <div class="insight-card obstacles">
+                            <h3>⚠️ Your Known Challenges</h3>
+                            <ul>
+                                ${obstacles.slice(0, 3).map(obstacle => `<li>${obstacle}</li>`).join('')}
+                            </ul>
+                            <small>We'll build strategies to work around these</small>
+                        </div>
+                    ` : ''}
+                    
+                    ${pastStrategies ? `
+                        <div class="insight-card strategies">
+                            <h3>💪 Your Proven Strategies</h3>
+                            <p>"${pastStrategies.slice(0, 120)}..."</p>
+                            <small>We'll incorporate what's worked for you before</small>
+                        </div>
+                    ` : ''}
+                    
+                    <div class="insight-card values">
+                        <h3>❤️ Your Core Values</h3>
+                        <div class="values-list">
+                            ${values.map(value => `<span class="value-tag">${value}</span>`).join('')}
+                        </div>
+                        <small>Your action plan will honor what matters most to you</small>
+                    </div>
+                </div>
+                
+                <div class="bridge-message">
+                    <p>Now let's create an action plan that's designed specifically for YOU - 
+                    using your motivation, accounting for your challenges, and building on your strengths.</p>
+                </div>
+                
+                <button onclick="wayzeeNavigator.startPersonalizedActionPlanning()" class="btn btn-primary btn-large">
+                    Create My Personalized Action Plan →
+                </button>
+            </div>
+        `;
+    }
+
+    startPersonalizedActionPlanning() {
         this.currentPlanningStep = 'milestones';
         this.goalMilestones = [];
         this.weeklyActions = [];
@@ -2222,7 +2331,122 @@ class WayzeeNavigator {
             day: 'monday',
             time: '09:00'
         };
-        this.showActionPlanner();
+        this.showPersonalizedActionPlanner();
+    }
+
+    // Personalized Action Planner that uses discovery insights
+    showPersonalizedActionPlanner() {
+        const responses = this.discoveryState.responses;
+        
+        if (this.currentPlanningStep === 'milestones') {
+            this.showPersonalizedMilestonePlanner();
+        } else if (this.currentPlanningStep === 'actions') {
+            this.showPersonalizedActionPlanner_Actions();
+        } else if (this.currentPlanningStep === 'schedule') {
+            this.showPersonalizedSchedulePlanner();
+        }
+    }
+
+    showPersonalizedMilestonePlanner() {
+        const responses = this.discoveryState.responses;
+        const motivationAnchor = responses.success_feeling || '';
+        
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="action-planner personalized">
+                <div class="planner-header">
+                    <h1>🎯 Your Personalized Milestones</h1>
+                    <p>Based on your values and motivation, here are milestones designed for you</p>
+                    ${motivationAnchor ? `<div class="motivation-reminder">"${motivationAnchor.slice(0, 80)}..."</div>` : ''}
+                </div>
+
+                <div class="progress-steps">
+                    <div class="step active">1. Milestones</div>
+                    <div class="step">2. Actions</div>
+                    <div class="step">3. Schedule</div>
+                </div>
+
+                <div class="milestone-planner">
+                    <h3>Key Milestones</h3>
+                    <p>These are tailored to your personal drivers and challenges:</p>
+
+                    <div class="suggestions">
+                        <h4>Personalized milestones:</h4>
+                        ${this.generatePersonalizedMilestones().map(suggestion => `
+                            <button onclick="wayzeeNavigator.addMilestone('${suggestion}')" class="suggestion-button personalized">
+                                + ${suggestion}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div class="custom-milestone">
+                        <input type="text" id="milestone-input" placeholder="Add your own milestone..." class="milestone-input">
+                        <button onclick="wayzeeNavigator.addCustomMilestone()" class="btn btn-secondary">Add</button>
+                    </div>
+
+                    <div class="milestone-list" id="milestone-list">
+                        ${this.goalMilestones.map((milestone, index) => `
+                            <div class="milestone-item">
+                                <span>${index + 1}. ${milestone}</span>
+                                <button onclick="wayzeeNavigator.removeMilestone(${index})">✕</button>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <button onclick="wayzeeNavigator.completeMilestones()" class="btn btn-primary" ${this.goalMilestones.length < 3 ? 'disabled' : ''}>
+                        Continue to Actions
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    generatePersonalizedMilestones() {
+        const responses = this.discoveryState.responses;
+        const userValues = responses.values_check || [];
+        const obstacles = responses.current_challenges || [];
+        const motivationStyle = responses.ideal_support || [];
+        const successFeeling = responses.success_feeling || '';
+        
+        let milestones = [];
+        
+        // Base milestones on user's values and motivation style
+        if (userValues.includes('growth')) {
+            milestones.push('Complete first learning milestone and reflect on growth');
+        }
+        
+        if (obstacles.includes('Lack of motivation')) {
+            milestones.push('Establish daily routine that builds momentum');
+        }
+        
+        if (motivationStyle.includes('progress_celebration')) {
+            milestones.push('Achieve first measurable win worth celebrating');
+        }
+        
+        // Always include a milestone that connects to their "why"
+        if (successFeeling) {
+            milestones.push(`Reach the point where you start feeling: "${successFeeling.slice(0, 50)}..."`);
+        }
+        
+        // Add obstacle-specific milestones
+        if (obstacles.includes('Analysis paralysis')) {
+            milestones.push('Take action before overthinking (just start!)');
+        }
+        
+        if (obstacles.includes('Self-doubt')) {
+            milestones.push('Build confidence through small daily wins');
+        }
+        
+        // Add value-based milestones
+        if (userValues.includes('health')) {
+            milestones.push('Establish sustainable health habits');
+        }
+        
+        if (userValues.includes('relationships')) {
+            milestones.push('Strengthen key relationships while pursuing goal');
+        }
+        
+        return milestones.slice(0, 6); // Return top 6 suggestions
     }
 
     showActionPlanner() {
@@ -2346,7 +2570,100 @@ class WayzeeNavigator {
             return;
         }
         this.currentPlanningStep = 'actions';
-        this.showActionPlanner();
+        this.showPersonalizedActionPlanner();
+    }
+
+    showPersonalizedActionPlanner_Actions() {
+        const responses = this.discoveryState.responses;
+        const motivationAnchor = responses.success_feeling || '';
+        
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="action-planner personalized">
+                <div class="planner-header">
+                    <h1>📋 Your Personalized Weekly Actions</h1>
+                    <p>Actions designed around your proven strategies and obstacles</p>
+                    ${motivationAnchor ? `<div class="motivation-reminder">"${motivationAnchor.slice(0, 80)}..."</div>` : ''}
+                </div>
+
+                <div class="progress-steps">
+                    <div class="step completed">1. Milestones</div>
+                    <div class="step active">2. Actions</div>
+                    <div class="step">3. Schedule</div>
+                </div>
+
+                <div class="actions-planner">
+                    <h3>Weekly Action Plan</h3>
+                    <p>These actions build on what's worked for you before:</p>
+
+                    <div class="suggestions">
+                        <h4>Personalized actions:</h4>
+                        ${this.generatePersonalizedActions().map(suggestion => `
+                            <button onclick="wayzeeNavigator.addWeeklyAction('${suggestion}')" class="suggestion-button personalized">
+                                + ${suggestion}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div class="custom-action">
+                        <input type="text" id="action-input" placeholder="Add your own action..." class="action-input">
+                        <button onclick="wayzeeNavigator.addCustomAction()" class="btn btn-secondary">Add</button>
+                    </div>
+
+                    <div class="actions-list" id="actions-list">
+                        ${this.weeklyActions.map((action, index) => `
+                            <div class="action-item">
+                                <span>${index + 1}. ${action}</span>
+                                <button onclick="wayzeeNavigator.removeAction(${index})">✕</button>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <button onclick="wayzeeNavigator.completeActions()" class="btn btn-primary" ${this.weeklyActions.length < 3 ? 'disabled' : ''}>
+                        Continue to Schedule
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    generatePersonalizedActions() {
+        const responses = this.discoveryState.responses;
+        const pastWins = responses.opening || '';
+        const obstacles = responses.current_challenges || [];
+        const firstStep = responses.first_step || '';
+        const obstacleStrategies = responses.obstacle_strategies || '';
+        
+        let actions = [firstStep]; // Always include their stated first step
+        
+        // Add actions based on their past success patterns
+        if (pastWins.toLowerCase().includes('routine') || pastWins.toLowerCase().includes('habit')) {
+            actions.push('Build this into your daily routine (like your past successes)');
+        }
+        
+        // Add obstacle-prevention actions
+        if (obstacles.includes('Not enough time')) {
+            actions.push('Time-block 15 minutes for goal progress (non-negotiable)');
+        }
+        
+        if (obstacles.includes('Self-doubt')) {
+            actions.push('Weekly confidence check: list 3 things you did well');
+        }
+        
+        if (obstacles.includes('Lack of motivation')) {
+            actions.push('Connect with your motivation anchor daily');
+        }
+        
+        // Use their proven strategies
+        if (obstacleStrategies) {
+            actions.push(`Apply your proven strategy: ${obstacleStrategies.slice(0, 60)}...`);
+        }
+        
+        // Add momentum builders
+        actions.push('Track progress weekly and celebrate small wins');
+        actions.push('Review and adjust plan based on what\'s working');
+        
+        return actions.filter(action => action && action.trim() !== '').slice(0, 6);
     }
 
     showActionPlanner_Actions() {
@@ -2443,7 +2760,273 @@ class WayzeeNavigator {
             return;
         }
         this.currentPlanningStep = 'schedule';
-        this.showActionPlanner();
+        this.showPersonalizedActionPlanner();
+    }
+
+    showPersonalizedSchedulePlanner() {
+        const responses = this.discoveryState.responses;
+        const idealSupport = responses.ideal_support || [];
+        const motivationKillers = responses.motivation_killers || [];
+        
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="action-planner personalized">
+                <div class="planner-header">
+                    <h1>🔔 Your Personalized Support System</h1>
+                    <p>Based on what motivates you and what derails you</p>
+                </div>
+
+                <div class="progress-steps">
+                    <div class="step completed">1. Milestones</div>
+                    <div class="step completed">2. Actions</div>
+                    <div class="step active">3. Schedule</div>
+                </div>
+
+                <div class="schedule-section">
+                    <h3>Your Reminder Preferences</h3>
+                    <p>Tailored to your motivation style and potential obstacles:</p>
+                    
+                    <div class="personalized-settings">
+                        <div class="support-type">
+                            <h4>Your Ideal Support Style:</h4>
+                            ${idealSupport.length > 0 ? `
+                                <div class="support-preferences">
+                                    ${idealSupport.map(style => {
+                                        let description = '';
+                                        switch(style) {
+                                            case 'progress_celebration':
+                                                description = 'You like celebrating wins - we\'ll highlight your progress!';
+                                                break;
+                                            case 'why_reminder':
+                                                description = 'You need connection to purpose - we\'ll remind you why this matters';
+                                                break;
+                                            case 'accountability_check':
+                                                description = 'You respond to gentle accountability - we\'ll check in regularly';
+                                                break;
+                                            case 'strategy_tips':
+                                                description = 'You want practical help - we\'ll share actionable tips';
+                                                break;
+                                            case 'obstacle_support':
+                                                description = 'You need help when stuck - we\'ll offer solutions';
+                                                break;
+                                            case 'energy_boost':
+                                                description = 'You need motivational energy - we\'ll inspire you!';
+                                                break;
+                                        }
+                                        return `<div class="support-item">✓ ${description}</div>`;
+                                    }).join('')}
+                                </div>
+                            ` : ''}
+                        </div>
+                        
+                        ${motivationKillers.length > 0 ? `
+                            <div class="prevention-planning">
+                                <h4>Obstacle Prevention:</h4>
+                                <div class="prevention-items">
+                                    ${motivationKillers.map(killer => {
+                                        let prevention = '';
+                                        switch(killer) {
+                                            case 'Losing initial excitement':
+                                                prevention = 'We\'ll help maintain momentum with regular energy boosts';
+                                                break;
+                                            case 'Not seeing progress fast enough':
+                                                prevention = 'We\'ll highlight small wins and celebrate micro-progress';
+                                                break;
+                                            case 'Self-doubt creeping in':
+                                                prevention = 'We\'ll remind you of your strengths and past successes';
+                                                break;
+                                            case 'Perfectionism paralysis':
+                                                prevention = 'We\'ll encourage "good enough" action over perfect planning';
+                                                break;
+                                            default:
+                                                prevention = `We'll help you navigate: ${killer}`;
+                                        }
+                                        return `<div class="prevention-item">🛡️ ${prevention}</div>`;
+                                    }).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <div class="reminder-schedule">
+                        <h3>Reminder Schedule</h3>
+                        <div class="schedule-options">
+                            <label class="radio-option">
+                                <input type="radio" name="frequency" value="daily" ${this.reminderSettings.frequency === 'daily' ? 'checked' : ''} onchange="wayzeeNavigator.updateReminderFrequency('daily')">
+                                <span>Daily check-ins (for momentum building)</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="frequency" value="weekly" ${this.reminderSettings.frequency === 'weekly' ? 'checked' : ''} onchange="wayzeeNavigator.updateReminderFrequency('weekly')">
+                                <span>Weekly progress reviews (recommended)</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="frequency" value="biweekly" ${this.reminderSettings.frequency === 'biweekly' ? 'checked' : ''} onchange="wayzeeNavigator.updateReminderFrequency('biweekly')">
+                                <span>Bi-weekly milestone check-ins</span>
+                            </label>
+                        </div>
+
+                        <div class="day-time-selection">
+                            <div class="day-picker">
+                                <label>Preferred Day:</label>
+                                <select onchange="wayzeeNavigator.updateReminderDay(this.value)">
+                                    <option value="monday" ${this.reminderSettings.day === 'monday' ? 'selected' : ''}>Monday (fresh start)</option>
+                                    <option value="wednesday" ${this.reminderSettings.day === 'wednesday' ? 'selected' : ''}>Wednesday (mid-week boost)</option>
+                                    <option value="friday" ${this.reminderSettings.day === 'friday' ? 'selected' : ''}>Friday (week wrap-up)</option>
+                                    <option value="sunday" ${this.reminderSettings.day === 'sunday' ? 'selected' : ''}>Sunday (planning ahead)</option>
+                                </select>
+                            </div>
+                            
+                            <div class="time-picker">
+                                <label>Preferred Time:</label>
+                                <select onchange="wayzeeNavigator.updateReminderTime(this.value)">
+                                    <option value="09:00" ${this.reminderSettings.time === '09:00' ? 'selected' : ''}>9:00 AM (morning motivation)</option>
+                                    <option value="12:00" ${this.reminderSettings.time === '12:00' ? 'selected' : ''}>12:00 PM (midday reset)</option>
+                                    <option value="18:00" ${this.reminderSettings.time === '18:00' ? 'selected' : ''}>6:00 PM (evening review)</option>
+                                    <option value="20:00" ${this.reminderSettings.time === '20:00' ? 'selected' : ''}>8:00 PM (reflection time)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="wayzeeNavigator.activateGoal()" class="btn btn-primary btn-large">
+                        Activate My Goal & Start Journey! 🚀
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    // Personalized schedule methods
+    updateReminderFrequency(frequency) {
+        this.reminderSettings.frequency = frequency;
+    }
+
+    updateReminderDay(day) {
+        this.reminderSettings.day = day;
+    }
+
+    updateReminderTime(time) {
+        this.reminderSettings.time = time;
+    }
+
+    // Enhanced goal activation that saves personalized insights
+    activateGoal() {
+        const responses = this.discoveryState.responses;
+        
+        // Create comprehensive goal object with all discovery insights
+        const goalData = {
+            id: Date.now().toString(),
+            title: responses.future_self?.slice(0, 100) || 'My Personal Goal',
+            description: responses.opening || '',
+            
+            // Discovery insights for personalization
+            discoveryInsights: {
+                motivationAnchor: responses.success_feeling,
+                values: responses.values_check || [],
+                obstacles: responses.current_challenges || [],
+                obstacleStrategies: responses.obstacle_strategies,
+                motivationKillers: responses.motivation_killers || [],
+                idealSupport: responses.ideal_support || [],
+                confidence: responses.confidence_check || 7,
+                energyLevel: responses.energy_vibe,
+                futureVision: responses.future_self,
+                firstStep: responses.first_step
+            },
+            
+            // Action plan components
+            milestones: this.goalMilestones,
+            weeklyActions: this.weeklyActions,
+            reminderSettings: this.reminderSettings,
+            
+            // Metadata
+            createdAt: new Date().toISOString(),
+            status: 'active',
+            progress: 0
+        };
+
+        // Save to local storage and server
+        this.saveGoalData(goalData);
+        
+        // Show activation success
+        this.showGoalActivationSuccess(goalData);
+    }
+
+    saveGoalData(goalData) {
+        // Save to local storage
+        localStorage.setItem('wayzee_active_goal', JSON.stringify(goalData));
+        
+        // Also save to server if user is authenticated
+        if (this.currentUser) {
+            fetch('/api/goals', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${this.currentUser.token}`
+                },
+                body: JSON.stringify({
+                    ...goalData,
+                    userId: this.currentUser.id
+                })
+            }).catch(error => console.log('Goal save to server failed:', error));
+        }
+    }
+
+    showGoalActivationSuccess(goalData) {
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="goal-activation-success">
+                <div class="success-header">
+                    <div class="success-icon">🎉</div>
+                    <h1>Your Goal is Now Active!</h1>
+                    <p>Everything is set up and personalized just for you</p>
+                </div>
+
+                <div class="activation-summary">
+                    <h3>What happens next:</h3>
+                    <div class="next-steps">
+                        <div class="step-item">
+                            <span class="step-icon">📱</span>
+                            <div class="step-content">
+                                <h4>Personalized Daily Actions</h4>
+                                <p>Based on your values and motivation style</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step-item">
+                            <span class="step-icon">🔔</span>
+                            <div class="step-content">
+                                <h4>Smart Reminders</h4>
+                                <p>${goalData.reminderSettings.frequency} on ${goalData.reminderSettings.day}s at ${goalData.reminderSettings.time}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="step-item">
+                            <span class="step-icon">🎯</span>
+                            <div class="step-content">
+                                <h4>Progress Tracking</h4>
+                                <p>Milestone celebrations and obstacle prevention</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="motivation-reminder">
+                    ${goalData.discoveryInsights.motivationAnchor ? `
+                        <h4>Remember your why:</h4>
+                        <p class="motivation-text">"${goalData.discoveryInsights.motivationAnchor}"</p>
+                    ` : ''}
+                </div>
+
+                <button onclick="wayzeeNavigator.goToDashboard()" class="btn btn-primary btn-large">
+                    Go to Dashboard & Start Today! →
+                </button>
+            </div>
+        `;
+        
+        // Auto-redirect to dashboard after 3 seconds
+        setTimeout(() => {
+            this.goToDashboard();
+        }, 3000);
     }
 
     showSchedulePlanner() {
