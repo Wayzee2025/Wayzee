@@ -1215,6 +1215,57 @@ class WayzeeNavigator {
             <div class="wayzee-goal-selection">
                 <div class="wayzee-header">
                     <div class="wayzee-pin-small">W</div>
+                    <h2>Discover Your Path</h2>
+                    <p>Let's find the perfect goal for you through guided questions</p>
+                </div>
+                
+                <div class="discovery-intro">
+                    <div class="intro-card">
+                        <div class="intro-icon">🌟</div>
+                        <h3>Interactive Goal Discovery</h3>
+                        <p>Instead of guessing what goals might work for you, let's discover your perfect path together through thoughtful questions and reflection.</p>
+                        
+                        <div class="discovery-features">
+                            <div class="feature-item">
+                                <span class="feature-emoji">🎯</span>
+                                <span>Personalized based on your values</span>
+                            </div>
+                            <div class="feature-item">
+                                <span class="feature-emoji">💡</span>
+                                <span>Research-backed approach</span>
+                            </div>
+                            <div class="feature-item">
+                                <span class="feature-emoji">⏱️</span>
+                                <span>Takes about 5-7 minutes</span>
+                            </div>
+                        </div>
+                        
+                        <div class="discovery-buttons">
+                            <button class="btn btn-primary btn-large" onclick="wayzeeNavigator.startGoalDiscovery()">
+                                Start Goal Discovery
+                            </button>
+                            <button class="btn btn-secondary" onclick="wayzeeNavigator.showQuickGoals()">
+                                Skip to Quick Goals
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="goal-actions">
+                    <button class="btn btn-secondary" onclick="wayzeeNavigator.showDashboard()">
+                        Back to Dashboard
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    showQuickGoals() {
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="wayzee-goal-selection">
+                <div class="wayzee-header">
+                    <div class="wayzee-pin-small">W</div>
                     <h2>Choose Your Goal</h2>
                     <p>Based on your values and challenges, here are personalized goals for you</p>
                 </div>
@@ -1236,8 +1287,8 @@ class WayzeeNavigator {
                     <button class="btn btn-primary" id="commitGoalBtn" onclick="wayzeeNavigator.commitToSelectedGoal()" style="display: none;">
                         Start This Goal Journey
                     </button>
-                    <button class="btn btn-secondary" onclick="wayzeeNavigator.showDashboard()">
-                        Skip for Now
+                    <button class="btn btn-secondary" onclick="wayzeeNavigator.showGoalSelection()">
+                        Back to Discovery
                     </button>
                 </div>
             </div>
@@ -1639,6 +1690,522 @@ class WayzeeNavigator {
         setTimeout(() => {
             this.getNewReflectionQuestion();
         }, 3500);
+    }
+
+    // Enhanced Goal Discovery System
+    startGoalDiscovery() {
+        this.discoveryState = {
+            currentPhase: 0,
+            currentQuestion: 0,
+            responses: {},
+            sessionId: Date.now().toString()
+        };
+        this.showDiscoveryQuestion();
+    }
+
+    showDiscoveryQuestion() {
+        const phases = this.getDiscoveryPhases();
+        const currentPhase = phases[this.discoveryState.currentPhase];
+        const currentQuestion = currentPhase.questions[this.discoveryState.currentQuestion];
+        
+        const totalQuestions = phases.reduce((total, phase) => total + phase.questions.length, 0);
+        const currentQuestionNumber = phases
+            .slice(0, this.discoveryState.currentPhase)
+            .reduce((total, phase) => total + phase.questions.length, 0) + this.discoveryState.currentQuestion + 1;
+
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="goal-discovery">
+                <div class="discovery-progress">
+                    <div class="progress-header">
+                        <span class="progress-text">Question ${currentQuestionNumber} of ${totalQuestions}</span>
+                        <span class="phase-indicator">${currentPhase.name}</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${(currentQuestionNumber / totalQuestions) * 100}%"></div>
+                    </div>
+                </div>
+
+                <div class="phase-header">
+                    <div class="phase-emoji">${currentPhase.emoji}</div>
+                    <h2 class="phase-title">${currentPhase.name}</h2>
+                    <p class="phase-description">${currentPhase.description}</p>
+                </div>
+
+                <div class="question-container">
+                    <div class="question-text">${currentQuestion.text}</div>
+                    <div class="question-content" id="question-content">
+                        ${this.renderDiscoveryQuestion(currentQuestion)}
+                    </div>
+                </div>
+
+                <div class="navigation-hint">
+                    <p>Take your time - this is about you! ✨</p>
+                </div>
+            </div>
+        `;
+    }
+
+    getDiscoveryPhases() {
+        return [
+            {
+                name: "Let's Connect",
+                emoji: '👋',
+                description: 'Understanding what brought you here',
+                questions: [
+                    {
+                        id: 'opening',
+                        text: "Hey! I'm genuinely curious - what's been swirling around in your mind that made you want to set a new goal today?",
+                        type: 'textarea',
+                        placeholder: 'No pressure - just share what feels real to you right now...'
+                    },
+                    {
+                        id: 'energy_vibe',
+                        text: "On a vibe check scale, how fired up are you about making changes in your life right now?",
+                        type: 'emoji_slider',
+                        emojis: ['😴', '😐', '😊', '🔥', '⚡'],
+                        labels: ['Meh', 'Okay', 'Good', 'Excited', 'PUMPED!']
+                    }
+                ]
+            },
+            {
+                name: 'Your Vision',
+                emoji: '✨',
+                description: 'Imagining your amazing future',
+                questions: [
+                    {
+                        id: 'future_self',
+                        text: "Picture this: It's exactly one year from today. You're looking back thinking 'Damn, what an incredible year!' What happened that made it so amazing?",
+                        type: 'textarea',
+                        placeholder: 'Dream big - what would make you genuinely proud?'
+                    },
+                    {
+                        id: 'values_check',
+                        text: "What matters most to you in life right now? (Pick your top 3)",
+                        type: 'multi_select',
+                        maxSelections: 3,
+                        options: [
+                            { id: 'freedom', text: 'Freedom & Flexibility', emoji: '🦋' },
+                            { id: 'growth', text: 'Personal Growth', emoji: '🌱' },
+                            { id: 'relationships', text: 'Deep Relationships', emoji: '💕' },
+                            { id: 'impact', text: 'Making a Difference', emoji: '🌍' },
+                            { id: 'creativity', text: 'Creative Expression', emoji: '🎨' },
+                            { id: 'security', text: 'Financial Security', emoji: '🏠' },
+                            { id: 'health', text: 'Health & Vitality', emoji: '💪' },
+                            { id: 'adventure', text: 'Adventure & Fun', emoji: '🚀' }
+                        ]
+                    }
+                ]
+            },
+            {
+                name: 'Where You Are',
+                emoji: '🎯',
+                description: 'Getting real about your starting point',
+                questions: [
+                    {
+                        id: 'current_challenges',
+                        text: "What's honestly been getting in your way? (Check all that apply)",
+                        type: 'checkbox',
+                        options: [
+                            'Not enough time',
+                            'Lack of motivation',
+                            'Don\'t know where to start',
+                            'Fear of failure',
+                            'Too many other priorities',
+                            'Self-doubt',
+                            'Analysis paralysis'
+                        ]
+                    }
+                ]
+            },
+            {
+                name: 'Your Commitment',
+                emoji: '💎',
+                description: 'Making it real and specific',
+                questions: [
+                    {
+                        id: 'confidence_check',
+                        text: "On a scale of 1-10, how confident are you that you can achieve a meaningful goal in the next 3 months?",
+                        type: 'slider',
+                        min: 1,
+                        max: 10
+                    },
+                    {
+                        id: 'first_step',
+                        text: "What's the very first thing you'll do in the next 48 hours to move toward your goal?",
+                        type: 'textarea',
+                        placeholder: 'Make it super specific and small...'
+                    }
+                ]
+            }
+        ];
+    }
+
+    renderDiscoveryQuestion(question) {
+        switch (question.type) {
+            case 'textarea':
+                return `
+                    <textarea id="discovery-response" placeholder="${question.placeholder}" rows="4" class="discovery-textarea"></textarea>
+                    <button class="btn btn-primary" onclick="wayzeeNavigator.submitDiscoveryAnswer()">Continue ✨</button>
+                `;
+            case 'emoji_slider':
+                return `
+                    <div class="emoji-slider">
+                        ${question.emojis.map((emoji, index) => `
+                            <div class="emoji-option" onclick="wayzeeNavigator.selectEmojiOption(${index}, '${emoji}', '${question.labels[index]}')">
+                                <div class="emoji">${emoji}</div>
+                                <div class="emoji-label">${question.labels[index]}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            case 'multi_select':
+                return `
+                    <div class="multi-select-grid">
+                        ${question.options.map(option => `
+                            <div class="option-card" onclick="wayzeeNavigator.toggleMultiSelect('${option.id}', ${question.maxSelections})" data-option="${option.id}">
+                                <div class="option-emoji">${option.emoji}</div>
+                                <div class="option-text">${option.text}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="selection-counter" id="selection-counter">0/${question.maxSelections} selected</div>
+                    <button class="btn btn-primary" id="multi-continue-btn" onclick="wayzeeNavigator.submitMultiSelect()" disabled>Continue ✨</button>
+                `;
+            case 'checkbox':
+                return `
+                    <div class="checkbox-list">
+                        ${question.options.map((option, index) => `
+                            <label class="checkbox-item">
+                                <input type="checkbox" value="${option}" onchange="wayzeeNavigator.updateCheckboxSelection()">
+                                <span class="checkbox-text">${option}</span>
+                            </label>
+                        `).join('')}
+                    </div>
+                    <button class="btn btn-primary" onclick="wayzeeNavigator.submitCheckboxAnswer()">Continue ✨</button>
+                `;
+            case 'slider':
+                return `
+                    <div class="slider-container">
+                        <input type="range" min="${question.min}" max="${question.max}" value="5" class="confidence-slider" id="confidence-slider" oninput="wayzeeNavigator.updateSliderValue(this.value)">
+                        <div class="slider-value" id="slider-value">5/10</div>
+                        <button class="btn btn-primary" onclick="wayzeeNavigator.submitSliderAnswer()">Continue ✨</button>
+                    </div>
+                `;
+            default:
+                return '<p>Question type not supported</p>';
+        }
+    }
+
+    submitDiscoveryAnswer() {
+        const response = document.getElementById('discovery-response').value.trim();
+        if (!response) {
+            alert('Please provide a response before continuing.');
+            return;
+        }
+        this.advanceDiscoveryQuestion(response);
+    }
+
+    selectEmojiOption(index, emoji, label) {
+        this.advanceDiscoveryQuestion({ index, emoji, label });
+    }
+
+    toggleMultiSelect(optionId, maxSelections) {
+        this.selectedOptions = this.selectedOptions || [];
+        const optionCard = document.querySelector(`[data-option="${optionId}"]`);
+        
+        if (this.selectedOptions.includes(optionId)) {
+            this.selectedOptions = this.selectedOptions.filter(id => id !== optionId);
+            optionCard.classList.remove('selected');
+        } else if (this.selectedOptions.length < maxSelections) {
+            this.selectedOptions.push(optionId);
+            optionCard.classList.add('selected');
+        }
+        
+        document.getElementById('selection-counter').textContent = `${this.selectedOptions.length}/${maxSelections} selected`;
+        document.getElementById('multi-continue-btn').disabled = this.selectedOptions.length === 0;
+    }
+
+    submitMultiSelect() {
+        this.advanceDiscoveryQuestion([...this.selectedOptions]);
+        this.selectedOptions = [];
+    }
+
+    updateCheckboxSelection() {
+        // Enable continue button when at least one option is selected
+        const checkboxes = document.querySelectorAll('.checkbox-item input[type="checkbox"]');
+        const hasSelection = Array.from(checkboxes).some(cb => cb.checked);
+        document.querySelector('.checkbox-list + .btn').disabled = !hasSelection;
+    }
+
+    submitCheckboxAnswer() {
+        const checkboxes = document.querySelectorAll('.checkbox-item input[type="checkbox"]:checked');
+        const selectedValues = Array.from(checkboxes).map(cb => cb.value);
+        this.advanceDiscoveryQuestion(selectedValues);
+    }
+
+    updateSliderValue(value) {
+        document.getElementById('slider-value').textContent = `${value}/10`;
+    }
+
+    submitSliderAnswer() {
+        const sliderValue = document.getElementById('confidence-slider').value;
+        this.advanceDiscoveryQuestion(parseInt(sliderValue));
+    }
+
+    advanceDiscoveryQuestion(response) {
+        const phases = this.getDiscoveryPhases();
+        const currentPhase = phases[this.discoveryState.currentPhase];
+        const currentQuestion = currentPhase.questions[this.discoveryState.currentQuestion];
+        
+        // Save response
+        this.discoveryState.responses[currentQuestion.id] = response;
+        
+        // Advance to next question or phase
+        if (this.discoveryState.currentQuestion < currentPhase.questions.length - 1) {
+            this.discoveryState.currentQuestion++;
+        } else if (this.discoveryState.currentPhase < phases.length - 1) {
+            this.discoveryState.currentPhase++;
+            this.discoveryState.currentQuestion = 0;
+            this.showPhaseTransition();
+            return;
+        } else {
+            this.completeGoalDiscovery();
+            return;
+        }
+        
+        // Show next question after brief delay
+        setTimeout(() => {
+            this.showDiscoveryQuestion();
+        }, 300);
+    }
+
+    showPhaseTransition() {
+        const phases = this.getDiscoveryPhases();
+        const nextPhase = phases[this.discoveryState.currentPhase];
+        
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="phase-transition">
+                <div class="transition-content">
+                    <div class="transition-emoji">${nextPhase.emoji}</div>
+                    <h2>Moving to: ${nextPhase.name}</h2>
+                    <p>${nextPhase.description}</p>
+                    <div class="transition-loading">
+                        <div class="loading-dots">
+                            <span></span><span></span><span></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        setTimeout(() => {
+            this.showDiscoveryQuestion();
+        }, 2000);
+    }
+
+    completeGoalDiscovery() {
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="discovery-complete">
+                <div class="completion-header">
+                    <div class="completion-icon">🎉</div>
+                    <h2>Amazing Work!</h2>
+                    <p>Based on your responses, I'm creating personalized goals just for you...</p>
+                </div>
+                
+                <div class="processing-animation">
+                    <div class="loader"></div>
+                    <p>Analyzing your values, challenges, and vision...</p>
+                </div>
+            </div>
+        `;
+        
+        setTimeout(() => {
+            this.generateDiscoveryBasedGoals();
+        }, 3000);
+    }
+
+    generateDiscoveryBasedGoals() {
+        const responses = this.discoveryState.responses;
+        
+        // Create goals based on discovery responses
+        const goals = this.createPersonalizedGoals(responses);
+        
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="wayzee-goal-selection">
+                <div class="wayzee-header">
+                    <div class="wayzee-pin-small">W</div>
+                    <h2>Your Personalized Goals</h2>
+                    <p>Based on your discovery session, here are goals designed specifically for you</p>
+                </div>
+
+                <div class="discovery-summary">
+                    <div class="summary-card">
+                        <h4>What I learned about you:</h4>
+                        <div class="insights">
+                            ${this.generateInsights(responses)}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="goal-selection-content">
+                    <div id="recommended-goals">
+                        ${goals.map((goal, index) => `
+                            <div class="goal-card" onclick="wayzeeNavigator.selectGoal(${index})">
+                                <div class="goal-icon">${goal.icon}</div>
+                                <div class="goal-content">
+                                    <h3>${goal.title}</h3>
+                                    <p>${goal.description}</p>
+                                    <div class="goal-timeline">
+                                        <span class="timeline-icon">⏱️</span>
+                                        <span>${goal.timeline}</span>
+                                    </div>
+                                    <div class="goal-why">
+                                        <strong>Why this fits you:</strong> ${goal.reasoning}
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+                
+                <div class="goal-selection-actions">
+                    <button class="btn btn-primary" id="commitGoalBtn" onclick="wayzeeNavigator.commitToSelectedGoal()" style="display: none;">
+                        Start This Goal Journey
+                    </button>
+                    <button class="btn btn-secondary" onclick="wayzeeNavigator.startGoalDiscovery()">
+                        Start Over
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        // Store generated goals
+        this.discoveryGoals = goals;
+    }
+
+    createPersonalizedGoals(responses) {
+        const values = responses.values_check || [];
+        const challenges = responses.current_challenges || [];
+        const energy = responses.energy_vibe || {};
+        const confidence = responses.confidence_check || 5;
+        
+        let goals = [];
+        
+        // Goal 1: Based on top values
+        if (values.includes('health')) {
+            goals.push({
+                icon: '💪',
+                title: 'Build Daily Wellness Habits',
+                description: 'Create a sustainable routine that boosts your energy and well-being',
+                timeline: '30 days',
+                reasoning: 'You prioritized health & vitality, and small daily habits create lasting change',
+                category: 'Health',
+                subGoals: ['Morning routine', 'Exercise 3x/week', 'Mindful eating', 'Better sleep']
+            });
+        }
+        
+        if (values.includes('growth')) {
+            goals.push({
+                icon: '🌱',
+                title: 'Develop a New Skill',
+                description: 'Choose one skill you\'ve wanted to learn and make real progress',
+                timeline: '60 days',
+                reasoning: 'Your focus on personal growth shows you\'re ready to expand your abilities',
+                category: 'Learning',
+                subGoals: ['Choose skill', 'Find resources', 'Practice daily', 'Apply knowledge']
+            });
+        }
+        
+        if (values.includes('relationships')) {
+            goals.push({
+                icon: '💕',
+                title: 'Strengthen Key Relationships',
+                description: 'Deepen connections with people who matter most to you',
+                timeline: '45 days',
+                reasoning: 'You value deep relationships - let\'s make them even stronger',
+                category: 'Relationships',
+                subGoals: ['Identify key people', 'Regular check-ins', 'Quality time', 'Express gratitude']
+            });
+        }
+        
+        // Goal 2: Address challenges
+        if (challenges.includes('Self-doubt') || confidence < 6) {
+            goals.push({
+                icon: '🔥',
+                title: 'Build Unshakeable Confidence',
+                description: 'Daily practices to silence self-doubt and trust your abilities',
+                timeline: '21 days',
+                reasoning: 'Addressing self-doubt will unlock progress in all areas of your life',
+                category: 'Mindset',
+                subGoals: ['Daily affirmations', 'Small wins tracking', 'Comfort zone challenges', 'Success journal']
+            });
+        }
+        
+        if (challenges.includes('Not enough time')) {
+            goals.push({
+                icon: '⏰',
+                title: 'Master Your Time',
+                description: 'Create systems that give you more time for what matters',
+                timeline: '14 days',
+                reasoning: 'Time management skills will help you achieve any other goal faster',
+                category: 'Productivity',
+                subGoals: ['Time audit', 'Priority system', 'Eliminate time-wasters', 'Daily planning']
+            });
+        }
+        
+        // Goal 3: Based on future vision
+        if (responses.future_self) {
+            goals.push({
+                icon: '✨',
+                title: 'Vision-Aligned Action Plan',
+                description: 'Turn your one-year vision into concrete monthly milestones',
+                timeline: '90 days',
+                reasoning: 'Based on your inspiring vision of an incredible year ahead',
+                category: 'Vision',
+                subGoals: ['Break down vision', 'Monthly milestones', 'Weekly actions', 'Track progress']
+            });
+        }
+        
+        // Default goals if needed
+        if (goals.length < 3) {
+            goals.push({
+                icon: '🎯',
+                title: 'Create Your Success Routine',
+                description: 'Design a daily routine that moves you toward your biggest dreams',
+                timeline: '30 days',
+                reasoning: 'A solid routine is the foundation for achieving any goal',
+                category: 'Habits',
+                subGoals: ['Morning routine', 'Evening routine', 'Weekly planning', 'Monthly review']
+            });
+        }
+        
+        return goals.slice(0, 3); // Return top 3 goals
+    }
+
+    generateInsights(responses) {
+        let insights = [];
+        
+        if (responses.values_check) {
+            insights.push(`💎 You value: ${responses.values_check.slice(0, 3).join(', ')}`);
+        }
+        
+        if (responses.energy_vibe?.label) {
+            insights.push(`⚡ Energy level: ${responses.energy_vibe.label}`);
+        }
+        
+        if (responses.confidence_check) {
+            insights.push(`🎯 Confidence: ${responses.confidence_check}/10`);
+        }
+        
+        if (responses.current_challenges) {
+            insights.push(`🛠️ Key challenges: ${responses.current_challenges.slice(0, 2).join(', ')}`);
+        }
+        
+        return insights.map(insight => `<div class="insight-item">${insight}</div>`).join('');
     }
 
     async loadJournalEntries() {

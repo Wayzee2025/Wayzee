@@ -1,0 +1,2064 @@
+# Complete Replit Implementation Guide
+## Enhanced WayzeeNavigator Goal Discovery System
+
+### 🎯 IMPLEMENTATION OVERVIEW
+This guide enhances your existing WayzeeNavigator React app with an engaging, research-backed goal discovery system. Follow these steps in order to avoid breaking your existing functionality.
+
+---
+
+## STEP 1: CREATE NEW DATA STRUCTURE
+
+**File: `src/data/questionFlow.js`** (NEW FILE)
+
+```javascript
+// src/data/questionFlow.js
+export const questionFlow = {
+  phases: [
+    {
+      id: 'connection',
+      name: 'Let\'s Connect',
+      emoji: '👋',
+      color: '#6366F1',
+      description: 'Understanding what brought you here',
+      questions: [
+        {
+          id: 'opening',
+          text: "Hey! I'm genuinely curious - what's been swirling around in your mind that made you want to set a new goal today?",
+          type: 'textarea',
+          placeholder: 'No pressure - just share what feels real to you right now...',
+          required: true,
+          minLength: 20
+        },
+        {
+          id: 'energy_vibe',
+          text: "On a vibe check scale, how fired up are you about making changes in your life right now?",
+          type: 'emoji_slider',
+          emojis: ['😴', '😐', '😊', '🔥', '⚡'],
+          labels: ['Meh', 'Okay', 'Good', 'Excited', 'PUMPED!'],
+          saveToMetrics: 'energy'
+        }
+      ]
+    },
+    {
+      id: 'vision',
+      name: 'Your Vision',
+      emoji: '✨',
+      color: '#EC4899',
+      description: 'Imagining your amazing future',
+      questions: [
+        {
+          id: 'future_self',
+          text: "Picture this: It's exactly one year from today. You're looking back thinking 'Damn, what an incredible year!' What happened that made it so amazing?",
+          type: 'textarea',
+          placeholder: 'Dream big - what would make you genuinely proud?',
+          required: true
+        },
+        {
+          id: 'values_check',
+          text: "What matters most to you in life right now? (Pick your top 3)",
+          type: 'multi_select',
+          maxSelections: 3,
+          options: [
+            { id: 'freedom', text: 'Freedom & Flexibility', emoji: '🦋' },
+            { id: 'growth', text: 'Personal Growth', emoji: '🌱' },
+            { id: 'relationships', text: 'Deep Relationships', emoji: '💕' },
+            { id: 'impact', text: 'Making a Difference', emoji: '🌍' },
+            { id: 'creativity', text: 'Creative Expression', emoji: '🎨' },
+            { id: 'security', text: 'Financial Security', emoji: '🏠' },
+            { id: 'health', text: 'Health & Vitality', emoji: '💪' },
+            { id: 'adventure', text: 'Adventure & Fun', emoji: '🚀' }
+          ]
+        },
+        {
+          id: 'miracle_question',
+          text: "Here's a wild thought experiment: You wake up tomorrow and somehow, magically, one major challenge in your life just... vanished. What would that be?",
+          type: 'textarea',
+          placeholder: 'What would feel like a miracle to have resolved?'
+        }
+      ]
+    },
+    {
+      id: 'reality',
+      name: 'Where You Are',
+      emoji: '🎯',
+      color: '#10B981',
+      description: 'Getting real about your starting point',
+      questions: [
+        {
+          id: 'current_state',
+          text: "Okay, real talk - where are you actually at with this goal area right now?",
+          type: 'textarea',
+          placeholder: 'No judgment - just honest reflection...'
+        },
+        {
+          id: 'past_wins',
+          text: "Think of a time when you absolutely crushed a goal. What made that successful?",
+          type: 'textarea',
+          placeholder: 'What was your secret sauce back then?'
+        },
+        {
+          id: 'obstacles_honest',
+          text: "What's honestly been getting in your way? (Check all that apply)",
+          type: 'checkbox',
+          options: [
+            'Not enough time',
+            'Lack of motivation',
+            'Don\'t know where to start',
+            'Fear of failure',
+            'Too many other priorities',
+            'Lack of support',
+            'Analysis paralysis',
+            'Self-doubt',
+            'Past failures haunting me',
+            'Other people\'s expectations'
+          ]
+        }
+      ]
+    },
+    {
+      id: 'possibilities',
+      name: 'What\'s Possible',
+      emoji: '🚀',
+      color: '#F59E0B',
+      description: 'Exploring your options',
+      questions: [
+        {
+          id: 'no_limits',
+          text: "If you had a magic wand and couldn't fail, what bold move would you make?",
+          type: 'textarea',
+          placeholder: 'Go wild - what would fearless you do?'
+        },
+        {
+          id: 'multiple_paths',
+          text: "Let's brainstorm! What are some different ways you could approach this goal?",
+          type: 'dynamic_list',
+          placeholder: 'Add another approach...',
+          minItems: 2,
+          maxItems: 5
+        },
+        {
+          id: 'support_needed',
+          text: "What kind of support would be a game-changer for you?",
+          type: 'checkbox',
+          options: [
+            'Accountability partner',
+            'Mentor or coach',
+            'Learning resources',
+            'More time',
+            'Financial resources',
+            'Skill development',
+            'Emotional support',
+            'Better systems/tools',
+            'Community/group'
+          ]
+        }
+      ]
+    },
+    {
+      id: 'commitment',
+      name: 'Your Commitment',
+      emoji: '💎',
+      color: '#8B5CF6',
+      description: 'Making it real and specific',
+      questions: [
+        {
+          id: 'smart_goal',
+          text: "Let's get specific! Fill in the blanks:",
+          type: 'smart_builder',
+          fields: {
+            timeframe: { 
+              label: 'By when?',
+              placeholder: 'e.g., March 31st, 2025' 
+            },
+            specific: { 
+              label: 'I will...',
+              placeholder: 'e.g., learn Spanish conversation skills' 
+            },
+            measurable: { 
+              label: 'I\'ll know I succeeded because...',
+              placeholder: 'e.g., I can have a 10-minute conversation' 
+            }
+          }
+        },
+        {
+          id: 'confidence_check',
+          text: "On a scale of 1-10, how confident are you that this goal is achievable?",
+          type: 'slider',
+          min: 1,
+          max: 10,
+          showValue: true,
+          labels: ['Not confident', 'Very confident']
+        },
+        {
+          id: 'first_step',
+          text: "What's the very first thing you'll do in the next 48 hours to move toward this goal?",
+          type: 'textarea',
+          placeholder: 'Make it super specific and small...',
+          required: true
+        },
+        {
+          id: 'accountability',
+          text: "Who could you share this goal with for support and accountability?",
+          type: 'textarea',
+          placeholder: 'Think of someone who believes in you...'
+        }
+      ]
+    }
+  ]
+};
+```
+
+---
+
+## STEP 2: CREATE MAIN GOAL DISCOVERY COMPONENT
+
+**File: `src/components/GoalDiscovery.js`** (NEW FILE)
+
+```javascript
+// src/components/GoalDiscovery.js
+import React, { useState, useEffect } from 'react';
+import { questionFlow } from '../data/questionFlow';
+import QuestionRenderer from './QuestionRenderer';
+import ProgressBar from './ProgressBar';
+import PhaseTransition from './PhaseTransition';
+import GoalSummary from './GoalSummary';
+import './GoalDiscovery.css';
+
+const GoalDiscovery = ({ user, onGoalComplete }) => {
+  const [currentPhase, setCurrentPhase] = useState(0);
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [responses, setResponses] = useState({});
+  const [userMetrics, setUserMetrics] = useState({
+    energy: 5,
+    confidence: 5,
+    clarity: 3
+  });
+  const [showTransition, setShowTransition] = useState(false);
+  const [isComplete, setIsComplete] = useState(false);
+  const [sessionId] = useState(() => Date.now().toString());
+
+  // Calculate total questions for progress
+  const totalQuestions = questionFlow.phases.reduce(
+    (total, phase) => total + phase.questions.length, 0
+  );
+  const currentQuestionNumber = questionFlow.phases
+    .slice(0, currentPhase)
+    .reduce((total, phase) => total + phase.questions.length, 0) + currentQuestion + 1;
+
+  // Load saved progress
+  useEffect(() => {
+    const savedProgress = localStorage.getItem(`goalDiscovery_${user?.id || 'anonymous'}`);
+    if (savedProgress) {
+      try {
+        const { responses: savedResponses, metrics, phase, question, sessionId: savedSessionId } = JSON.parse(savedProgress);
+        const sessionAge = Date.now() - parseInt(savedSessionId);
+        if (sessionAge < 24 * 60 * 60 * 1000) {
+          setResponses(savedResponses || {});
+          setUserMetrics(metrics || userMetrics);
+          setCurrentPhase(phase || 0);
+          setCurrentQuestion(question || 0);
+        }
+      } catch (error) {
+        console.log('No valid saved progress found');
+      }
+    }
+  }, [user?.id]);
+
+  // Save progress
+  useEffect(() => {
+    localStorage.setItem(`goalDiscovery_${user?.id || 'anonymous'}`, JSON.stringify({
+      responses,
+      metrics: userMetrics,
+      phase: currentPhase,
+      question: currentQuestion,
+      sessionId,
+      timestamp: Date.now()
+    }));
+  }, [responses, userMetrics, currentPhase, currentQuestion, user?.id, sessionId]);
+
+  const handleAnswer = (questionId, answer, metrics = {}) => {
+    const newResponses = {
+      ...responses,
+      [questionId]: answer
+    };
+    setResponses(newResponses);
+
+    if (Object.keys(metrics).length > 0) {
+      setUserMetrics(prev => ({ ...prev, ...metrics }));
+    }
+
+    // Auto-advance after brief delay
+    setTimeout(() => {
+      const currentPhaseData = questionFlow.phases[currentPhase];
+      const isLastQuestionInPhase = currentQuestion === currentPhaseData.questions.length - 1;
+      const isLastPhase = currentPhase === questionFlow.phases.length - 1;
+
+      if (isLastQuestionInPhase && isLastPhase) {
+        setIsComplete(true);
+        saveGoalToProfile(newResponses);
+      } else if (isLastQuestionInPhase) {
+        setShowTransition(true);
+        setTimeout(() => {
+          setCurrentPhase(prev => prev + 1);
+          setCurrentQuestion(0);
+          setShowTransition(false);
+        }, 2000);
+      } else {
+        setCurrentQuestion(prev => prev + 1);
+      }
+    }, 800);
+  };
+
+  const saveGoalToProfile = (finalResponses) => {
+    const goal = {
+      id: `goal_${Date.now()}`,
+      title: extractGoalTitle(finalResponses),
+      description: finalResponses.smart_goal?.specific || finalResponses.future_self || 'New Goal',
+      category: determineCategory(finalResponses),
+      createdAt: new Date().toISOString(),
+      responses: finalResponses,
+      metrics: userMetrics,
+      progress: 0,
+      milestones: [],
+      nextAction: finalResponses.first_step,
+      deadline: finalResponses.smart_goal?.timeframe
+    };
+
+    const existingGoals = JSON.parse(localStorage.getItem(`userGoals_${user?.id || 'anonymous'}`) || '[]');
+    existingGoals.push(goal);
+    localStorage.setItem(`userGoals_${user?.id || 'anonymous'}`, JSON.stringify(existingGoals));
+    localStorage.removeItem(`goalDiscovery_${user?.id || 'anonymous'}`);
+
+    if (onGoalComplete) {
+      onGoalComplete(goal);
+    }
+  };
+
+  const extractGoalTitle = (responses) => {
+    if (responses.smart_goal?.specific) {
+      return responses.smart_goal.specific.slice(0, 50) + (responses.smart_goal.specific.length > 50 ? '...' : '');
+    }
+    if (responses.future_self) {
+      return responses.future_self.slice(0, 50) + (responses.future_self.length > 50 ? '...' : '');
+    }
+    return 'New Goal';
+  };
+
+  const determineCategory = (responses) => {
+    const values = responses.values_check || [];
+    if (values.includes('health')) return 'Health & Wellness';
+    if (values.includes('growth')) return 'Personal Development';
+    if (values.includes('relationships')) return 'Relationships';
+    if (values.includes('creativity')) return 'Creative';
+    if (values.includes('impact')) return 'Impact & Purpose';
+    return 'General';
+  };
+
+  if (isComplete) {
+    return <GoalSummary responses={responses} userMetrics={userMetrics} onStartNew={() => window.location.reload()} />;
+  }
+
+  if (showTransition) {
+    return (
+      <PhaseTransition
+        currentPhase={questionFlow.phases[currentPhase]}
+        nextPhase={questionFlow.phases[currentPhase + 1]}
+        userMetrics={userMetrics}
+      />
+    );
+  }
+
+  const currentPhaseData = questionFlow.phases[currentPhase];
+  const currentQuestionData = currentPhaseData.questions[currentQuestion];
+
+  return (
+    <div className="goal-discovery">
+      <ProgressBar
+        current={currentQuestionNumber}
+        total={totalQuestions}
+        phase={currentPhaseData}
+        questionNumber={currentQuestion + 1}
+        totalInPhase={currentPhaseData.questions.length}
+      />
+
+      <div className="phase-header">
+        <div className="phase-emoji">{currentPhaseData.emoji}</div>
+        <h2 className="phase-title">{currentPhaseData.name}</h2>
+        <p className="phase-description">{currentPhaseData.description}</p>
+      </div>
+
+      <QuestionRenderer
+        question={currentQuestionData}
+        onAnswer={handleAnswer}
+        userMetrics={userMetrics}
+        currentResponse={responses[currentQuestionData.id]}
+      />
+
+      <div className="navigation-hint">
+        <p>Take your time - this is about you! 💫</p>
+      </div>
+    </div>
+  );
+};
+
+export default GoalDiscovery;
+```
+
+---
+
+## STEP 3: CREATE QUESTION RENDERER COMPONENT
+
+**File: `src/components/QuestionRenderer.js`** (NEW FILE)
+
+```javascript
+// src/components/QuestionRenderer.js
+import React, { useState, useEffect } from 'react';
+import './QuestionRenderer.css';
+
+const QuestionRenderer = ({ question, onAnswer, userMetrics, currentResponse }) => {
+  const [localResponse, setLocalResponse] = useState(currentResponse || '');
+  const [selectedItems, setSelectedItems] = useState(currentResponse || []);
+  const [listItems, setListItems] = useState(currentResponse || ['']);
+  const [smartGoal, setSmartGoal] = useState(currentResponse || {});
+  const [sliderValue, setSliderValue] = useState(currentResponse || 5);
+  const [isAnswered, setIsAnswered] = useState(false);
+
+  useEffect(() => {
+    if (currentResponse !== undefined) {
+      setLocalResponse(currentResponse);
+      setSelectedItems(Array.isArray(currentResponse) ? currentResponse : []);
+      setListItems(Array.isArray(currentResponse) ? currentResponse : ['']);
+      setSmartGoal(typeof currentResponse === 'object' ? currentResponse : {});
+      setSliderValue(typeof currentResponse === 'number' ? currentResponse : 5);
+    }
+  }, [currentResponse]);
+
+  const getEncouragement = () => {
+    if (userMetrics.energy < 4) return "Take your time - small steps count too! 🌱";
+    if (userMetrics.energy > 7) return "I love your energy! Let's channel this momentum! ⚡";
+    return "You're doing great - trust your instincts! 💫";
+  };
+
+  const handleSubmit = (value, additionalMetrics = {}) => {
+    setIsAnswered(true);
+    onAnswer(question.id, value, additionalMetrics);
+  };
+
+  const renderTextarea = () => (
+    <div className="question-input">
+      <textarea
+        value={localResponse}
+        onChange={(e) => setLocalResponse(e.target.value)}
+        placeholder={question.placeholder}
+        className="response-textarea"
+        rows={4}
+      />
+      <button
+        onClick={() => handleSubmit(localResponse)}
+        disabled={question.required && localResponse.length < (question.minLength || 1)}
+        className="submit-button"
+      >
+        Continue ✨
+      </button>
+    </div>
+  );
+
+  const renderEmojiSlider = () => (
+    <div className="emoji-slider-container">
+      <div className="emoji-scale">
+        {question.emojis.map((emoji, index) => (
+          <div
+            key={index}
+            className={`emoji-option ${sliderValue === index + 1 ? 'selected' : ''}`}
+            onClick={() => {
+              const value = index + 1;
+              setSliderValue(value);
+              const metrics = question.saveToMetrics ? { [question.saveToMetrics]: value } : {};
+              handleSubmit(value, metrics);
+            }}
+          >
+            <div className="emoji">{emoji}</div>
+            <div className="emoji-label">{question.labels[index]}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  const renderMultiSelect = () => (
+    <div className="multi-select-container">
+      <div className="options-grid">
+        {question.options.map((option) => (
+          <div
+            key={option.id}
+            className={`option-card ${selectedItems.includes(option.id) ? 'selected' : ''}`}
+            onClick={() => {
+              let newSelected;
+              if (selectedItems.includes(option.id)) {
+                newSelected = selectedItems.filter(id => id !== option.id);
+              } else if (selectedItems.length < question.maxSelections) {
+                newSelected = [...selectedItems, option.id];
+              } else {
+                return; // Max selections reached
+              }
+              setSelectedItems(newSelected);
+            }}
+          >
+            <div className="option-emoji">{option.emoji}</div>
+            <div className="option-text">{option.text}</div>
+          </div>
+        ))}
+      </div>
+      <div className="selection-counter">
+        {selectedItems.length}/{question.maxSelections} selected
+      </div>
+      <button
+        onClick={() => handleSubmit(selectedItems)}
+        disabled={selectedItems.length === 0}
+        className="submit-button"
+      >
+        Continue ✨
+      </button>
+    </div>
+  );
+
+  const renderCheckbox = () => (
+    <div className="checkbox-container">
+      <div className="checkbox-list">
+        {question.options.map((option, index) => (
+          <label key={index} className="checkbox-item">
+            <input
+              type="checkbox"
+              checked={selectedItems.includes(option)}
+              onChange={(e) => {
+                if (e.target.checked) {
+                  setSelectedItems([...selectedItems, option]);
+                } else {
+                  setSelectedItems(selectedItems.filter(item => item !== option));
+                }
+              }}
+            />
+            <span className="checkbox-text">{option}</span>
+          </label>
+        ))}
+      </div>
+      <button
+        onClick={() => handleSubmit(selectedItems)}
+        className="submit-button"
+      >
+        Continue ✨
+      </button>
+    </div>
+  );
+
+  const renderDynamicList = () => (
+    <div className="dynamic-list-container">
+      {listItems.map((item, index) => (
+        <div key={index} className="list-item">
+          <input
+            type="text"
+            value={item}
+            onChange={(e) => {
+              const newItems = [...listItems];
+              newItems[index] = e.target.value;
+              setListItems(newItems);
+            }}
+            placeholder={question.placeholder}
+            className="list-input"
+          />
+          {listItems.length > 1 && (
+            <button
+              onClick={() => {
+                const newItems = listItems.filter((_, i) => i !== index);
+                setListItems(newItems);
+              }}
+              className="remove-button"
+            >
+              ✕
+            </button>
+          )}
+        </div>
+      ))}
+      {listItems.length < question.maxItems && (
+        <button
+          onClick={() => setListItems([...listItems, ''])}
+          className="add-button"
+        >
+          + Add another
+        </button>
+      )}
+      <button
+        onClick={() => handleSubmit(listItems.filter(item => item.trim()))}
+        disabled={listItems.filter(item => item.trim()).length < question.minItems}
+        className="submit-button"
+      >
+        Continue ✨
+      </button>
+    </div>
+  );
+
+  const renderSmartBuilder = () => (
+    <div className="smart-builder-container">
+      {Object.entries(question.fields).map(([key, field]) => (
+        <div key={key} className="smart-field">
+          <label className="smart-label">{field.label}</label>
+          <input
+            type="text"
+            value={smartGoal[key] || ''}
+            onChange={(e) => {
+              setSmartGoal({
+                ...smartGoal,
+                [key]: e.target.value
+              });
+            }}
+            placeholder={field.placeholder}
+            className="smart-input"
+          />
+        </div>
+      ))}
+      <button
+        onClick={() => handleSubmit(smartGoal)}
+        disabled={Object.values(smartGoal).some(value => !value?.trim())}
+        className="submit-button"
+      >
+        Continue ✨
+      </button>
+    </div>
+  );
+
+  const renderSlider = () => (
+    <div className="slider-container">
+      <div className="slider-labels">
+        <span>{question.labels?.[0] || 'Low'}</span>
+        <span>{question.labels?.[1] || 'High'}</span>
+      </div>
+      <input
+        type="range"
+        min={question.min}
+        max={question.max}
+        value={sliderValue}
+        onChange={(e) => setSliderValue(parseInt(e.target.value))}
+        className="confidence-slider"
+      />
+      {question.showValue && (
+        <div className="slider-value">{sliderValue}/10</div>
+      )}
+      <button
+        onClick={() => handleSubmit(sliderValue)}
+        className="submit-button"
+      >
+        Continue ✨
+      </button>
+    </div>
+  );
+
+  if (isAnswered) {
+    return (
+      <div className="question-answered">
+        <div className="answered-indicator">✓ Answered</div>
+        <div className="moving-to-next">Moving to next question...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="question-container">
+      <div className="encouragement-bar">
+        {getEncouragement()}
+      </div>
+      
+      <div className="question-text">
+        {question.text}
+      </div>
+      
+      <div className="question-content">
+        {question.type === 'textarea' && renderTextarea()}
+        {question.type === 'emoji_slider' && renderEmojiSlider()}
+        {question.type === 'multi_select' && renderMultiSelect()}
+        {question.type === 'checkbox' && renderCheckbox()}
+        {question.type === 'dynamic_list' && renderDynamicList()}
+        {question.type === 'smart_builder' && renderSmartBuilder()}
+        {question.type === 'slider' && renderSlider()}
+      </div>
+    </div>
+  );
+};
+
+export default QuestionRenderer;
+```
+
+---
+
+## STEP 4: CREATE SUPPORTING COMPONENTS
+
+**File: `src/components/ProgressBar.js`** (NEW FILE)
+
+```javascript
+// src/components/ProgressBar.js
+import React from 'react';
+import './ProgressBar.css';
+
+const ProgressBar = ({ current, total, phase, questionNumber, totalInPhase }) => {
+  const progressPercentage = (current / total) * 100;
+  const phaseProgressPercentage = (questionNumber / totalInPhase) * 100;
+
+  return (
+    <div className="progress-container">
+      <div className="progress-header">
+        <div className="progress-text">
+          Question {current} of {total}
+        </div>
+        <div className="phase-progress">
+          {questionNumber}/{totalInPhase} in {phase.name}
+        </div>
+      </div>
+      
+      <div className="progress-bars">
+        <div className="overall-progress">
+          <div className="progress-bar-bg">
+            <div 
+              className="progress-bar-fill"
+              style={{ 
+                width: `${progressPercentage}%`,
+                backgroundColor: '#6366F1'
+              }}
+            />
+          </div>
+        </div>
+        
+        <div className="phase-progress-bar">
+          <div className="progress-bar-bg">
+            <div 
+              className="progress-bar-fill"
+              style={{ 
+                width: `${phaseProgressPercentage}%`,
+                backgroundColor: phase.color
+              }}
+            />
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default ProgressBar;
+```
+
+**File: `src/components/PhaseTransition.js`** (NEW FILE)
+
+```javascript
+// src/components/PhaseTransition.js
+import React from 'react';
+import './PhaseTransition.css';
+
+const PhaseTransition = ({ currentPhase, nextPhase, userMetrics }) => {
+  const getTransitionMessage = () => {
+    if (userMetrics.energy > 7) {
+      return "You're on fire! 🔥 Let's keep this momentum going!";
+    }
+    if (userMetrics.energy < 4) {
+      return "You're doing great! 🌟 Let's take the next step together.";
+    }
+    return "Awesome progress! 🚀 Ready for the next phase?";
+  };
+
+  return (
+    <div className="phase-transition">
+      <div className="transition-content">
+        <div className="current-phase-complete">
+          <div className="phase-emoji-large">{currentPhase.emoji}</div>
+          <h2>{currentPhase.name} Complete!</h2>
+          <div className="completion-checkmark">✓</div>
+        </div>
+        
+        <div className="transition-arrow">→</div>
+        
+        <div className="next-phase-preview">
+          <div className="phase-emoji-large">{nextPhase.emoji}</div>
+          <h2>Next: {nextPhase.name}</h2>
+          <p>{nextPhase.description}</p>
+        </div>
+        
+        <div className="transition-message">
+          {getTransitionMessage()}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default PhaseTransition;
+```
+
+**File: `src/components/GoalSummary.js`** (NEW FILE)
+
+```javascript
+// src/components/GoalSummary.js
+import React from 'react';
+import './GoalSummary.css';
+
+const GoalSummary = ({ responses, userMetrics, onStartNew }) => {
+  const goalTitle = responses.smart_goal?.specific || responses.future_self?.slice(0, 100) || 'Your Goal';
+  const deadline = responses.smart_goal?.timeframe;
+  const firstStep = responses.first_step;
+  const accountability = responses.accountability;
+
+  return (
+    <div className="goal-summary">
+      <div className="celebration-header">
+        <div className="celebration-emoji">🎉</div>
+        <h1>Goal Created!</h1>
+        <p>You've just completed a powerful goal discovery process!</p>
+      </div>
+
+      <div className="goal-card">
+        <div className="goal-header">
+          <h2>Your Goal</h2>
+        </div>
+        
+        <div className="goal-content">
+          <div className="goal-title">{goalTitle}</div>
+          
+          {deadline && (
+            <div className="goal-deadline">
+              <strong>Target Date:</strong> {deadline}
+            </div>
+          )}
+          
+          <div className="goal-measure">
+            <strong>Success Measure:</strong> {responses.smart_goal?.measurable || 'Defined during process'}
+          </div>
+        </div>
+      </div>
+
+      <div className="next-steps-card">
+        <h3>Your Next Steps</h3>
+        
+        <div className="next-step">
+          <strong>First Action (Next 48 hours):</strong>
+          <p>{firstStep}</p>
+        </div>
+        
+        {accountability && (
+          <div className="accountability">
+            <strong>Accountability Partner:</strong>
+            <p>{accountability}</p>
+          </div>
+        )}
+      </div>
+
+      <div className="confidence-display">
+        <h4>Your Confidence Level</h4>
+        <div className="confidence-bar">
+          <div 
+            className="confidence-fill"
+            style={{ width: `${responses.confidence_check * 10}%` }}
+          />
+        </div>
+        <span>{responses.confidence_check}/10</span>
+      </div>
+
+      <div className="action-buttons">
+        <button onClick={onStartNew} className="new-goal-button">
+          Create Another Goal
+        </button>
+        <button 
+          onClick={() => window.location.href = '/dashboard'} 
+          className="dashboard-button"
+        >
+          Go to Dashboard
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default GoalSummary;
+```
+
+---
+
+## STEP 5: ADD CSS STYLING
+
+**File: `src/components/GoalDiscovery.css`** (NEW FILE)
+
+```css
+/* src/components/GoalDiscovery.css */
+.goal-discovery {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+}
+
+.phase-header {
+  text-align: center;
+  margin-bottom: 30px;
+  color: white;
+}
+
+.phase-emoji {
+  font-size: 3rem;
+  margin-bottom: 10px;
+}
+
+.phase-title {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.phase-description {
+  font-size: 1.1rem;
+  opacity: 0.9;
+  margin-bottom: 0;
+}
+
+.navigation-hint {
+  text-align: center;
+  margin-top: 30px;
+  color: white;
+  opacity: 0.8;
+  font-style: italic;
+}
+
+@media (max-width: 768px) {
+  .goal-discovery {
+    padding: 15px;
+  }
+  
+  .phase-emoji {
+    font-size: 2.5rem;
+  }
+  
+  .phase-title {
+    font-size: 1.5rem;
+  }
+}
+```
+
+**File: `src/components/ProgressBar.css`** (NEW FILE)
+
+```css
+/* src/components/ProgressBar.css */
+.progress-container {
+  background: rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(10px);
+  border-radius: 15px;
+  padding: 15px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  color: white;
+  font-size: 0.9rem;
+}
+
+.progress-text {
+  font-weight: 600;
+}
+
+.phase-progress {
+  opacity: 0.8;
+}
+
+.progress-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.progress-bar-bg {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.5s ease;
+}
+
+.overall-progress .progress-bar-fill {
+  background: linear-gradient(90deg, #6366F1, #8B5CF6);
+}
+
+@media (max-width: 768px) {
+  .progress-header {
+    flex-direction: column;
+    gap: 5px;
+    text-align: center;
+  }
+}
+```
+
+**File: `src/components/QuestionRenderer.css`** (NEW FILE)
+
+```css
+/* src/components/QuestionRenderer.css */
+.question-container {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  padding: 30px;
+  margin: 20px 0;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  animation: slideIn 0.5s ease;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.encouragement-bar {
+  background: linear-gradient(90deg, #10B981, #34D399);
+  color: white;
+  padding: 12px 20px;
+  border-radius: 25px;
+  text-align: center;
+  margin-bottom: 20px;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.question-text {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #1F2937;
+  margin-bottom: 25px;
+  line-height: 1.5;
+}
+
+.question-input {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.response-textarea {
+  width: 100%;
+  min-height: 120px;
+  padding: 15px;
+  border: 2px solid #E5E7EB;
+  border-radius: 12px;
+  font-size: 1rem;
+  resize: vertical;
+  transition: border-color 0.3s ease;
+  font-family: inherit;
+}
+
+.response-textarea:focus {
+  outline: none;
+  border-color: #6366F1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+.submit-button {
+  background: linear-gradient(135deg, #6366F1, #8B5CF6);
+  color: white;
+  border: none;
+  padding: 15px 30px;
+  border-radius: 25px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  align-self: flex-start;
+}
+
+.submit-button:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(99, 102, 241, 0.4);
+}
+
+.submit-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Emoji Slider Styles */
+.emoji-slider-container {
+  padding: 20px 0;
+}
+
+.emoji-scale {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.emoji-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 15px 10px;
+  border-radius: 15px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background: #F9FAFB;
+  border: 2px solid transparent;
+  flex: 1;
+}
+
+.emoji-option:hover {
+  background: #F3F4F6;
+  transform: translateY(-2px);
+}
+
+.emoji-option.selected {
+  background: #EBF4FF;
+  border-color: #6366F1;
+  transform: translateY(-3px);
+}
+
+.emoji {
+  font-size: 2rem;
+  margin-bottom: 8px;
+}
+
+.emoji-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #6B7280;
+  text-align: center;
+}
+
+/* Multi-Select Styles */
+.multi-select-container {
+  padding: 20px 0;
+}
+
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.option-card {
+  background: #F9FAFB;
+  border: 2px solid #E5E7EB;
+  border-radius: 15px;
+  padding: 20px 15px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.option-card:hover {
+  background: #F3F4F6;
+  transform: translateY(-2px);
+}
+
+.option-card.selected {
+  background: #EBF4FF;
+  border-color: #6366F1;
+  transform: translateY(-3px);
+}
+
+.option-emoji {
+  font-size: 1.5rem;
+  margin-bottom: 8px;
+}
+
+.option-text {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.selection-counter {
+  text-align: center;
+  color: #6B7280;
+  font-size: 0.9rem;
+  margin-bottom: 15px;
+}
+
+/* Checkbox Styles */
+.checkbox-container {
+  padding: 20px 0;
+}
+
+.checkbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.checkbox-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 15px;
+  background: #F9FAFB;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.checkbox-item:hover {
+  background: #F3F4F6;
+}
+
+.checkbox-item input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #6366F1;
+}
+
+.checkbox-text {
+  font-size: 1rem;
+  color: #374151;
+}
+
+/* Dynamic List Styles */
+.dynamic-list-container {
+  padding: 20px 0;
+}
+
+.list-item {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.list-input {
+  flex: 1;
+  padding: 12px 15px;
+  border: 2px solid #E5E7EB;
+  border-radius: 10px;
+  font-size: 1rem;
+  transition: border-color 0.3s ease;
+}
+
+.list-input:focus {
+  outline: none;
+  border-color: #6366F1;
+}
+
+.remove-button {
+  background: #EF4444;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.add-button {
+  background: #10B981;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  margin-bottom: 15px;
+}
+
+/* Smart Builder Styles */
+.smart-builder-container {
+  padding: 20px 0;
+}
+
+.smart-field {
+  margin-bottom: 20px;
+}
+
+.smart-label {
+  display: block;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 8px;
+  font-size: 1rem;
+}
+
+.smart-input {
+  width: 100%;
+  padding: 15px;
+  border: 2px solid #E5E7EB;
+  border-radius: 10px;
+  font-size: 1rem;
+  transition: border-color 0.3s ease;
+}
+
+.smart-input:focus {
+  outline: none;
+  border-color: #6366F1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+/* Slider Styles */
+.slider-container {
+  padding: 20px 0;
+  text-align: center;
+}
+
+.slider-labels {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 15px;
+  color: #6B7280;
+  font-size: 0.9rem;
+}
+
+.confidence-slider {
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: #E5E7EB;
+  outline: none;
+  margin-bottom: 15px;
+  cursor: pointer;
+}
+
+.confidence-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #6366F1;
+  cursor: pointer;
+}
+
+.slider-value {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #6366F1;
+  margin-bottom: 15px;
+}
+
+/* Question Answered State */
+.question-answered {
+  text-align: center;
+  padding: 40px 20px;
+  color: #10B981;
+}
+
+.answered-indicator {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+.moving-to-next {
+  font-size: 1rem;
+  opacity: 0.8;
+}
+
+@media (max-width: 768px) {
+  .question-container {
+    padding: 20px;
+    margin: 10px 0;
+  }
+  
+  .question-text {
+    font-size: 1.1rem;
+  }
+  
+  .options-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .emoji-scale {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  
+  .emoji-option {
+    min-width: 80px;
+  }
+}
+```
+
+**File: `src/components/PhaseTransition.css`** (NEW FILE)
+
+```css
+/* src/components/PhaseTransition.css */
+.phase-transition {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px;
+  animation: fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.transition-content {
+  text-align: center;
+  color: white;
+  max-width: 600px;
+}
+
+.current-phase-complete {
+  margin-bottom: 40px;
+  animation: celebrateComplete 1s ease;
+}
+
+@keyframes celebrateComplete {
+  0% { transform: scale(0.8); opacity: 0; }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.phase-emoji-large {
+  font-size: 4rem;
+  margin-bottom: 15px;
+}
+
+.current-phase-complete h2 {
+  font-size: 2rem;
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+
+.completion-checkmark {
+  font-size: 3rem;
+  color: #10B981;
+  margin-top: 10px;
+  animation: checkmarkPop 0.5s ease 0.5s both;
+}
+
+@keyframes checkmarkPop {
+  0% { transform: scale(0); }
+  50% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+.transition-arrow {
+  font-size: 3rem;
+  margin: 30px 0;
+  opacity: 0.7;
+  animation: arrowMove 2s ease-in-out infinite;
+}
+
+@keyframes arrowMove {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(10px); }
+}
+
+.next-phase-preview {
+  animation: slideInNext 1s ease 1s both;
+}
+
+@keyframes slideInNext {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.next-phase-preview h2 {
+  font-size: 1.8rem;
+  margin-bottom: 10px;
+  font-weight: 700;
+}
+
+.next-phase-preview p {
+  font-size: 1.1rem;
+  opacity: 0.9;
+}
+
+.transition-message {
+  margin-top: 40px;
+  font-size: 1.2rem;
+  font-weight: 600;
+  padding: 20px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 15px;
+  backdrop-filter: blur(10px);
+  animation: messageGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes messageGlow {
+  from { box-shadow: 0 0 20px rgba(255, 255, 255, 0.2); }
+  to { box-shadow: 0 0 30px rgba(255, 255, 255, 0.4); }
+}
+
+@media (max-width: 768px) {
+  .phase-emoji-large {
+    font-size: 3rem;
+  }
+  
+  .current-phase-complete h2,
+  .next-phase-preview h2 {
+    font-size: 1.5rem;
+  }
+  
+  .transition-message {
+    font-size: 1rem;
+    padding: 15px;
+  }
+}
+```
+
+**File: `src/components/GoalSummary.css`** (NEW FILE)
+
+```css
+/* src/components/GoalSummary.css */
+.goal-summary {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 20px;
+  animation: fadeIn 0.8s ease;
+}
+
+.celebration-header {
+  text-align: center;
+  color: white;
+  margin-bottom: 30px;
+}
+
+.celebration-emoji {
+  font-size: 4rem;
+  margin-bottom: 15px;
+  animation: bounce 2s ease-in-out infinite;
+}
+
+@keyframes bounce {
+  0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-10px); }
+  60% { transform: translateY(-5px); }
+}
+
+.celebration-header h1 {
+  font-size: 2.5rem;
+  margin-bottom: 10px;
+  font-weight: 700;
+  text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+}
+
+.celebration-header p {
+  font-size: 1.1rem;
+  opacity: 0.9;
+}
+
+.goal-card,
+.next-steps-card {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: 20px;
+  padding: 25px;
+  margin-bottom: 20px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+}
+
+.goal-header {
+  border-bottom: 2px solid #E5E7EB;
+  padding-bottom: 15px;
+  margin-bottom: 20px;
+}
+
+.goal-header h2 {
+  color: #1F2937;
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.goal-title {
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: #374151;
+  margin-bottom: 15px;
+  line-height: 1.5;
+}
+
+.goal-deadline,
+.goal-measure {
+  margin-bottom: 12px;
+  color: #6B7280;
+}
+
+.goal-deadline strong,
+.goal-measure strong {
+  color: #374151;
+}
+
+.next-steps-card h3 {
+  color: #1F2937;
+  font-size: 1.3rem;
+  font-weight: 700;
+  margin-bottom: 20px;
+  border-bottom: 2px solid #E5E7EB;
+  padding-bottom: 10px;
+}
+
+.next-step,
+.accountability {
+  background: #F9FAFB;
+  padding: 15px;
+  border-radius: 10px;
+  margin-bottom: 15px;
+}
+
+.next-step strong,
+.accountability strong {
+  color: #374151;
+  display: block;
+  margin-bottom: 8px;
+}
+
+.next-step p,
+.accountability p {
+  color: #6B7280;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.confidence-display {
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-radius: 15px;
+  padding: 20px;
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.confidence-display h4 {
+  color: #374151;
+  margin-bottom: 15px;
+  font-size: 1.1rem;
+}
+
+.confidence-bar {
+  width: 100%;
+  height: 12px;
+  background: #E5E7EB;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.confidence-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #10B981, #34D399);
+  border-radius: 6px;
+  transition: width 1s ease;
+}
+
+.confidence-display span {
+  font-weight: 700;
+  color: #10B981;
+  font-size: 1.1rem;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 15px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.new-goal-button,
+.dashboard-button {
+  padding: 15px 30px;
+  border: none;
+  border-radius: 25px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  min-width: 150px;
+}
+
+.new-goal-button {
+  background: linear-gradient(135deg, #6366F1, #8B5CF6);
+  color: white;
+}
+
+.dashboard-button {
+  background: linear-gradient(135deg, #10B981, #34D399);
+  color: white;
+}
+
+.new-goal-button:hover,
+.dashboard-button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+}
+
+@media (max-width: 768px) {
+  .goal-summary {
+    padding: 15px;
+  }
+  
+  .celebration-header h1 {
+    font-size: 2rem;
+  }
+  
+  .goal-card,
+  .next-steps-card {
+    padding: 20px;
+  }
+  
+  .action-buttons {
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  .new-goal-button,
+  .dashboard-button {
+    width: 100%;
+    max-width: 300px;
+  }
+}
+```
+
+---
+
+## STEP 6: INTEGRATION WITH EXISTING APP
+
+### Integration Instructions for Your Existing WayzeeNavigator
+
+**IMPORTANT**: These steps will ADD to your existing app without breaking current functionality.
+
+### Step 6A: Add Enhanced Goal Discovery to Your Current App
+
+1. **In your existing App.js or main component file**, add the import and integrate:
+
+```javascript
+// Add this import at the top of your existing App.js
+import GoalDiscovery from './components/GoalDiscovery';
+
+// In your existing component where you want the enhanced goal discovery,
+// replace or enhance your current goal setting component with:
+
+const App = () => {
+  const [currentUser, setCurrentUser] = useState(null); // Your existing user state
+  const [showGoalDiscovery, setShowGoalDiscovery] = useState(false);
+  
+  const handleGoalComplete = (newGoal) => {
+    console.log('New goal created:', newGoal);
+    setShowGoalDiscovery(false);
+    // Redirect to dashboard or refresh goal list
+    // Add your existing navigation logic here
+  };
+  
+  return (
+    <div className="App">
+      {/* Your existing app structure */}
+      
+      {showGoalDiscovery ? (
+        <GoalDiscovery 
+          user={currentUser}
+          onGoalComplete={handleGoalComplete}
+        />
+      ) : (
+        // Your existing components
+        <div>
+          {/* Existing app content */}
+          <button 
+            onClick={() => setShowGoalDiscovery(true)}
+            className="start-goal-discovery"
+          >
+            Create New Goal ✨
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
+```
+
+### Step 6B: Add Goal Management Utilities
+
+**File: `src/utils/goalManager.js`** (NEW FILE)
+
+```javascript
+// src/utils/goalManager.js
+export const goalManager = {
+  // Get all goals for a user
+  getUserGoals: (userId) => {
+    try {
+      const goals = localStorage.getItem(`userGoals_${userId || 'anonymous'}`);
+      return goals ? JSON.parse(goals) : [];
+    } catch (error) {
+      console.error('Error loading goals:', error);
+      return [];
+    }
+  },
+
+  // Update goal progress
+  updateGoalProgress: (userId, goalId, progress, milestone = null) => {
+    const goals = goalManager.getUserGoals(userId);
+    const goalIndex = goals.findIndex(g => g.id === goalId);
+    
+    if (goalIndex !== -1) {
+      goals[goalIndex].progress = progress;
+      goals[goalIndex].lastUpdated = new Date().toISOString();
+      
+      if (milestone) {
+        goals[goalIndex].milestones = goals[goalIndex].milestones || [];
+        goals[goalIndex].milestones.push({
+          id: Date.now(),
+          text: milestone,
+          achievedAt: new Date().toISOString()
+        });
+      }
+      
+      localStorage.setItem(`userGoals_${userId || 'anonymous'}`, JSON.stringify(goals));
+      return goals[goalIndex];
+    }
+    return null;
+  },
+
+  // Delete a goal
+  deleteGoal: (userId, goalId) => {
+    const goals = goalManager.getUserGoals(userId);
+    const filteredGoals = goals.filter(g => g.id !== goalId);
+    localStorage.setItem(`userGoals_${userId || 'anonymous'}`, JSON.stringify(filteredGoals));
+    return filteredGoals;
+  },
+
+  // Get goal categories for filtering
+  getGoalCategories: (userId) => {
+    const goals = goalManager.getUserGoals(userId);
+    const categories = [...new Set(goals.map(g => g.category))];
+    return categories;
+  }
+};
+```
+
+### Step 6C: Optional Dashboard Enhancement
+
+**File: `src/components/GoalDashboard.js`** (NEW FILE - Optional)
+
+```javascript
+// src/components/GoalDashboard.js
+import React, { useState, useEffect } from 'react';
+import { goalManager } from '../utils/goalManager';
+import './GoalDashboard.css';
+
+const GoalDashboard = ({ user, onCreateNewGoal }) => {
+  const [goals, setGoals] = useState([]);
+  const [selectedCategory, setSelectedCategory] = useState('all');
+
+  useEffect(() => {
+    const userGoals = goalManager.getUserGoals(user?.id);
+    setGoals(userGoals);
+  }, [user?.id]);
+
+  const categories = goalManager.getGoalCategories(user?.id);
+  const filteredGoals = selectedCategory === 'all' 
+    ? goals 
+    : goals.filter(g => g.category === selectedCategory);
+
+  const handleProgressUpdate = (goalId, newProgress) => {
+    const updatedGoal = goalManager.updateGoalProgress(user?.id, goalId, newProgress);
+    if (updatedGoal) {
+      setGoals(goalManager.getUserGoals(user?.id));
+    }
+  };
+
+  return (
+    <div className="goal-dashboard">
+      <div className="dashboard-header">
+        <h1>Your Goals</h1>
+        <button onClick={onCreateNewGoal} className="create-goal-button">
+          + Create New Goal
+        </button>
+      </div>
+
+      {categories.length > 0 && (
+        <div className="category-filter">
+          <button 
+            onClick={() => setSelectedCategory('all')}
+            className={selectedCategory === 'all' ? 'active' : ''}
+          >
+            All
+          </button>
+          {categories.map(cat => (
+            <button
+              key={cat}
+              onClick={() => setSelectedCategory(cat)}
+              className={selectedCategory === cat ? 'active' : ''}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div className="goals-grid">
+        {filteredGoals.length === 0 ? (
+          <div className="no-goals">
+            <p>No goals yet! Ready to create your first one?</p>
+            <button onClick={onCreateNewGoal} className="create-first-goal">
+              Create Your First Goal ✨
+            </button>
+          </div>
+        ) : (
+          filteredGoals.map(goal => (
+            <div key={goal.id} className="goal-card">
+              <div className="goal-card-header">
+                <h3>{goal.title}</h3>
+                <span className="goal-category">{goal.category}</span>
+              </div>
+              
+              <div className="goal-progress">
+                <div className="progress-bar">
+                  <div 
+                    className="progress-fill"
+                    style={{ width: `${goal.progress}%` }}
+                  />
+                </div>
+                <span>{goal.progress}% Complete</span>
+              </div>
+
+              {goal.nextAction && (
+                <div className="next-action">
+                  <strong>Next Action:</strong> {goal.nextAction}
+                </div>
+              )}
+
+              <div className="goal-actions">
+                <button 
+                  onClick={() => handleProgressUpdate(goal.id, Math.min(100, goal.progress + 10))}
+                  className="progress-button"
+                >
+                  +10% Progress
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default GoalDashboard;
+```
+
+---
+
+## STEP 7: REPLIT IMPLEMENTATION CHECKLIST
+
+### Phase 1: File Creation (Do in this order)
+1. ✅ Create `src/data/questionFlow.js`
+2. ✅ Create `src/components/GoalDiscovery.js`
+3. ✅ Create `src/components/QuestionRenderer.js`
+4. ✅ Create `src/components/ProgressBar.js`
+5. ✅ Create `src/components/PhaseTransition.js`
+6. ✅ Create `src/components/GoalSummary.js`
+7. ✅ Create all CSS files
+8. ✅ Create `src/utils/goalManager.js`
+9. ✅ (Optional) Create `src/components/GoalDashboard.js`
+
+### Phase 2: Integration
+1. **Modify your existing main App component** to import and use GoalDiscovery
+2. **Add the goal discovery trigger button** to your existing UI
+3. **Test each phase** of the goal discovery flow
+
+### Phase 3: Testing Checkpoints
+1. **Test Phase Navigation**: Ensure questions advance properly
+2. **Test Progress Saving**: Refresh page mid-flow and verify resume works
+3. **Test Goal Storage**: Complete flow and check localStorage
+4. **Test Mobile Responsiveness**: Verify on mobile viewport
+5. **Test Error Handling**: Try invalid inputs
+
+---
+
+## STEP 8: QUICK START COMMANDS FOR REPLIT
+
+Copy and paste these commands in your Replit terminal:
+
+```bash
+# Navigate to your src directory
+cd src
+
+# Create the directories if they don't exist
+mkdir -p data components utils
+
+# You can now copy the files from this guide into your Replit editor
+```
+
+---
+
+## STEP 9: VALIDATION & TESTING
+
+### Test Scenario 1: Complete Flow
+1. Click "Create New Goal" button
+2. Go through all 5 phases
+3. Verify goal is saved to localStorage
+4. Check goal appears in dashboard
+
+### Test Scenario 2: Save & Resume
+1. Start goal discovery process
+2. Answer 2-3 questions
+3. Refresh the page
+4. Verify it resumes from where you left off
+
+### Test Scenario 3: Multiple Goals
+1. Create first goal
+2. Create second goal
+3. Verify both are stored separately
+4. Check they display correctly in dashboard
+
+---
+
+## STEP 10: CUSTOMIZATION OPTIONS
+
+### Easy Customizations You Can Make:
+1. **Change Colors**: Modify the gradient colors in CSS files
+2. **Add Questions**: Add new questions to `questionFlow.js`
+3. **Modify Transitions**: Adjust timing in `PhaseTransition.js`
+4. **Add Goal Types**: Extend categories in `goalManager.js`
+
+### Integration with Your Existing User System:
+Replace `user?.id || 'anonymous'` with your actual user ID system throughout the code.
+
+---
+
+## TROUBLESHOOTING
+
+### Common Issues:
+1. **Import Errors**: Ensure all file paths match your directory structure
+2. **CSS Not Loading**: Verify CSS imports in component files
+3. **localStorage Issues**: Check browser developer tools > Application > Local Storage
+4. **Mobile Layout Issues**: Test responsive design in Chrome DevTools
+
+### Quick Fixes:
+- If animations are slow: Reduce transition times in CSS
+- If text is too small on mobile: Increase base font sizes
+- If progress doesn't save: Check browser localStorage permissions
+
+---
+
+## READY TO IMPLEMENT!
+
+**Your implementation should take about 30-45 minutes following this guide step by step.**
+
+Copy each file exactly as provided, follow the integration steps, and test at each checkpoint. The result will be a dramatically improved, engaging goal discovery experience that addresses all the user complaints about the current system being "boring and not intuitive."
