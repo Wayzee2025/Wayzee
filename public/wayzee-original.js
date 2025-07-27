@@ -108,7 +108,6 @@ class WayzeeNavigator {
                     <div class="wayzee-main-logo">
                         <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-brand-logo">
                     </div>
-                    <p class="wayzee-tagline">You don't have to have it all figured out. Just start.</p>
                 </div>
                 
                 <div class="welcome-content">
