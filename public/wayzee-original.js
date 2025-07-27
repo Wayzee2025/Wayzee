@@ -149,7 +149,7 @@ class WayzeeNavigator {
         container.innerHTML = `
             <div class="wayzee-signup">
                 <div class="wayzee-header">
-                    <div class="wayzee-pin-small">W</div>
+                    <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
                     <h2>Let's Get Started</h2>
                     <p>Enter your email to begin your personalized journey</p>
                 </div>
@@ -296,7 +296,7 @@ class WayzeeNavigator {
         container.innerHTML = `
             <div class="wayzee-goals">
                 <div class="wayzee-header">
-                    <div class="wayzee-pin-small">W</div>
+                    <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
                     <h2>Let's Identify Your Goals</h2>
                     <p>Answer a few questions to help us understand what matters most to you</p>
                 </div>
@@ -847,7 +847,7 @@ class WayzeeNavigator {
         container.innerHTML = `
             <div class="wayzee-voice-journal">
                 <div class="wayzee-header">
-                    <div class="wayzee-pin-small">W</div>
+                    <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
                     <h2>Voice Journal</h2>
                     <p>Record your thoughts and progress</p>
                 </div>
@@ -888,7 +888,7 @@ class WayzeeNavigator {
         container.innerHTML = `
             <div class="wayzee-mood">
                 <div class="wayzee-header">
-                    <div class="wayzee-pin-small">W</div>
+                    <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
                     <h2>How are you feeling today?</h2>
                     <p>Track your mood to help personalize your guidance</p>
                 </div>
@@ -1016,7 +1016,7 @@ class WayzeeNavigator {
         container.innerHTML = `
             <div class="wayzee-create-goal">
                 <div class="wayzee-header">
-                    <div class="wayzee-pin-small">W</div>
+                    <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
                     <h2>Create Your Goal</h2>
                     <p>Define what you want to achieve and create a path forward</p>
                 </div>
@@ -1130,7 +1130,7 @@ class WayzeeNavigator {
         container.innerHTML = `
             <div class="wayzee-profile">
                 <div class="wayzee-header">
-                    <div class="wayzee-pin-small">W</div>
+                    <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
                     <h2>Edit Your Profile</h2>
                     <p>Update your preferences and goals</p>
                 </div>
@@ -1311,7 +1311,7 @@ class WayzeeNavigator {
         container.innerHTML = `
             <div class="wayzee-goal-selection">
                 <div class="wayzee-header">
-                    <div class="wayzee-pin-small">W</div>
+                    <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
                     <h2>Discover Your Path</h2>
                     <p>Let's find the perfect goal for you through guided questions</p>
                 </div>
@@ -1362,7 +1362,7 @@ class WayzeeNavigator {
         container.innerHTML = `
             <div class="wayzee-goal-selection">
                 <div class="wayzee-header">
-                    <div class="wayzee-pin-small">W</div>
+                    <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
                     <h2>Choose Your Goal</h2>
                     <p>Based on your values and challenges, here are personalized goals for you</p>
                 </div>
@@ -1590,7 +1590,7 @@ class WayzeeNavigator {
         container.innerHTML = `
             <div class="wayzee-voice-journal">
                 <div class="wayzee-header">
-                    <div class="wayzee-pin-small">W</div>
+                    <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
                     <h2>Journal Your Progress</h2>
                     <p>Record your thoughts, progress, and insights</p>
                 </div>
@@ -2673,7 +2673,7 @@ class WayzeeNavigator {
         container.innerHTML = `
             <div class="wayzee-goal-selection">
                 <div class="wayzee-header">
-                    <div class="wayzee-pin-small">W</div>
+                    <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
                     <h2>Your Personalized Goals</h2>
                     <p>Based on your discovery session, here are goals designed specifically for you</p>
                 </div>
@@ -2976,7 +2976,7 @@ class WayzeeNavigator {
         container.innerHTML = `
             <div class="wayzee-mood">
                 <div class="wayzee-header">
-                    <div class="wayzee-pin-small">W</div>
+                    <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
                     <h2>How are you feeling today?</h2>
                     <p>Your mood helps us personalize your daily guidance</p>
                 </div>
