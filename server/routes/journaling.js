@@ -388,4 +388,35 @@ router.post('/mood', requireAuth, async (req, res) => {
   }
 });
 
+// Save daily reflection
+router.post('/reflection', requireAuth, async (req, res) => {
+  try {
+    const { question, response, date } = req.body;
+    const userId = req.user.id;
+    
+    const reflection = {
+      id: `reflection-${Date.now()}`,
+      userId,
+      type: 'reflection',
+      question,
+      response,
+      date: date || new Date().toISOString(),
+      createdAt: new Date().toISOString()
+    };
+    
+    // Save to database
+    const { saveJournalEntry } = require('../services/database');
+    await saveJournalEntry(reflection);
+    
+    res.json({
+      success: true,
+      message: 'Reflection saved successfully',
+      pointsEarned: 8
+    });
+  } catch (error) {
+    console.error('Reflection save error:', error);
+    res.status(500).json({ error: 'Failed to save reflection' });
+  }
+});
+
 module.exports = router;

@@ -10,15 +10,17 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
+- **July 15, 2025**: Enhanced journaling with daily reflection prompts feature
+- **July 15, 2025**: Added rotating daily questions for self-reflection and growth
+- **July 15, 2025**: Implemented progress tracking for reflection entries (+8 points each)
+- **July 15, 2025**: Created professional demo subscription flow with complete payment forms
+- **July 15, 2025**: Fixed subscription redirect issues with working payment interface
 - **July 11, 2025**: MAJOR RESTORATION - Reverted to original Wayzee app intent and design
 - **July 11, 2025**: Restored green pin logo branding (#6B9B7F) matching original Wayzee.net identity
 - **July 11, 2025**: Rebuilt core flow: Welcome → Email Signup → Location Input → Goal Questions → Dashboard
 - **July 11, 2025**: Implemented original goal identification through 3 focused questions (values, blockers, primary goal)
 - **July 11, 2025**: Restored location-based daily actions and regional opportunity suggestions
 - **July 11, 2025**: Maintained subscription system with 7-day free trial ($19.95/month or $199/year)
-- **July 11, 2025**: Enhanced authentication to support both original flow and subscription management
-- **July 11, 2025**: Created comprehensive original styling (wayzee-styles.css) with green pin theme
-- **July 11, 2025**: Preserved core purpose: guidance for young adults seeking direction
 
 ## System Architecture
 

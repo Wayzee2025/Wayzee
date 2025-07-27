@@ -157,5 +157,26 @@
     "trialStartDate": "2025-07-15T00:41:58.174Z",
     "trialEndDate": "2025-07-22T00:41:58.174Z",
     "assessmentData": null
+  },
+  {
+    "id": "46e41764-3588-4b47-b662-8210dff6d99f",
+    "email": "t@t3.com",
+    "createdAt": "2025-07-15T00:42:56.885Z",
+    "onboardingCompleted": true,
+    "subscriptionStatus": "trial",
+    "trialStartDate": "2025-07-15T00:42:56.885Z",
+    "trialEndDate": "2025-07-22T00:42:56.885Z",
+    "assessmentData": null,
+    "city": "San Francisco, CA",
+    "values": [
+      "security",
+      "purpose",
+      "integrity"
+    ],
+    "blockers": [
+      "not_knowing_where_to_start",
+      "doubt_traditional_paths"
+    ],
+    "onboardingCompletedAt": "2025-07-15T00:44:08.109Z"
   }
 ]

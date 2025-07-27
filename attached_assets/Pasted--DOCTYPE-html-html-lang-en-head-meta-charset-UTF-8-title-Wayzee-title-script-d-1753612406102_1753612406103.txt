@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Wayzee</title>
+  <script defer src="script.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-b from-black via-purple-900 to-black text-white font-sans min-h-screen flex flex-col items-center justify-center p-6">
+
+  <!-- Logo -->
+  <div class="flex flex-col items-center mb-6">
+    <img src="wayzee-logo.png" alt="Wayzee Logo" class="w-24 mb-3">
+    <h1 class="text-purple-400 text-xl text-center font-semibold italic">
+      You don’t have to have it all figured out.
+    </h1>
+  </div>
+
+  <!-- Daily Question -->
+  <div id="question-box" class="text-center max-w-lg">
+    <h2 class="text-2xl font-bold mb-2 text-purple-300">Today's Reflection</h2>
+    <p id="question" class="text-lg mb-4 italic text-purple-100"></p>
+
+    <textarea id="response" rows="5" placeholder="Your thoughts here..." class="w-full p-3 bg-black border border-purple-700 rounded-md text-white focus:outline-none mb-4"></textarea>
+
+    <button onclick="submitReflection()" class="bg-purple-600 hover:bg-purple-700 px-5 py-2 rounded font-semibold">
+      Submit
+    </button>
+
+    <div id="confirmation" class="mt-4 text-green-400 hidden">✅ Reflection saved.</div>
+  </div>
+
+</body>
+</html>
+✅ Copy-Paste: script.js
+js
+Copy
+Edit
+const questions = [
+  "What gave you energy today?",
+  "When did you feel most like yourself?",
+  "What would you do if fear wasn’t holding you back?",
+  "What’s something you noticed but haven’t said aloud?",
+  "Who or what gave you peace this week?"
+];
+
+// Daily rotating prompt
+const today = new Date().getDate();
+const question = questions[today % questions.length];
+document.getElementById("question").textContent = question;
+
+async function submitReflection() {
+  const response = document.getElementById("response").value.trim();
+  if (!response) return;
+
+  const entry = {
+    date: new Date().toISOString(),
+    question,
+    response
+  };
+
+  const dbKey = `entry-${entry.date.slice(0, 10)}`;
+
+  await fetch("/save", {
+    method: "POST",
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ key: dbKey, value: entry })
+  });
+
+  document.getElementById("confirmation").classList.remove("hidden");
+  document.getElementById("response").value = "";
+}
+✅ Optional Flask main.py for Saving to Replit DB
+python
+Copy
+Edit
+from flask import Flask, request, jsonify, render_template
+from replit import db
+
+app = Flask(__name__)
+
+@app.route("/")
+def index():
+    return render_template("index.html")
+
+@app.route("/save", methods=["POST"])
+def save():
+    data = request.get_json()
+    db[data["key"]] = data["value"]
+    return jsonify({"status": "saved"})
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=3000)

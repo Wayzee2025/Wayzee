@@ -2146,6 +2146,136 @@ textarea.form-input {
     gap: 15px;
 }
 
+/* Daily Reflection Styles */
+.daily-reflection {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    border-radius: 12px;
+    padding: 25px;
+    margin-bottom: 20px;
+    border: 1px solid #e5e5e5;
+}
+
+.reflection-header {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.reflection-header h3 {
+    color: var(--wayzee-green);
+    margin-bottom: 10px;
+    font-size: 1.3rem;
+}
+
+.reflection-question {
+    font-size: 1.1rem;
+    font-style: italic;
+    color: var(--wayzee-text);
+    font-weight: 500;
+    line-height: 1.4;
+    margin: 0;
+    padding: 15px;
+    background: white;
+    border-radius: 8px;
+    border-left: 4px solid var(--wayzee-green);
+}
+
+.reflection-form {
+    margin-top: 20px;
+}
+
+.reflection-textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 15px;
+    border: 2px solid #e5e5e5;
+    border-radius: 8px;
+    font-size: 1rem;
+    line-height: 1.5;
+    resize: vertical;
+    transition: border-color 0.3s ease;
+}
+
+.reflection-textarea:focus {
+    outline: none;
+    border-color: var(--wayzee-green);
+    box-shadow: 0 0 0 3px rgba(107, 155, 127, 0.1);
+}
+
+.reflection-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 15px;
+    align-items: center;
+}
+
+.reflection-actions .btn-small {
+    padding: 8px 16px;
+    font-size: 0.9rem;
+}
+
+/* Journal Tab Enhancements */
+.journal-tabs {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #e5e5e5;
+}
+
+.tab-btn {
+    padding: 12px 20px;
+    background: none;
+    border: none;
+    color: var(--wayzee-text-light);
+    font-weight: 500;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.tab-btn:hover {
+    color: var(--wayzee-green);
+}
+
+.tab-btn.active {
+    color: var(--wayzee-green);
+    border-bottom-color: var(--wayzee-green);
+}
+
+.journal-tab {
+    padding: 20px 0;
+}
+
+/* Enhanced progress feedback */
+.feedback-message.success {
+    background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+/* Mobile responsiveness for reflection */
+@media (max-width: 768px) {
+    .reflection-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .reflection-actions .btn {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+    
+    .journal-tabs {
+        flex-wrap: wrap;
+    }
+    
+    .tab-btn {
+        flex: 1;
+        min-width: 100px;
+        font-size: 0.9rem;
+        padding: 10px 15px;
+    }
+}
+
 .spinner {
     border: 2px solid transparent;
     border-top: 2px solid white;

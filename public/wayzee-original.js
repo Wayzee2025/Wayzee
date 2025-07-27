@@ -1415,9 +1415,30 @@ class WayzeeNavigator {
 
 
 
-    // Enhanced voice journal with text option
+    // Enhanced voice journal with text option and daily reflection
     showVoiceJournal() {
         const container = document.querySelector('.container');
+        
+        // Daily reflection questions
+        const reflectionQuestions = [
+            "What gave you energy today?",
+            "When did you feel most like yourself?",
+            "What would you do if fear wasn't holding you back?",
+            "What's something you noticed but haven't said aloud?",
+            "Who or what gave you peace this week?",
+            "What small win can you celebrate from today?",
+            "What challenge helped you grow recently?",
+            "What are you most grateful for right now?",
+            "How did you step outside your comfort zone today?",
+            "What made you smile or laugh today?",
+            "What's one thing you learned about yourself this week?",
+            "What would your future self thank you for doing today?"
+        ];
+        
+        // Get today's question (rotates daily)
+        const today = new Date().getDate();
+        const todaysQuestion = reflectionQuestions[today % reflectionQuestions.length];
+        
         container.innerHTML = `
             <div class="wayzee-voice-journal">
                 <div class="wayzee-header">
@@ -1427,13 +1448,34 @@ class WayzeeNavigator {
                 </div>
                 
                 <div class="journal-tabs">
-                    <button class="tab-btn active" onclick="wayzeeNavigator.showJournalTab('voice')">Voice</button>
+                    <button class="tab-btn active" onclick="wayzeeNavigator.showJournalTab('reflection')">Daily Reflection</button>
+                    <button class="tab-btn" onclick="wayzeeNavigator.showJournalTab('voice')">Voice</button>
                     <button class="tab-btn" onclick="wayzeeNavigator.showJournalTab('text')">Text</button>
                     <button class="tab-btn" onclick="wayzeeNavigator.showJournalTab('entries')">My Entries</button>
                 </div>
                 
                 <div class="journal-content">
-                    <div id="voice-tab" class="journal-tab active">
+                    <div id="reflection-tab" class="journal-tab active">
+                        <div class="daily-reflection">
+                            <div class="reflection-header">
+                                <h3>🌟 Today's Reflection</h3>
+                                <p class="reflection-question">"${todaysQuestion}"</p>
+                            </div>
+                            <div class="reflection-form">
+                                <textarea id="reflection-response" placeholder="Take a moment to reflect on this question..." rows="4" class="journal-textarea reflection-textarea"></textarea>
+                                <div class="reflection-actions">
+                                    <button class="btn btn-primary" onclick="wayzeeNavigator.saveReflection('${todaysQuestion.replace(/'/g, "\\'")}')">
+                                        Save Reflection
+                                    </button>
+                                    <button class="btn btn-secondary btn-small" onclick="wayzeeNavigator.getNewReflectionQuestion()">
+                                        Different Question
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                
+                    <div id="voice-tab" class="journal-tab" style="display: none;">
                         <div class="recording-section">
                             <div class="record-button" id="record-btn" onclick="wayzeeNavigator.toggleRecording()">
                                 <div class="record-icon">🎤</div>
@@ -1487,6 +1529,91 @@ class WayzeeNavigator {
         if (tabName === 'entries') {
             this.loadJournalEntries();
         }
+    }
+
+    getNewReflectionQuestion() {
+        const reflectionQuestions = [
+            "What gave you energy today?",
+            "When did you feel most like yourself?",
+            "What would you do if fear wasn't holding you back?",
+            "What's something you noticed but haven't said aloud?",
+            "Who or what gave you peace this week?",
+            "What small win can you celebrate from today?",
+            "What challenge helped you grow recently?",
+            "What are you most grateful for right now?",
+            "How did you step outside your comfort zone today?",
+            "What made you smile or laugh today?",
+            "What's one thing you learned about yourself this week?",
+            "What would your future self thank you for doing today?"
+        ];
+        
+        // Get a random question different from current one
+        const currentQuestion = document.querySelector('.reflection-question').textContent.slice(1, -1); // Remove quotes
+        let newQuestion;
+        do {
+            newQuestion = reflectionQuestions[Math.floor(Math.random() * reflectionQuestions.length)];
+        } while (newQuestion === currentQuestion && reflectionQuestions.length > 1);
+        
+        // Update the question
+        document.querySelector('.reflection-question').textContent = `"${newQuestion}"`;
+        
+        // Clear the current response
+        document.getElementById('reflection-response').value = '';
+        
+        // Update the save button to use new question
+        const saveBtn = document.querySelector('.reflection-actions .btn-primary');
+        saveBtn.onclick = () => this.saveReflection(newQuestion);
+    }
+
+    async saveReflection(question) {
+        const response = document.getElementById('reflection-response').value.trim();
+        if (!response) {
+            alert('Please write a reflection before saving.');
+            return;
+        }
+
+        const entry = {
+            date: new Date().toISOString(),
+            type: 'reflection',
+            question: question,
+            response: response
+        };
+
+        try {
+            // Try to save to server
+            const serverResponse = await fetch('/api/journaling/reflection', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                },
+                body: JSON.stringify(entry)
+            });
+
+            if (serverResponse.ok) {
+                this.showActionFeedback('🌟 Reflection saved! +8 progress points earned.', 'success');
+            } else {
+                throw new Error('Server save failed');
+            }
+        } catch (error) {
+            console.error('Failed to save reflection to server:', error);
+            // Save locally as fallback
+            const reflections = JSON.parse(localStorage.getItem('wayzee_reflections') || '[]');
+            reflections.push(entry);
+            localStorage.setItem('wayzee_reflections', JSON.stringify(reflections));
+            this.showActionFeedback('🌟 Reflection saved locally! +8 progress points earned.', 'success');
+        }
+
+        // Add progress points for reflection
+        this.completeAction(`reflection-${new Date().toDateString()}`, 8);
+        
+        // Clear form
+        document.getElementById('reflection-response').value = '';
+        
+        // Optionally load a new question
+        setTimeout(() => {
+            this.getNewReflectionQuestion();
+        }, 2000);
     }
 
     async loadJournalEntries() {
