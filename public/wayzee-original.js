@@ -107,11 +107,11 @@ class WayzeeNavigator {
                 <div class="wayzee-logo-section">
                     <div class="wayzee-pin-logo">
                         <div class="pin-circle">
-                            <span class="pin-w">↗</span>
+                            <span class="pin-w">W</span>
                         </div>
                     </div>
-                    <h1 class="wayzee-brand">Wayzee</h1>
-                    <p class="wayzee-tagline">You don't have to have it all figured out. Just start.</p>
+                    <h1 class="wayzee-brand">WAYZEE.NET</h1>
+                    <p class="wayzee-tagline">Guidance for Young Adults</p>
                 </div>
                 
                 <div class="welcome-content">
