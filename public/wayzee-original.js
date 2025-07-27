@@ -131,7 +131,7 @@ class WayzeeNavigator {
                     
                     <div class="trial-highlight">
                         <h3>🚀 Start Your Free 7-Day Trial</h3>
-                        <p>Full access to personalized goal setting, daily nudges, and location-based guidance</p>
+                        <p style="color: var(--wayzee-white);">Full access to personalized goal setting, daily nudges, and location-based guidance</p>
                     </div>
                 </div>
                 
