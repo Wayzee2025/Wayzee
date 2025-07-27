@@ -1,19 +1,21 @@
 /**
- * Original Wayzee Styles - Green pin logo theme with location-based focus
+ * Wayzee Styles - Purple brand theme with modern navigation focus
  */
 
 /* Wayzee Brand Colors */
 :root {
-    --wayzee-green: #6B9B7F;
-    --wayzee-green-dark: #5A8970;
-    --wayzee-green-light: #7CAA8F;
+    --wayzee-purple: #8B5CF6;
+    --wayzee-purple-dark: #7C3AED;
+    --wayzee-purple-light: #A78BFA;
+    --wayzee-purple-glow: rgba(139, 92, 246, 0.2);
+    --wayzee-dark-bg: #1A1B2E;
     --wayzee-cream: #F8F6F0;
     --wayzee-text: #2D3748;
     --wayzee-text-light: #718096;
     --wayzee-white: #FFFFFF;
     --wayzee-border: #E2E8F0;
-    --wayzee-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
-    --wayzee-shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+    --wayzee-shadow: 0 4px 6px rgba(139, 92, 246, 0.1);
+    --wayzee-shadow-lg: 0 10px 15px rgba(139, 92, 246, 0.15);
 }
 
 /* Base Styles */
@@ -25,16 +27,17 @@
 
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: linear-gradient(135deg, var(--wayzee-cream) 0%, #F0F4F8 100%);
-    color: var(--wayzee-text);
+    background: linear-gradient(135deg, var(--wayzee-dark-bg) 0%, #2D1B69 50%, var(--wayzee-dark-bg) 100%);
+    color: var(--wayzee-white);
     line-height: 1.6;
     min-height: 100vh;
 }
 
 /* Header */
 .header {
-    background: var(--wayzee-white);
-    border-bottom: 1px solid var(--wayzee-border);
+    background: rgba(26, 27, 46, 0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(139, 92, 246, 0.2);
     padding: 1rem 0;
     box-shadow: var(--wayzee-shadow);
 }
@@ -54,7 +57,7 @@ body {
     gap: 0.75rem;
     font-weight: 700;
     font-size: 1.25rem;
-    color: var(--wayzee-text);
+    color: var(--wayzee-white);
 }
 
 .logo-image {
@@ -72,7 +75,9 @@ body {
 
 /* Wayzee Welcome */
 .wayzee-welcome {
-    background: var(--wayzee-white);
+    background: rgba(26, 27, 46, 0.8);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(139, 92, 246, 0.2);
     border-radius: 16px;
     padding: 3rem;
     box-shadow: var(--wayzee-shadow-lg);
@@ -92,13 +97,13 @@ body {
 .pin-circle {
     width: 80px;
     height: 80px;
-    background: var(--wayzee-green);
+    background: linear-gradient(135deg, var(--wayzee-purple), var(--wayzee-purple-dark));
     border-radius: 50% 50% 50% 0;
     transform: rotate(-45deg);
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: var(--wayzee-shadow-lg);
+    box-shadow: 0 0 20px var(--wayzee-purple-glow);
 }
 
 .pin-w {
@@ -111,27 +116,27 @@ body {
 .wayzee-brand {
     font-size: 2.5rem;
     font-weight: 900;
-    color: var(--wayzee-text);
+    color: var(--wayzee-white);
     letter-spacing: 0.1em;
     margin-bottom: 0.5rem;
 }
 
 .wayzee-tagline {
     font-size: 1.1rem;
-    color: var(--wayzee-text-light);
+    color: var(--wayzee-purple-light);
     font-weight: 500;
 }
 
 .welcome-content h2 {
     font-size: 1.8rem;
     font-weight: 700;
-    color: var(--wayzee-text);
+    color: var(--wayzee-white);
     margin-bottom: 1rem;
 }
 
 .welcome-content p {
     font-size: 1.1rem;
-    color: var(--wayzee-text-light);
+    color: var(--wayzee-purple-light);
     margin-bottom: 2rem;
 }
 
@@ -147,9 +152,9 @@ body {
     align-items: center;
     gap: 1rem;
     padding: 1rem;
-    background: rgba(107, 155, 127, 0.05);
+    background: rgba(139, 92, 246, 0.1);
     border-radius: 12px;
-    border-left: 4px solid var(--wayzee-green);
+    border-left: 4px solid var(--wayzee-purple);
 }
 
 .feature-icon {
@@ -157,11 +162,12 @@ body {
 }
 
 .trial-highlight {
-    background: linear-gradient(135deg, var(--wayzee-green), var(--wayzee-green-dark));
+    background: linear-gradient(135deg, var(--wayzee-purple), var(--wayzee-purple-dark));
     color: var(--wayzee-white);
     padding: 1.5rem;
     border-radius: 12px;
     margin: 2rem 0;
+    box-shadow: 0 0 20px var(--wayzee-purple-glow);
 }
 
 .trial-highlight h3 {
@@ -178,7 +184,7 @@ body {
 .wayzee-pin-small {
     width: 50px;
     height: 50px;
-    background: var(--wayzee-green);
+    background: linear-gradient(135deg, var(--wayzee-purple), var(--wayzee-purple-dark));
     color: var(--wayzee-white);
     border-radius: 50% 50% 50% 0;
     transform: rotate(-45deg);
@@ -188,7 +194,7 @@ body {
     font-weight: bold;
     font-size: 1.2rem;
     margin-bottom: 1rem;
-    box-shadow: var(--wayzee-shadow);
+    box-shadow: 0 0 15px var(--wayzee-purple-glow);
 }
 
 .wayzee-pin-small::before {
@@ -199,12 +205,12 @@ body {
 .wayzee-header h2 {
     font-size: 1.8rem;
     font-weight: 700;
-    color: var(--wayzee-text);
+    color: var(--wayzee-white);
     margin-bottom: 0.5rem;
 }
 
 .wayzee-header p {
-    color: var(--wayzee-text-light);
+    color: var(--wayzee-purple-light);
     font-size: 1.1rem;
 }
 
@@ -212,7 +218,9 @@ body {
 .wayzee-signup,
 .wayzee-location,
 .wayzee-goals {
-    background: var(--wayzee-white);
+    background: rgba(26, 27, 46, 0.8);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(139, 92, 246, 0.2);
     border-radius: 16px;
     padding: 2.5rem;
     box-shadow: var(--wayzee-shadow-lg);
@@ -225,24 +233,25 @@ body {
 .form-group label {
     display: block;
     font-weight: 600;
-    color: var(--wayzee-text);
+    color: var(--wayzee-white);
     margin-bottom: 0.5rem;
 }
 
 .form-input {
     width: 100%;
     padding: 0.875rem 1rem;
-    border: 2px solid var(--wayzee-border);
+    border: 2px solid rgba(139, 92, 246, 0.3);
     border-radius: 8px;
     font-size: 1rem;
     transition: border-color 0.3s ease;
-    background: var(--wayzee-white);
+    background: rgba(26, 27, 46, 0.5);
+    color: var(--wayzee-white);
 }
 
 .form-input:focus {
     outline: none;
-    border-color: var(--wayzee-green);
-    box-shadow: 0 0 0 3px rgba(107, 155, 127, 0.1);
+    border-color: var(--wayzee-purple);
+    box-shadow: 0 0 0 3px var(--wayzee-purple-glow);
 }
 
 .error-message {
@@ -257,15 +266,15 @@ body {
 
 /* Trial Info */
 .trial-info {
-    background: rgba(107, 155, 127, 0.05);
+    background: rgba(139, 92, 246, 0.1);
     padding: 1.5rem;
     border-radius: 12px;
     margin: 1.5rem 0;
-    border: 1px solid rgba(107, 155, 127, 0.2);
+    border: 1px solid rgba(139, 92, 246, 0.3);
 }
 
 .trial-info h3 {
-    color: var(--wayzee-green-dark);
+    color: var(--wayzee-purple-light);
     margin-bottom: 1rem;
     font-weight: 600;
 }
@@ -277,13 +286,13 @@ body {
 
 .trial-features li {
     padding: 0.5rem 0;
-    color: var(--wayzee-text);
+    color: var(--wayzee-white);
     font-weight: 500;
 }
 
 .trial-note {
     font-size: 0.9rem;
-    color: var(--wayzee-text-light);
+    color: var(--wayzee-purple-light);
     margin-top: 1rem;
     font-style: italic;
 }
@@ -294,7 +303,7 @@ body {
 }
 
 .location-benefits h3 {
-    color: var(--wayzee-text);
+    color: var(--wayzee-white);
     margin-bottom: 1rem;
     font-weight: 600;
 }
@@ -309,7 +318,7 @@ body {
     align-items: center;
     gap: 1rem;
     padding: 0.75rem;
-    background: rgba(107, 155, 127, 0.05);
+    background: rgba(139, 92, 246, 0.1);
     border-radius: 8px;
 }
 
@@ -337,33 +346,33 @@ body {
 
 .progress-fill {
     height: 100%;
-    background: linear-gradient(90deg, var(--wayzee-green), var(--wayzee-green-dark));
+    background: linear-gradient(90deg, var(--wayzee-purple), var(--wayzee-purple-dark));
     border-radius: 4px;
     transition: width 0.3s ease;
 }
 
 .progress-text {
     text-align: center;
-    color: var(--wayzee-text-light);
+    color: var(--wayzee-purple-light);
     font-size: 0.9rem;
 }
 
 .question-card {
-    background: rgba(107, 155, 127, 0.02);
+    background: rgba(139, 92, 246, 0.05);
     padding: 2rem;
     border-radius: 12px;
-    border: 1px solid rgba(107, 155, 127, 0.1);
+    border: 1px solid rgba(139, 92, 246, 0.2);
 }
 
 .question-card h3 {
     font-size: 1.5rem;
     font-weight: 700;
-    color: var(--wayzee-text);
+    color: var(--wayzee-white);
     margin-bottom: 0.5rem;
 }
 
 .question-subtitle {
-    color: var(--wayzee-text-light);
+    color: var(--wayzee-purple-light);
     margin-bottom: 2rem;
 }
 
@@ -375,8 +384,8 @@ body {
 }
 
 .option-card {
-    background: var(--wayzee-white);
-    border: 2px solid var(--wayzee-border);
+    background: rgba(26, 27, 46, 0.6);
+    border: 2px solid rgba(139, 92, 246, 0.3);
     border-radius: 12px;
     padding: 1.5rem;
     cursor: pointer;
@@ -386,15 +395,15 @@ body {
 }
 
 .option-card:hover {
-    border-color: var(--wayzee-green);
-    background: rgba(107, 155, 127, 0.02);
+    border-color: var(--wayzee-purple);
+    background: rgba(139, 92, 246, 0.1);
     transform: translateY(-2px);
-    box-shadow: var(--wayzee-shadow);
+    box-shadow: 0 0 20px var(--wayzee-purple-glow);
 }
 
 .option-card.selected {
-    border-color: var(--wayzee-green);
-    background: rgba(107, 155, 127, 0.1);
+    border-color: var(--wayzee-purple);
+    background: rgba(139, 92, 246, 0.2);
 }
 
 .option-icon {
@@ -404,7 +413,7 @@ body {
 
 .option-label {
     font-weight: 600;
-    color: var(--wayzee-text);
+    color: var(--wayzee-white);
 }
 
 .option-checkbox {
@@ -413,9 +422,9 @@ body {
     right: 1rem;
     width: 24px;
     height: 24px;
-    border: 2px solid var(--wayzee-border);
+    border: 2px solid rgba(139, 92, 246, 0.5);
     border-radius: 50%;
-    background: var(--wayzee-white);
+    background: rgba(26, 27, 46, 0.8);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -425,14 +434,14 @@ body {
 }
 
 .option-card.selected .option-checkbox {
-    background: var(--wayzee-green);
-    border-color: var(--wayzee-green);
+    background: var(--wayzee-purple);
+    border-color: var(--wayzee-purple);
     color: var(--wayzee-white);
 }
 
 .selection-note {
     text-align: center;
-    color: var(--wayzee-text-light);
+    color: var(--wayzee-purple-light);
     font-weight: 500;
     margin-top: 1rem;
 }
@@ -452,24 +461,26 @@ body {
 }
 
 .btn-primary {
-    background: linear-gradient(135deg, var(--wayzee-green), var(--wayzee-green-dark));
+    background: linear-gradient(135deg, var(--wayzee-purple), var(--wayzee-purple-dark));
     color: var(--wayzee-white);
+    box-shadow: 0 0 15px var(--wayzee-purple-glow);
 }
 
 .btn-primary:hover {
-    background: linear-gradient(135deg, var(--wayzee-green-dark), #4A7960);
+    background: linear-gradient(135deg, var(--wayzee-purple-dark), #6D28D9);
     transform: translateY(-1px);
-    box-shadow: var(--wayzee-shadow);
+    box-shadow: 0 0 25px var(--wayzee-purple-glow);
 }
 
 .btn-secondary {
-    background: var(--wayzee-white);
-    color: var(--wayzee-green);
-    border: 2px solid var(--wayzee-green);
+    background: rgba(26, 27, 46, 0.8);
+    color: var(--wayzee-purple-light);
+    border: 2px solid var(--wayzee-purple);
+    backdrop-filter: blur(10px);
 }
 
 .btn-secondary:hover {
-    background: var(--wayzee-green);
+    background: var(--wayzee-purple);
     color: var(--wayzee-white);
 }
 
@@ -480,13 +491,13 @@ body {
 
 .btn-link {
     background: none;
-    color: var(--wayzee-text-light);
+    color: var(--wayzee-purple-light);
     text-decoration: underline;
     padding: 0.5rem 1rem;
 }
 
 .btn-link:hover {
-    color: var(--wayzee-green);
+    color: var(--wayzee-purple);
 }
 
 /* Action buttons */
@@ -502,7 +513,9 @@ body {
 
 /* Dashboard */
 .wayzee-dashboard {
-    background: var(--wayzee-white);
+    background: rgba(26, 27, 46, 0.8);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(139, 92, 246, 0.2);
     border-radius: 16px;
     padding: 2rem;
     box-shadow: var(--wayzee-shadow-lg);
@@ -525,12 +538,12 @@ body {
 
 .welcome-text h1 {
     font-size: 1.5rem;
-    color: var(--wayzee-text);
+    color: var(--wayzee-white);
     margin-bottom: 0.25rem;
 }
 
 .welcome-text p {
-    color: var(--wayzee-text-light);
+    color: var(--wayzee-purple-light);
     margin: 0;
 }
 
@@ -542,7 +555,7 @@ body {
 }
 
 .subscription-badge.active {
-    background: var(--wayzee-green);
+    background: var(--wayzee-purple);
     color: var(--wayzee-white);
 }
 
