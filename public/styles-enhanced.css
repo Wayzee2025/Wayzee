@@ -98,27 +98,27 @@ body {
 }
 
 .wayzee-brand-logo {
-    height: 200px;
+    height: 600px;
     width: auto;
     max-width: 100%;
     object-fit: contain;
-    filter: drop-shadow(0 0 20px var(--shadow-brand));
+    filter: drop-shadow(0 0 30px var(--shadow-brand));
 }
 
 .wayzee-header-logo {
-    height: 100px;
+    height: 300px;
     width: auto;
-    max-width: 300px;
+    max-width: 800px;
     object-fit: contain;
-    filter: drop-shadow(0 0 15px var(--shadow-brand));
+    filter: drop-shadow(0 0 25px var(--shadow-brand));
 }
 
 .wayzee-small-logo {
-    height: 80px;
+    height: 240px;
     width: auto;
-    max-width: 250px;
+    max-width: 600px;
     object-fit: contain;
-    filter: drop-shadow(0 0 10px var(--shadow-brand));
+    filter: drop-shadow(0 0 20px var(--shadow-brand));
 }
 
 .user-profile {
