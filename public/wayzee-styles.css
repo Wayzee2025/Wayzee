@@ -2,18 +2,20 @@
  * Original Wayzee Styles - Green pin logo theme with location-based focus
  */
 
-/* Wayzee Brand Colors */
+/* Wayzee Brand Colors - Updated to match provided design */
 :root {
-    --wayzee-green: #6B9B7F;
-    --wayzee-green-dark: #5A8970;
-    --wayzee-green-light: #7CAA8F;
-    --wayzee-cream: #F8F6F0;
-    --wayzee-text: #2D3748;
-    --wayzee-text-light: #718096;
-    --wayzee-white: #FFFFFF;
-    --wayzee-border: #E2E8F0;
-    --wayzee-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
-    --wayzee-shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+    --wayzee-purple: #8C4DFF;
+    --wayzee-purple-dark: #7A42E6;
+    --wayzee-purple-light: #9F5CFF;
+    --wayzee-dark: #0B0B10;
+    --wayzee-dark-light: #1A1A2E;
+    --wayzee-text: #FFFFFF;
+    --wayzee-text-light: #B8B8C4;
+    --wayzee-text-muted: #8A8A96;
+    --wayzee-border: #2A2A3E;
+    --wayzee-shadow: 0 4px 20px rgba(140, 77, 255, 0.15);
+    --wayzee-shadow-lg: 0 10px 30px rgba(140, 77, 255, 0.2);
+    --wayzee-glow: 0 0 20px rgba(140, 77, 255, 0.3);
 }
 
 /* Base Styles */
@@ -25,7 +27,7 @@
 
 body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    background: linear-gradient(135deg, var(--wayzee-cream) 0%, #F0F4F8 100%);
+    background: linear-gradient(135deg, var(--wayzee-dark) 0%, var(--wayzee-dark-light) 50%, var(--wayzee-dark) 100%);
     color: var(--wayzee-text);
     line-height: 1.6;
     min-height: 100vh;
@@ -33,7 +35,8 @@ body {
 
 /* Header */
 .header {
-    background: var(--wayzee-white);
+    background: rgba(11, 11, 16, 0.9);
+    backdrop-filter: blur(10px);
     border-bottom: 1px solid var(--wayzee-border);
     padding: 1rem 0;
     box-shadow: var(--wayzee-shadow);
@@ -60,14 +63,16 @@ body {
 .logo-icon {
     width: 40px;
     height: 40px;
-    background: var(--wayzee-green);
-    color: var(--wayzee-white);
+    background: linear-gradient(135deg, var(--wayzee-purple), var(--wayzee-purple-light));
+    color: var(--wayzee-text);
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: bold;
     font-size: 1.2rem;
+    box-shadow: var(--wayzee-glow);
+    border: 2px solid var(--wayzee-purple);
 }
 
 /* Container */
@@ -79,8 +84,10 @@ body {
 
 /* Wayzee Welcome */
 .wayzee-welcome {
-    background: var(--wayzee-white);
-    border-radius: 16px;
+    background: rgba(26, 26, 46, 0.6);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--wayzee-border);
+    border-radius: 20px;
     padding: 3rem;
     box-shadow: var(--wayzee-shadow-lg);
     text-align: center;
@@ -99,34 +106,39 @@ body {
 .pin-circle {
     width: 80px;
     height: 80px;
-    background: var(--wayzee-green);
-    border-radius: 50% 50% 50% 0;
-    transform: rotate(-45deg);
+    background: linear-gradient(135deg, var(--wayzee-purple), var(--wayzee-purple-light));
+    border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: var(--wayzee-shadow-lg);
+    box-shadow: var(--wayzee-glow);
+    border: 3px solid var(--wayzee-purple);
 }
 
 .pin-w {
-    color: var(--wayzee-white);
+    color: var(--wayzee-text);
     font-size: 2rem;
     font-weight: bold;
-    transform: rotate(45deg);
 }
 
 .wayzee-brand {
     font-size: 2.5rem;
-    font-weight: 900;
-    color: var(--wayzee-text);
-    letter-spacing: 0.1em;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--wayzee-purple), var(--wayzee-purple-light));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
     margin-bottom: 0.5rem;
+    text-shadow: 0 0 30px rgba(140, 77, 255, 0.5);
 }
 
 .wayzee-tagline {
-    font-size: 1.1rem;
+    font-size: 1.2rem;
     color: var(--wayzee-text-light);
-    font-weight: 500;
+    font-weight: 400;
+    max-width: 500px;
+    margin: 0 auto;
+    line-height: 1.5;
 }
 
 .welcome-content h2 {
@@ -219,8 +231,10 @@ body {
 .wayzee-signup,
 .wayzee-location,
 .wayzee-goals {
-    background: var(--wayzee-white);
-    border-radius: 16px;
+    background: rgba(26, 26, 46, 0.6);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--wayzee-border);
+    border-radius: 20px;
     padding: 2.5rem;
     box-shadow: var(--wayzee-shadow-lg);
 }
@@ -459,25 +473,28 @@ body {
 }
 
 .btn-primary {
-    background: linear-gradient(135deg, var(--wayzee-green), var(--wayzee-green-dark));
-    color: var(--wayzee-white);
+    background: linear-gradient(135deg, var(--wayzee-purple), var(--wayzee-purple-light));
+    color: var(--wayzee-text);
+    box-shadow: var(--wayzee-glow);
+    border: 1px solid var(--wayzee-purple);
 }
 
 .btn-primary:hover {
-    background: linear-gradient(135deg, var(--wayzee-green-dark), #4A7960);
+    background: linear-gradient(135deg, var(--wayzee-purple-dark), var(--wayzee-purple));
     transform: translateY(-1px);
-    box-shadow: var(--wayzee-shadow);
+    box-shadow: 0 0 30px rgba(140, 77, 255, 0.4);
 }
 
 .btn-secondary {
-    background: var(--wayzee-white);
-    color: var(--wayzee-green);
-    border: 2px solid var(--wayzee-green);
+    background: rgba(26, 26, 46, 0.6);
+    color: var(--wayzee-purple);
+    border: 2px solid var(--wayzee-purple);
+    backdrop-filter: blur(10px);
 }
 
 .btn-secondary:hover {
-    background: var(--wayzee-green);
-    color: var(--wayzee-white);
+    background: var(--wayzee-purple);
+    color: var(--wayzee-text);
 }
 
 .btn-large {
@@ -493,7 +510,7 @@ body {
 }
 
 .btn-link:hover {
-    color: var(--wayzee-green);
+    color: var(--wayzee-purple);
 }
 
 /* Action buttons */
@@ -509,8 +526,10 @@ body {
 
 /* Dashboard */
 .wayzee-dashboard {
-    background: var(--wayzee-white);
-    border-radius: 16px;
+    background: rgba(26, 26, 46, 0.6);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--wayzee-border);
+    border-radius: 20px;
     padding: 2rem;
     box-shadow: var(--wayzee-shadow-lg);
 }
@@ -549,8 +568,8 @@ body {
 }
 
 .subscription-badge.active {
-    background: var(--wayzee-green);
-    color: var(--wayzee-white);
+    background: var(--wayzee-purple);
+    color: var(--wayzee-text);
 }
 
 .subscription-badge.trial {
