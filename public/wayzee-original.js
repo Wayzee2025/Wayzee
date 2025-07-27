@@ -149,7 +149,6 @@ class WayzeeNavigator {
         container.innerHTML = `
             <div class="wayzee-signup">
                 <div class="wayzee-header">
-                    <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
                     <h2>Let's Get Started</h2>
                     <p>Enter your email to begin your personalized journey</p>
                 </div>
