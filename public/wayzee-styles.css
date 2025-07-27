@@ -2146,37 +2146,133 @@ textarea.form-input {
     gap: 15px;
 }
 
-/* Daily Reflection Styles */
-.daily-reflection {
-    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-    border-radius: 12px;
-    padding: 25px;
-    margin-bottom: 20px;
-    border: 1px solid #e5e5e5;
+/* Modern Daily Reflection Styles */
+.daily-reflection-modern {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 400px;
+    padding: 20px;
 }
 
-.reflection-header {
+.reflection-card {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(107, 155, 127, 0.3);
+    border-radius: 16px;
+    padding: 32px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+.reflection-header-modern {
+    text-align: center;
+    margin-bottom: 24px;
+}
+
+.wayzee-icon {
+    font-size: 2rem;
+    margin-bottom: 8px;
+}
+
+.reflection-header-modern h3 {
+    color: var(--wayzee-green);
+    margin-bottom: 8px;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.tagline {
+    color: var(--wayzee-text-light);
+    font-size: 0.95rem;
+    font-style: italic;
+    margin: 0;
+}
+
+.reflection-question-modern {
+    font-size: 1.1rem;
+    color: var(--wayzee-text);
     text-align: center;
     margin-bottom: 20px;
-}
-
-.reflection-header h3 {
-    color: var(--wayzee-green);
-    margin-bottom: 10px;
-    font-size: 1.3rem;
-}
-
-.reflection-question {
-    font-size: 1.1rem;
     font-style: italic;
-    color: var(--wayzee-text);
     font-weight: 500;
-    line-height: 1.4;
-    margin: 0;
-    padding: 15px;
+    line-height: 1.5;
+    padding: 0;
+}
+
+.reflection-input-modern {
+    width: 100%;
+    padding: 16px;
+    color: var(--wayzee-text);
     background: white;
+    border: 2px solid #e5e5e5;
+    border-radius: 12px;
+    font-size: 1rem;
+    line-height: 1.5;
+    resize: none;
+    margin-bottom: 20px;
+    transition: border-color 0.3s ease;
+    min-height: 120px;
+}
+
+.reflection-input-modern:focus {
+    outline: none;
+    border-color: var(--wayzee-green);
+    box-shadow: 0 0 0 3px rgba(107, 155, 127, 0.1);
+}
+
+.reflection-actions-modern {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.btn-modern {
+    flex: 1;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 12px;
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-primary-modern {
+    background: var(--wayzee-green);
+    color: white;
+}
+
+.btn-primary-modern:hover {
+    background: #5a8766;
+    transform: translateY(-1px);
+}
+
+.btn-secondary-modern {
+    background: transparent;
+    color: var(--wayzee-green);
+    border: 2px solid var(--wayzee-green);
+}
+
+.btn-secondary-modern:hover {
+    background: var(--wayzee-green);
+    color: white;
+    transform: translateY(-1px);
+}
+
+.confirmation-modern {
+    text-align: center;
+    color: var(--wayzee-green);
+    font-weight: 500;
+    padding: 12px;
+    background: rgba(107, 155, 127, 0.1);
     border-radius: 8px;
-    border-left: 4px solid var(--wayzee-green);
+    border: 1px solid rgba(107, 155, 127, 0.3);
+}
+
+.confirmation-modern.hidden {
+    display: none;
 }
 
 .reflection-form {
@@ -2254,14 +2350,32 @@ textarea.form-input {
 
 /* Mobile responsiveness for reflection */
 @media (max-width: 768px) {
-    .reflection-actions {
-        flex-direction: column;
-        align-items: stretch;
+    .daily-reflection-modern {
+        padding: 15px;
+        min-height: 300px;
     }
     
-    .reflection-actions .btn {
-        width: 100%;
-        margin-bottom: 10px;
+    .reflection-card {
+        padding: 24px;
+        max-width: 100%;
+    }
+    
+    .reflection-header-modern h3 {
+        font-size: 1.3rem;
+    }
+    
+    .reflection-question-modern {
+        font-size: 1rem;
+    }
+    
+    .reflection-actions-modern {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .btn-modern {
+        padding: 14px 20px;
+        font-size: 1rem;
     }
     
     .journal-tabs {

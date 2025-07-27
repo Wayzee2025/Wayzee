@@ -1456,20 +1456,34 @@ class WayzeeNavigator {
                 
                 <div class="journal-content">
                     <div id="reflection-tab" class="journal-tab active">
-                        <div class="daily-reflection">
-                            <div class="reflection-header">
-                                <h3>🌟 Today's Reflection</h3>
-                                <p class="reflection-question">"${todaysQuestion}"</p>
-                            </div>
-                            <div class="reflection-form">
-                                <textarea id="reflection-response" placeholder="Take a moment to reflect on this question..." rows="4" class="journal-textarea reflection-textarea"></textarea>
-                                <div class="reflection-actions">
-                                    <button class="btn btn-primary" onclick="wayzeeNavigator.saveReflection('${todaysQuestion.replace(/'/g, "\\'")}')">
-                                        Save Reflection
-                                    </button>
-                                    <button class="btn btn-secondary btn-small" onclick="wayzeeNavigator.getNewReflectionQuestion()">
-                                        Different Question
-                                    </button>
+                        <div class="daily-reflection-modern">
+                            <div class="reflection-card">
+                                <div class="reflection-header-modern">
+                                    <div class="wayzee-icon">🌟</div>
+                                    <h3>Today's Reflection</h3>
+                                    <p class="tagline">You don't have to have it all figured out.</p>
+                                </div>
+                                
+                                <div class="reflection-content">
+                                    <p class="reflection-question-modern" id="current-question">"${todaysQuestion}"</p>
+                                    
+                                    <textarea id="reflection-response" 
+                                        placeholder="Your thoughts..." 
+                                        rows="4" 
+                                        class="reflection-input-modern"></textarea>
+                                    
+                                    <div class="reflection-actions-modern">
+                                        <button class="btn-modern btn-primary-modern" onclick="wayzeeNavigator.saveReflection('${todaysQuestion.replace(/'/g, "\\'")}')">
+                                            Submit
+                                        </button>
+                                        <button class="btn-modern btn-secondary-modern" onclick="wayzeeNavigator.getNewReflectionQuestion()">
+                                            Different Question
+                                        </button>
+                                    </div>
+                                    
+                                    <div id="reflection-confirmation" class="confirmation-modern hidden">
+                                        ✅ Reflection saved successfully!
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -1555,13 +1569,13 @@ class WayzeeNavigator {
         } while (newQuestion === currentQuestion && reflectionQuestions.length > 1);
         
         // Update the question
-        document.querySelector('.reflection-question').textContent = `"${newQuestion}"`;
+        document.querySelector('.reflection-question-modern').textContent = `"${newQuestion}"`;
         
         // Clear the current response
         document.getElementById('reflection-response').value = '';
         
         // Update the save button to use new question
-        const saveBtn = document.querySelector('.reflection-actions .btn-primary');
+        const saveBtn = document.querySelector('.btn-primary-modern');
         saveBtn.onclick = () => this.saveReflection(newQuestion);
     }
 
@@ -1591,7 +1605,12 @@ class WayzeeNavigator {
             });
 
             if (serverResponse.ok) {
-                this.showActionFeedback('🌟 Reflection saved! +8 progress points earned.', 'success');
+                // Show modern confirmation
+                const confirmation = document.getElementById('reflection-confirmation');
+                confirmation.classList.remove('hidden');
+                setTimeout(() => {
+                    confirmation.classList.add('hidden');
+                }, 3000);
             } else {
                 throw new Error('Server save failed');
             }
@@ -1601,7 +1620,13 @@ class WayzeeNavigator {
             const reflections = JSON.parse(localStorage.getItem('wayzee_reflections') || '[]');
             reflections.push(entry);
             localStorage.setItem('wayzee_reflections', JSON.stringify(reflections));
-            this.showActionFeedback('🌟 Reflection saved locally! +8 progress points earned.', 'success');
+            
+            // Show modern confirmation
+            const confirmation = document.getElementById('reflection-confirmation');
+            confirmation.classList.remove('hidden');
+            setTimeout(() => {
+                confirmation.classList.add('hidden');
+            }, 3000);
         }
 
         // Add progress points for reflection
@@ -1610,10 +1635,10 @@ class WayzeeNavigator {
         // Clear form
         document.getElementById('reflection-response').value = '';
         
-        // Optionally load a new question
+        // Load new question after short delay
         setTimeout(() => {
             this.getNewReflectionQuestion();
-        }, 2000);
+        }, 3500);
     }
 
     async loadJournalEntries() {
