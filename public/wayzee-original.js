@@ -29,6 +29,20 @@ class WayzeeNavigator {
         try {
             console.log('Initializing Original Wayzee Navigator...');
             
+            // First check if user completed onboarding locally
+            const onboardingComplete = localStorage.getItem('wayzee_onboarding_complete');
+            const savedUser = localStorage.getItem('wayzee_user');
+            
+            if (onboardingComplete && savedUser) {
+                this.currentUser = JSON.parse(savedUser);
+                console.log('Restored user from localStorage:', this.currentUser);
+                this.loadProgress();
+                this.showDashboard();
+                this.initialized = true;
+                console.log('Wayzee Navigator fully initialized');
+                return;
+            }
+            
             // Check if user is already logged in
             const token = localStorage.getItem('wayzee_token');
             if (token) {
@@ -50,6 +64,17 @@ class WayzeeNavigator {
     }
 
     async checkExistingSession(token) {
+        // First check if we have local onboarding completion
+        const onboardingComplete = localStorage.getItem('wayzee_onboarding_complete');
+        const savedUser = localStorage.getItem('wayzee_user');
+        
+        if (onboardingComplete && savedUser) {
+            this.currentUser = JSON.parse(savedUser);
+            console.log('Restored user from localStorage:', this.currentUser);
+            this.showDashboard();
+            return;
+        }
+
         try {
             const response = await fetch('/api/auth/me', {
                 headers: { 'Authorization': `Bearer ${token}` }
@@ -69,6 +94,7 @@ class WayzeeNavigator {
                 this.showWelcome();
             }
         } catch (error) {
+            console.log('Backend unavailable, checking local storage');
             localStorage.removeItem('wayzee_token');
             this.showWelcome();
         }
@@ -454,7 +480,27 @@ class WayzeeNavigator {
         this.onboardingData.blockers = this.goalAnswers.blockers || [];
         this.onboardingData.primaryGoal = this.goalAnswers.goals;
 
+        // Update currentUser with onboarding data
+        if (!this.currentUser) {
+            this.currentUser = {
+                email: this.onboardingData.email,
+                city: this.onboardingData.city,
+                id: 'user_' + Date.now()
+            };
+        }
+        
+        // Always save locally first
+        this.currentUser.values = this.onboardingData.values;
+        this.currentUser.blockers = this.onboardingData.blockers;
+        this.currentUser.primaryGoal = this.onboardingData.primaryGoal;
+        this.currentUser.onboardingComplete = true;
+        
+        // Save to localStorage
+        localStorage.setItem('wayzee_user', JSON.stringify(this.currentUser));
+        localStorage.setItem('wayzee_onboarding_complete', 'true');
+
         try {
+            // Try to save to backend but don't block on it
             const response = await fetch('/api/auth/complete-onboarding', {
                 method: 'POST',
                 headers: {
@@ -466,15 +512,16 @@ class WayzeeNavigator {
 
             if (response.ok) {
                 const data = await response.json();
-                this.currentUser = data.user;
-                this.showDashboard();
+                console.log('Onboarding saved to backend successfully');
             } else {
-                const error = await response.json();
-                alert('Failed to complete setup: ' + error.error);
+                console.warn('Backend save failed, but continuing with local storage');
             }
         } catch (error) {
-            alert('Network error. Please try again.');
+            console.warn('Network error during backend save, continuing locally:', error);
         }
+        
+        // Always show dashboard regardless of backend response
+        this.showDashboard();
     }
 
     async showDashboard() {

@@ -116,5 +116,13 @@
     "mood": "motivated",
     "emoji": "💪",
     "createdAt": "2025-07-15T00:39:19.266Z"
+  },
+  {
+    "id": "e17d5466-5d3d-4318-801d-e2398df4ebd2",
+    "userId": "7e357b7f-c62f-444a-a9b1-7e5021558ad4",
+    "type": "mood",
+    "mood": "tired",
+    "emoji": "😴",
+    "createdAt": "2025-07-27T11:28:25.938Z"
   }
 ]

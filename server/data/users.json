@@ -212,5 +212,15 @@
       "ai_future_anxiety"
     ],
     "onboardingCompletedAt": "2025-07-27T11:08:13.474Z"
+  },
+  {
+    "id": "640797d2-d797-4af1-946b-c7e0e2224f34",
+    "email": "t6@t.com",
+    "createdAt": "2025-07-27T11:26:02.514Z",
+    "onboardingCompleted": false,
+    "subscriptionStatus": "trial",
+    "trialStartDate": "2025-07-27T11:26:02.514Z",
+    "trialEndDate": "2025-08-03T11:26:02.514Z",
+    "assessmentData": null
   }
 ]
