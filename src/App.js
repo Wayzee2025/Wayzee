@@ -170,6 +170,7 @@ function App({ currentPath, navigate }) {
             src="/assets/wayzee-logo.png" 
             alt="Wayzee Logo" 
             className="wayzee-header-logo"
+            style={{ height: '100px', maxWidth: '300px', objectFit: 'contain' }}
           />
         </div>
         <div className="flex items-center gap-4">

@@ -98,22 +98,25 @@ body {
 }
 
 .wayzee-brand-logo {
-    height: 120px;
+    height: 200px;
     width: auto;
+    max-width: 100%;
     object-fit: contain;
     filter: drop-shadow(0 0 20px var(--shadow-brand));
 }
 
 .wayzee-header-logo {
-    height: 60px;
+    height: 100px;
     width: auto;
+    max-width: 300px;
     object-fit: contain;
     filter: drop-shadow(0 0 15px var(--shadow-brand));
 }
 
 .wayzee-small-logo {
-    height: 40px;
+    height: 80px;
     width: auto;
+    max-width: 250px;
     object-fit: contain;
     filter: drop-shadow(0 0 10px var(--shadow-brand));
 }

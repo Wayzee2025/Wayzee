@@ -95,22 +95,25 @@ body {
 }
 
 .wayzee-brand-logo {
-    height: 120px;
+    height: 200px;
     width: auto;
+    max-width: 100%;
     object-fit: contain;
     filter: drop-shadow(0 0 20px var(--wayzee-purple-glow));
 }
 
 .wayzee-header-logo {
-    height: 60px;
+    height: 100px;
     width: auto;
+    max-width: 300px;
     object-fit: contain;
     filter: drop-shadow(0 0 15px var(--wayzee-purple-glow));
 }
 
 .wayzee-small-logo {
-    height: 40px;
+    height: 80px;
     width: auto;
+    max-width: 250px;
     object-fit: contain;
     filter: drop-shadow(0 0 10px var(--wayzee-purple-glow));
 }
@@ -182,7 +185,28 @@ body {
 .user-welcome {
     display: flex;
     align-items: center;
-    gap: 1rem;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+@media (min-width: 768px) {
+    .user-welcome {
+        justify-content: flex-start;
+    }
+}
+
+.welcome-text h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--wayzee-white);
+    margin: 0;
+}
+
+.welcome-text p {
+    color: var(--wayzee-purple-light);
+    margin: 0;
+    font-size: 0.9rem;
 }
 
 .wayzee-header h2 {
@@ -719,6 +743,23 @@ body {
 }
 
 /* Responsive Design */
+@media (max-width: 1024px) {
+    .wayzee-brand-logo {
+        height: 180px;
+        max-width: 95vw;
+    }
+    
+    .wayzee-header-logo {
+        height: 90px;
+        max-width: 280px;
+    }
+    
+    .wayzee-small-logo {
+        height: 75px;
+        max-width: 240px;
+    }
+}
+
 @media (max-width: 768px) {
     .container {
         padding: 0 1rem;
@@ -737,16 +778,43 @@ body {
     }
     
     .wayzee-brand-logo {
-        height: 80px;
+        height: 150px;
+        max-width: 90vw;
     }
     
     .wayzee-header-logo {
-        height: 45px;
+        height: 70px;
+        max-width: 250px;
     }
     
     .wayzee-small-logo {
-        height: 32px;
+        height: 60px;
+        max-width: 200px;
     }
+}
+
+@media (max-width: 480px) {
+    .wayzee-brand-logo {
+        height: 120px;
+        max-width: 85vw;
+    }
+    
+    .wayzee-header-logo {
+        height: 55px;
+        max-width: 200px;
+    }
+    
+    .wayzee-small-logo {
+        height: 45px;
+        max-width: 180px;
+    }
+    
+    .user-welcome {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+    }
+}
     
     .dashboard-header {
         flex-direction: column;
