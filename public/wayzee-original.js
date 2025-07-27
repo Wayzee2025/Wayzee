@@ -2012,7 +2012,7 @@ class WayzeeNavigator {
                 <div class="completion-header">
                     <div class="completion-icon">🎉</div>
                     <h2>Amazing Work!</h2>
-                    <p>Based on your responses, I'm creating personalized goals just for you...</p>
+                    <p>Based on your responses, I'm creating your personalized goal...</p>
                 </div>
                 
                 <div class="processing-animation">
@@ -2023,8 +2023,547 @@ class WayzeeNavigator {
         `;
         
         setTimeout(() => {
-            this.generateDiscoveryBasedGoals();
+            this.showGoalSummary();
         }, 3000);
+    }
+
+    showGoalSummary() {
+        const responses = this.discoveryState.responses;
+        const goalTitle = responses.future_self?.slice(0, 100) || responses.opening?.slice(0, 50) || 'Your Personal Goal';
+        const confidence = responses.confidence_check || 7;
+        const firstStep = responses.first_step;
+        
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="goal-summary">
+                <div class="celebration-header">
+                    <div class="celebration-emoji">✨</div>
+                    <h1>Your Goal is Ready!</h1>
+                    <p>Let's review and activate your personalized goal</p>
+                </div>
+
+                <div class="goal-preview-card">
+                    <div class="goal-header">
+                        <h2>Goal Summary</h2>
+                    </div>
+                    
+                    <div class="goal-content">
+                        <div class="goal-title">${goalTitle}</div>
+                        
+                        <div class="goal-based-on">
+                            <h4>Based on your discovery:</h4>
+                            <div class="discovery-insights">
+                                ${this.generateGoalInsights(responses)}
+                            </div>
+                        </div>
+
+                        <div class="confidence-display">
+                            <h4>Your Confidence Level: ${confidence}/10</h4>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: ${confidence * 10}%"></div>
+                            </div>
+                        </div>
+
+                        ${firstStep ? `
+                            <div class="first-step-preview">
+                                <h4>Your First Step:</h4>
+                                <p>${firstStep}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+
+                <div class="next-steps-preview">
+                    <h3>Ready to make this real?</h3>
+                    <p>Next, we'll create a detailed action plan with:</p>
+                    <ul>
+                        <li>🗓️ Specific milestones and deadlines</li>
+                        <li>📋 Weekly action items</li>
+                        <li>📊 Progress tracking system</li>
+                        <li>🔔 Regular check-ins</li>
+                    </ul>
+                </div>
+
+                <div class="goal-actions">
+                    <button class="btn btn-primary btn-large" onclick="wayzeeNavigator.startActionPlanning()">
+                        Yes, Let's Create My Action Plan! 🚀
+                    </button>
+                    
+                    <button class="btn btn-secondary" onclick="wayzeeNavigator.showDiscoveryQuestion()">
+                        Let me edit this goal
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    generateGoalInsights(responses) {
+        let insights = [];
+        
+        if (responses.values_check) {
+            const topValues = responses.values_check.slice(0, 3);
+            insights.push(`💎 Aligned with your values: ${topValues.join(', ')}`);
+        }
+        
+        if (responses.energy_vibe?.label) {
+            insights.push(`⚡ Matches your energy: ${responses.energy_vibe.label}`);
+        }
+        
+        if (responses.current_challenges) {
+            const challenges = responses.current_challenges.slice(0, 2);
+            insights.push(`🛠️ Addresses: ${challenges.join(', ')}`);
+        }
+        
+        return insights.map(insight => `<div class="insight-item">${insight}</div>`).join('');
+    }
+
+    startActionPlanning() {
+        this.currentPlanningStep = 'milestones';
+        this.goalMilestones = [];
+        this.weeklyActions = [];
+        this.reminderSettings = {
+            frequency: 'weekly',
+            day: 'monday',
+            time: '09:00'
+        };
+        this.showActionPlanner();
+    }
+
+    showActionPlanner() {
+        const responses = this.discoveryState.responses;
+        
+        if (this.currentPlanningStep === 'milestones') {
+            this.showMilestonePlanner();
+        } else if (this.currentPlanningStep === 'actions') {
+            this.showActionPlanner_Actions();
+        } else if (this.currentPlanningStep === 'schedule') {
+            this.showSchedulePlanner();
+        }
+    }
+
+    showMilestonePlanner() {
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="action-planner">
+                <div class="planner-header">
+                    <h1>🎯 Create Your Action Plan</h1>
+                    <p>Let's break your goal into achievable milestones</p>
+                </div>
+
+                <div class="progress-steps">
+                    <div class="step active">1. Milestones</div>
+                    <div class="step">2. Actions</div>
+                    <div class="step">3. Schedule</div>
+                </div>
+
+                <div class="milestone-planner">
+                    <h3>Key Milestones</h3>
+                    <p>What are the major checkpoints on your journey?</p>
+
+                    <div class="suggestions">
+                        <h4>Suggested milestones:</h4>
+                        ${this.generateMilestoneSuggestions().map(suggestion => `
+                            <button onclick="wayzeeNavigator.addMilestone('${suggestion}')" class="suggestion-button">
+                                + ${suggestion}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div class="custom-milestone">
+                        <input type="text" id="milestone-input" placeholder="Add your own milestone..." class="milestone-input">
+                        <button onclick="wayzeeNavigator.addCustomMilestone()" class="btn btn-secondary">Add</button>
+                    </div>
+
+                    <div class="milestone-list" id="milestone-list">
+                        ${this.goalMilestones.map((milestone, index) => `
+                            <div class="milestone-item">
+                                <span>${index + 1}. ${milestone}</span>
+                                <button onclick="wayzeeNavigator.removeMilestone(${index})">✕</button>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <button onclick="wayzeeNavigator.completeMilestones()" class="btn btn-primary" ${this.goalMilestones.length < 3 ? 'disabled' : ''}>
+                        Continue to Actions
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    generateMilestoneSuggestions() {
+        const responses = this.discoveryState.responses;
+        const values = responses.values_check || [];
+        
+        let suggestions = [
+            'Complete first week of consistent effort',
+            'Achieve 25% of target goal',
+            'Build the habit (21 days)',
+            'Reach halfway milestone',
+            'Final push - 90% complete'
+        ];
+        
+        // Customize based on values
+        if (values.includes('health')) {
+            suggestions = [
+                'Establish daily wellness routine',
+                'Complete first month of healthy habits',
+                'Reach fitness milestone',
+                'Maintain consistency for 6 weeks',
+                'Achieve health target'
+            ];
+        } else if (values.includes('growth')) {
+            suggestions = [
+                'Complete initial learning phase',
+                'Apply new skills in practice',
+                'Get feedback and improve',
+                'Master intermediate level',
+                'Achieve expertise goal'
+            ];
+        }
+        
+        return suggestions;
+    }
+
+    addMilestone(text) {
+        this.goalMilestones.push(text);
+        this.showMilestonePlanner(); // Refresh the view
+    }
+
+    addCustomMilestone() {
+        const input = document.getElementById('milestone-input');
+        const text = input.value.trim();
+        if (text) {
+            this.addMilestone(text);
+            input.value = '';
+        }
+    }
+
+    removeMilestone(index) {
+        this.goalMilestones = this.goalMilestones.filter((_, i) => i !== index);
+        this.showMilestonePlanner(); // Refresh the view
+    }
+
+    completeMilestones() {
+        if (this.goalMilestones.length < 3) {
+            alert('Please add at least 3 milestones to track your progress');
+            return;
+        }
+        this.currentPlanningStep = 'actions';
+        this.showActionPlanner();
+    }
+
+    showActionPlanner_Actions() {
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="action-planner">
+                <div class="planner-header">
+                    <h1>📋 Weekly Actions</h1>
+                    <p>What will you do each week to move forward?</p>
+                </div>
+
+                <div class="progress-steps">
+                    <div class="step completed">1. Milestones</div>
+                    <div class="step active">2. Actions</div>
+                    <div class="step">3. Schedule</div>
+                </div>
+
+                <div class="action-planner-content">
+                    <h3>Weekly Action Items</h3>
+                    <p>These are the specific things you'll do each week:</p>
+
+                    <div class="suggestions">
+                        <h4>Suggested actions:</h4>
+                        ${this.generateActionSuggestions().map(suggestion => `
+                            <button onclick="wayzeeNavigator.addWeeklyAction('${suggestion}')" class="suggestion-button">
+                                + ${suggestion}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div class="custom-action">
+                        <input type="text" id="action-input" placeholder="Add your own weekly action..." class="action-input">
+                        <button onclick="wayzeeNavigator.addCustomAction()" class="btn btn-secondary">Add</button>
+                    </div>
+
+                    <div class="action-list" id="action-list">
+                        ${this.weeklyActions.map((action, index) => `
+                            <div class="action-item">
+                                <span>${index + 1}. ${action}</span>
+                                <button onclick="wayzeeNavigator.removeAction(${index})">✕</button>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                    <button onclick="wayzeeNavigator.completeActions()" class="btn btn-primary" ${this.weeklyActions.length < 3 ? 'disabled' : ''}>
+                        Continue to Schedule
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    generateActionSuggestions() {
+        const responses = this.discoveryState.responses;
+        const firstStep = responses.first_step;
+        
+        let suggestions = [
+            'Review progress and adjust plan if needed',
+            'Take one significant step toward next milestone',
+            'Connect with accountability partner',
+            'Document learnings and celebrate wins',
+            'Prepare for the upcoming week'
+        ];
+        
+        if (firstStep) {
+            suggestions.unshift(firstStep);
+        }
+        
+        return suggestions;
+    }
+
+    addWeeklyAction(text) {
+        this.weeklyActions.push(text);
+        this.showActionPlanner_Actions(); // Refresh the view
+    }
+
+    addCustomAction() {
+        const input = document.getElementById('action-input');
+        const text = input.value.trim();
+        if (text) {
+            this.addWeeklyAction(text);
+            input.value = '';
+        }
+    }
+
+    removeAction(index) {
+        this.weeklyActions = this.weeklyActions.filter((_, i) => i !== index);
+        this.showActionPlanner_Actions(); // Refresh the view
+    }
+
+    completeActions() {
+        if (this.weeklyActions.length < 3) {
+            alert('Please add at least 3 weekly actions');
+            return;
+        }
+        this.currentPlanningStep = 'schedule';
+        this.showActionPlanner();
+    }
+
+    showSchedulePlanner() {
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="action-planner">
+                <div class="planner-header">
+                    <h1>🔔 Set Your Schedule</h1>
+                    <p>When should we check in with you?</p>
+                </div>
+
+                <div class="progress-steps">
+                    <div class="step completed">1. Milestones</div>
+                    <div class="step completed">2. Actions</div>
+                    <div class="step active">3. Schedule</div>
+                </div>
+
+                <div class="schedule-planner">
+                    <h3>Reminder Settings</h3>
+                    <p>Stay on track with regular check-ins and reminders</p>
+
+                    <div class="schedule-options">
+                        <div class="schedule-group">
+                            <label>Check-in Frequency:</label>
+                            <select id="frequency-select" onchange="wayzeeNavigator.updateFrequency(this.value)">
+                                <option value="daily">Daily</option>
+                                <option value="weekly" selected>Weekly</option>
+                                <option value="biweekly">Bi-weekly</option>
+                            </select>
+                        </div>
+
+                        <div class="schedule-group">
+                            <label>Preferred Day:</label>
+                            <select id="day-select" onchange="wayzeeNavigator.updateDay(this.value)">
+                                <option value="monday" selected>Monday</option>
+                                <option value="tuesday">Tuesday</option>
+                                <option value="wednesday">Wednesday</option>
+                                <option value="thursday">Thursday</option>
+                                <option value="friday">Friday</option>
+                                <option value="saturday">Saturday</option>
+                                <option value="sunday">Sunday</option>
+                            </select>
+                        </div>
+
+                        <div class="schedule-group">
+                            <label>Preferred Time:</label>
+                            <select id="time-select" onchange="wayzeeNavigator.updateTime(this.value)">
+                                <option value="09:00" selected>9:00 AM</option>
+                                <option value="12:00">12:00 PM</option>
+                                <option value="15:00">3:00 PM</option>
+                                <option value="18:00">6:00 PM</option>
+                                <option value="20:00">8:00 PM</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="schedule-preview">
+                        <h4>Your Schedule:</h4>
+                        <p>We'll check in with you <strong>${this.reminderSettings.frequency}</strong> on <strong>${this.reminderSettings.day}s</strong> at <strong>${this.formatTime(this.reminderSettings.time)}</strong></p>
+                    </div>
+
+                    <button onclick="wayzeeNavigator.completeGoalCreation()" class="btn btn-primary btn-large">
+                        Activate My Goal! 🎯
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    updateFrequency(frequency) {
+        this.reminderSettings.frequency = frequency;
+        this.updateSchedulePreview();
+    }
+
+    updateDay(day) {
+        this.reminderSettings.day = day;
+        this.updateSchedulePreview();
+    }
+
+    updateTime(time) {
+        this.reminderSettings.time = time;
+        this.updateSchedulePreview();
+    }
+
+    formatTime(time) {
+        const [hours, minutes] = time.split(':');
+        const hour = parseInt(hours);
+        const ampm = hour >= 12 ? 'PM' : 'AM';
+        const displayHour = hour % 12 || 12;
+        return `${displayHour}:${minutes} ${ampm}`;
+    }
+
+    updateSchedulePreview() {
+        const preview = document.querySelector('.schedule-preview p');
+        if (preview) {
+            preview.innerHTML = `We'll check in with you <strong>${this.reminderSettings.frequency}</strong> on <strong>${this.reminderSettings.day}s</strong> at <strong>${this.formatTime(this.reminderSettings.time)}</strong>`;
+        }
+    }
+
+    completeGoalCreation() {
+        const responses = this.discoveryState.responses;
+        const goalTitle = responses.future_self?.slice(0, 100) || responses.opening?.slice(0, 50) || 'Your Personal Goal';
+        
+        // Create the complete goal object
+        const completeGoal = {
+            id: `goal_${Date.now()}`,
+            title: goalTitle,
+            description: responses.future_self || responses.opening,
+            category: this.determineGoalCategory(responses),
+            confidence: responses.confidence_check || 7,
+            createdAt: new Date().toISOString(),
+            responses: responses,
+            progress: 0,
+            milestones: this.goalMilestones.map((milestone, index) => ({
+                id: `milestone_${index}`,
+                text: milestone,
+                completed: false,
+                targetDate: this.calculateMilestoneDate(index, this.goalMilestones.length)
+            })),
+            weeklyActions: this.weeklyActions.map((action, index) => ({
+                id: `action_${index}`,
+                text: action,
+                type: 'weekly',
+                completed: false
+            })),
+            reminderSettings: this.reminderSettings,
+            status: 'active',
+            nextAction: responses.first_step || this.weeklyActions[0],
+            actionPlan: {
+                createdAt: new Date().toISOString(),
+                lastUpdated: new Date().toISOString()
+            }
+        };
+
+        // Save to user's goals
+        const existingGoals = JSON.parse(localStorage.getItem(`userGoals_${this.currentUser?.id || 'anonymous'}`) || '[]');
+        existingGoals.push(completeGoal);
+        localStorage.setItem(`userGoals_${this.currentUser?.id || 'anonymous'}`, JSON.stringify(existingGoals));
+        
+        // Clear discovery progress
+        localStorage.removeItem(`goalDiscovery_${this.currentUser?.id || 'anonymous'}`);
+        
+        // Show completion
+        this.showGoalActivated(completeGoal);
+    }
+
+    calculateMilestoneDate(milestoneIndex, totalMilestones) {
+        // Default to 3 months if no specific deadline
+        const now = new Date();
+        const totalDays = 90; // 3 months
+        const daysPerMilestone = totalDays / totalMilestones;
+        
+        const milestoneDate = new Date(now);
+        milestoneDate.setDate(milestoneDate.getDate() + Math.floor(daysPerMilestone * (milestoneIndex + 1)));
+        
+        return milestoneDate.toISOString().split('T')[0];
+    }
+
+    determineGoalCategory(responses) {
+        const values = responses.values_check || [];
+        if (values.includes('health')) return 'Health & Wellness';
+        if (values.includes('growth')) return 'Personal Development';
+        if (values.includes('relationships')) return 'Relationships';
+        if (values.includes('creativity')) return 'Creative';
+        if (values.includes('impact')) return 'Impact & Purpose';
+        return 'Personal Development';
+    }
+
+    showGoalActivated(goal) {
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="goal-complete">
+                <div class="celebration-header">
+                    <div class="celebration-emoji">🎯</div>
+                    <h1>Goal Activated!</h1>
+                    <p>Your goal is now active with a complete action plan!</p>
+                </div>
+                
+                <div class="goal-summary-card">
+                    <h3>${goal.title}</h3>
+                    <div class="goal-stats">
+                        <div class="stat">
+                            <span class="stat-number">${goal.milestones.length}</span>
+                            <span class="stat-label">Milestones</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">${goal.weeklyActions.length}</span>
+                            <span class="stat-label">Weekly Actions</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-number">${goal.confidence}</span>
+                            <span class="stat-label">Confidence</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="next-steps-message">
+                    <h3>What happens next?</h3>
+                    <ul>
+                        <li>📱 You'll receive regular check-ins and reminders</li>
+                        <li>📊 Track your progress in the dashboard</li>
+                        <li>🎯 Complete your planned actions step by step</li>
+                        <li>🏆 Celebrate milestones along the way</li>
+                    </ul>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-primary btn-large" onclick="wayzeeNavigator.showDashboard()">
+                        Go to My Dashboard
+                    </button>
+                    <button class="btn btn-secondary" onclick="wayzeeNavigator.showGoalSelection()">
+                        Create Another Goal
+                    </button>
+                </div>
+            </div>
+        `;
     }
 
     generateDiscoveryBasedGoals() {

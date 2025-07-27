@@ -152,11 +152,24 @@
     "id": "7e357b7f-c62f-444a-a9b1-7e5021558ad4",
     "email": "Harting@comcast.net",
     "createdAt": "2025-07-15T00:41:58.174Z",
-    "onboardingCompleted": false,
+    "onboardingCompleted": true,
     "subscriptionStatus": "trial",
     "trialStartDate": "2025-07-15T00:41:58.174Z",
     "trialEndDate": "2025-07-22T00:41:58.174Z",
-    "assessmentData": null
+    "assessmentData": null,
+    "city": "Novato",
+    "values": [
+      "personal_growth",
+      "creativity",
+      "purpose"
+    ],
+    "blockers": [
+      "lack_of_confidence",
+      "not_knowing_where_to_start",
+      "unrealistic_expectations",
+      "doubt_traditional_paths"
+    ],
+    "onboardingCompletedAt": "2025-07-27T11:08:45.803Z"
   },
   {
     "id": "46e41764-3588-4b47-b662-8210dff6d99f",
@@ -178,5 +191,26 @@
       "doubt_traditional_paths"
     ],
     "onboardingCompletedAt": "2025-07-15T00:44:08.109Z"
+  },
+  {
+    "id": "bf0ba488-fc84-4047-a0ad-16d6674db76a",
+    "email": "t5@t.com",
+    "createdAt": "2025-07-27T11:07:00.980Z",
+    "onboardingCompleted": true,
+    "subscriptionStatus": "trial",
+    "trialStartDate": "2025-07-27T11:07:00.980Z",
+    "trialEndDate": "2025-08-03T11:07:00.980Z",
+    "assessmentData": null,
+    "city": "San Francisco, CA",
+    "values": [
+      "security",
+      "personal_growth",
+      "integrity"
+    ],
+    "blockers": [
+      "fear_of_failure",
+      "ai_future_anxiety"
+    ],
+    "onboardingCompletedAt": "2025-07-27T11:08:13.474Z"
   }
 ]
