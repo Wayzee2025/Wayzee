@@ -105,13 +105,10 @@ class WayzeeNavigator {
         container.innerHTML = `
             <div class="wayzee-welcome">
                 <div class="wayzee-logo-section">
-                    <div class="wayzee-pin-logo">
-                        <div class="pin-circle">
-                            <span class="pin-w">W</span>
-                        </div>
+                    <div class="wayzee-main-logo">
+                        <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-brand-logo">
                     </div>
-                    <h1 class="wayzee-brand">WAYZEE.NET</h1>
-                    <p class="wayzee-tagline">Guidance for Young Adults</p>
+                    <p class="wayzee-tagline">You don't have to have it all figured out. Just start.</p>
                 </div>
                 
                 <div class="welcome-content">
@@ -236,7 +233,7 @@ class WayzeeNavigator {
         container.innerHTML = `
             <div class="wayzee-location">
                 <div class="wayzee-header">
-                    <div class="wayzee-pin-small">W</div>
+                    <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
                     <h2>Where Are You Located?</h2>
                     <p>We'll provide location-specific opportunities and resources in your area</p>
                 </div>
@@ -532,7 +529,7 @@ class WayzeeNavigator {
             <div class="wayzee-dashboard">
                 <div class="dashboard-header">
                     <div class="user-welcome">
-                        <div class="wayzee-pin-small">W</div>
+                        <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-header-logo">
                         <div class="welcome-text">
                             <h1>Welcome back!</h1>
                             <p>${this.currentUser?.email}</p>
@@ -962,7 +959,7 @@ class WayzeeNavigator {
         container.innerHTML = `
             <div class="wayzee-goals-manager">
                 <div class="wayzee-header">
-                    <div class="wayzee-pin-small">W</div>
+                    <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
                     <h2>Your Goals & Progress</h2>
                     <p>Track your journey and create new goals</p>
                 </div>
