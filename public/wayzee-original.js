@@ -545,6 +545,11 @@ class WayzeeNavigator {
         // Update button states
         document.getElementById('prev-btn').style.display = this.currentQuestionIndex > 0 ? 'block' : 'none';
         document.getElementById('next-btn').textContent = this.currentQuestionIndex === questions.length - 1 ? 'Complete' : 'Next';
+        
+        // Refresh AOS animations for new content
+        if (typeof AOS !== 'undefined') {
+            AOS.refresh();
+        }
     }
 
     selectOption(questionId, value, isMultiple) {
@@ -705,7 +710,7 @@ class WayzeeNavigator {
                     </div>
                     
                     <div class="dashboard-grid">
-                        <div class="dashboard-card">
+                        <div class="dashboard-card" data-aos="fade-up" data-aos-delay="100">
                             <h3>Voice Journal</h3>
                             <p>Record your thoughts and progress</p>
                             <button class="btn btn-primary" onclick="wayzeeNavigator.showVoiceJournal()">
@@ -713,7 +718,7 @@ class WayzeeNavigator {
                             </button>
                         </div>
                         
-                        <div class="dashboard-card">
+                        <div class="dashboard-card" data-aos="fade-up" data-aos-delay="200">
                             <h3>Mood Check-in</h3>
                             <p>How are you feeling today?</p>
                             <button class="btn btn-secondary" onclick="wayzeeNavigator.showMoodTracker()">
@@ -721,7 +726,7 @@ class WayzeeNavigator {
                             </button>
                         </div>
                         
-                        <div class="dashboard-card">
+                        <div class="dashboard-card" data-aos="fade-up" data-aos-delay="300">
                             <h3>✨ Preview Hero</h3>
                             <p>See the new welcome animation</p>
                             <button class="btn btn-primary" onclick="wayzeeNavigator.showWelcomeHero()" style="background: linear-gradient(135deg, #8B5CF6, #7C3AED);">
@@ -729,7 +734,7 @@ class WayzeeNavigator {
                             </button>
                         </div>
                         
-                        <div class="dashboard-card">
+                        <div class="dashboard-card" data-aos="fade-up" data-aos-delay="400">
                             <h3>Your Goals</h3>
                             <p>View and update your progress</p>
                             <button class="btn btn-secondary" onclick="wayzeeNavigator.showGoalSelection()">
