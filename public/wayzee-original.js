@@ -3132,7 +3132,10 @@ class WayzeeNavigator {
     }
 
     completeGoalCreation() {
+        console.log('Starting goal creation completion...');
         const responses = this.discoveryState.responses;
+        console.log('Discovery responses:', responses);
+        
         const goalTitle = responses.future_self?.slice(0, 100) || responses.opening?.slice(0, 50) || 'Your Personal Goal';
         
         // Create the complete goal object
@@ -3175,6 +3178,7 @@ class WayzeeNavigator {
         localStorage.removeItem(`goalDiscovery_${this.currentUser?.id || 'anonymous'}`);
         
         // Show completion
+        console.log('About to show goal activated with goal:', completeGoal);
         this.showGoalActivated(completeGoal);
     }
 
@@ -3201,7 +3205,13 @@ class WayzeeNavigator {
     }
 
     showGoalActivated(goal) {
+        console.log('showGoalActivated called with goal:', goal);
         const container = document.querySelector('.container');
+        if (!container) {
+            console.error('Container not found!');
+            return;
+        }
+        console.log('Updating container with goal completion screen...');
         container.innerHTML = `
             <div class="goal-complete">
                 <div class="celebration-header">

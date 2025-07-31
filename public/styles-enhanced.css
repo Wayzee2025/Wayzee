@@ -1330,3 +1330,182 @@ body {
         margin-top: 5rem;
     }
 }
+
+/* Goal Discovery and Action Planning Font Fixes */
+.goal-discovery {
+    color: #FFFFFF;
+}
+
+.goal-discovery h1, .goal-discovery h2, .goal-discovery h3, .goal-discovery h4 {
+    color: #FFFFFF !important;
+}
+
+.goal-discovery p, .goal-discovery label, .goal-discovery span {
+    color: rgba(255, 255, 255, 0.9) !important;
+}
+
+.discovery-textarea, .form-input {
+    background: rgba(255, 255, 255, 0.95) !important;
+    color: #2d3748 !important;
+    border: 2px solid rgba(139, 92, 246, 0.3) !important;
+}
+
+.discovery-textarea::placeholder, .form-input::placeholder {
+    color: #718096 !important;
+}
+
+.checkbox-text {
+    color: #FFFFFF !important;
+}
+
+.checkbox-item {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 0.75rem;
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.checkbox-item:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.selection-counter {
+    color: #FFFFFF !important;
+    font-weight: 600;
+    margin: 1rem 0;
+}
+
+.slider-value {
+    color: #FFFFFF !important;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 1rem 0;
+}
+
+.confidence-slider {
+    width: 100%;
+    margin: 1rem 0;
+}
+
+.emoji-option {
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    color: #FFFFFF;
+    padding: 1rem;
+    border-radius: 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.emoji-option:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: #8B5CF6;
+}
+
+.emoji-option.selected {
+    background: rgba(139, 92, 246, 0.3);
+    border-color: #8B5CF6;
+}
+
+.emoji-label {
+    color: #FFFFFF !important;
+    font-size: 0.9rem;
+    margin-top: 0.5rem;
+}
+
+.option-card {
+    background: rgba(255, 255, 255, 0.1) !important;
+    border: 2px solid rgba(255, 255, 255, 0.2) !important;
+    color: #FFFFFF !important;
+}
+
+.option-card:hover {
+    background: rgba(255, 255, 255, 0.2) !important;
+    border-color: #8B5CF6 !important;
+}
+
+.option-card.selected {
+    background: rgba(139, 92, 246, 0.3) !important;
+    border-color: #8B5CF6 !important;
+}
+
+.option-text, .option-emoji {
+    color: #FFFFFF !important;
+}
+
+.phase-title, .phase-description {
+    color: #FFFFFF !important;
+}
+
+.progress-text, .phase-indicator {
+    color: #FFFFFF !important;
+}
+
+/* Action Planner Font Fixes */
+.action-planner {
+    color: #2d3748;
+}
+
+.action-planner h1, .action-planner h2, .action-planner h3, .action-planner h4 {
+    color: #2d3748 !important;
+}
+
+.action-planner p, .action-planner label, .action-planner span {
+    color: #4a5568 !important;
+}
+
+.action-planner.personalized h1, .action-planner.personalized h2, .action-planner.personalized h3 {
+    color: #8B5CF6 !important;
+}
+
+.suggestion-button {
+    color: #FFFFFF !important;
+    background: #8B5CF6 !important;
+}
+
+.milestone-input, .action-input {
+    background: #FFFFFF !important;
+    color: #2d3748 !important;
+    border: 2px solid #e2e8f0 !important;
+}
+
+.milestone-item, .action-item {
+    background: #FFFFFF;
+    color: #2d3748;
+    border: 1px solid #e2e8f0;
+    padding: 0.75rem;
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+    display: flex;
+    justify-content: between;
+    align-items: center;
+}
+
+/* Goal Completion Screen Font Fixes */
+.goal-complete {
+    color: #2d3748;
+}
+
+.goal-complete h1, .goal-complete h2, .goal-complete h3 {
+    color: #10b981 !important;
+}
+
+.goal-complete p, .goal-complete li {
+    color: #4a5568 !important;
+}
+
+.goal-summary-card {
+    background: #FFFFFF;
+    color: #2d3748;
+}
+
+.stat-number {
+    color: #8B5CF6 !important;
+    font-weight: 700;
+}
+
+.stat-label {
+    color: #6b7280 !important;
+}
