@@ -117,15 +117,24 @@ class WayzeeNavigator {
                     <div class="wayzee-features">
                         <div class="feature-item" data-aos="fade-up" data-aos-delay="300">
                             <span class="feature-icon">🎯</span>
-                            <span>Goal identification through guided questions</span>
+                            <div>
+                                <strong>Find Your First Step</strong><br>
+                                Uncover your goals and take practical steps forward — one simple question at a time.
+                            </div>
                         </div>
                         <div class="feature-item" data-aos="fade-up" data-aos-delay="400">
                             <span class="feature-icon">📍</span>
-                            <span>Location-based daily actions and opportunities</span>
+                            <div>
+                                <strong>Opportunities That Find You</strong><br>
+                                Discover events, programs, and support near you — personalized by location.
+                            </div>
                         </div>
                         <div class="feature-item" data-aos="fade-up" data-aos-delay="500">
-                            <span class="feature-icon">💝</span>
-                            <span>7-day free trial to explore your journey</span>
+                            <span class="feature-icon">🔁</span>
+                            <div>
+                                <strong>Momentum That Lasts</strong><br>
+                                Daily nudges and reminders to keep you aligned with what matters most.
+                            </div>
                         </div>
                     </div>
                     
