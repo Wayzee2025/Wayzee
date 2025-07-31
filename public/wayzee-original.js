@@ -104,11 +104,6 @@ class WayzeeNavigator {
         const container = document.querySelector('.container');
         container.innerHTML = `
             <div class="wayzee-welcome">
-                <!-- Centered Welcome Question - First Impression -->
-                <div class="welcome-question-hero">
-                    <p class="hero-question-text">When you picture your future, what do you see?</p>
-                </div>
-                
                 <div class="wayzee-logo-section">
                     <div class="wayzee-main-logo">
                         <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-brand-logo">
@@ -147,9 +142,102 @@ class WayzeeNavigator {
                 </div>
             </div>
         `;
+        
+        // Show the hero section
+        this.showHeroSection();
+    }
+    
+    showHeroSection() {
+        // Create hero section
+        const heroSection = document.createElement('div');
+        heroSection.className = 'hero-section';
+        heroSection.innerHTML = `
+            <div class="hero-content">
+                <div class="hero-question">
+                    <div class="hero-static-text">When you picture your future…</div>
+                    <div class="hero-dynamic-text">
+                        <div class="hero-ending active">…what do you see?</div>
+                        <div class="hero-ending">…how does it feel?</div>
+                        <div class="hero-ending">…what's your next step?</div>
+                    </div>
+                </div>
+            </div>
+            <div class="scroll-indicator" onclick="wayzeeNavigator.hideHeroSection()">
+                <span>Explore</span>
+                <div class="scroll-arrow">↓</div>
+            </div>
+        `;
+        
+        document.body.appendChild(heroSection);
+        
+        // Start the animation cycle
+        this.startHeroAnimation();
+        
+        // Auto-hide after 10 seconds or on scroll
+        setTimeout(() => {
+            this.hideHeroSection();
+        }, 12000);
+        
+        // Hide on scroll
+        let scrollTimeout;
+        const handleScroll = () => {
+            clearTimeout(scrollTimeout);
+            scrollTimeout = setTimeout(() => {
+                this.hideHeroSection();
+                window.removeEventListener('scroll', handleScroll);
+            }, 100);
+        };
+        window.addEventListener('scroll', handleScroll);
+    }
+    
+    startHeroAnimation() {
+        const endings = document.querySelectorAll('.hero-ending');
+        let currentIndex = 0;
+        
+        const rotateEndings = () => {
+            // Fade out current
+            endings[currentIndex].classList.add('fade-out');
+            endings[currentIndex].classList.remove('active');
+            
+            // Move to next
+            currentIndex = (currentIndex + 1) % endings.length;
+            
+            // Fade in new one after brief delay
+            setTimeout(() => {
+                endings.forEach(ending => {
+                    ending.classList.remove('active', 'fade-out');
+                });
+                endings[currentIndex].classList.add('active');
+            }, 400);
+        };
+        
+        // Start rotation every 3 seconds
+        this.heroAnimationInterval = setInterval(rotateEndings, 3000);
+    }
+    
+    hideHeroSection() {
+        const heroSection = document.querySelector('.hero-section');
+        if (heroSection) {
+            heroSection.style.opacity = '0';
+            heroSection.style.transform = 'translateY(-20px)';
+            heroSection.style.transition = 'all 0.8s cubic-bezier(0.4, 0, 0.2, 1)';
+            
+            setTimeout(() => {
+                heroSection.remove();
+            }, 800);
+            
+            // Clear animation interval
+            if (this.heroAnimationInterval) {
+                clearInterval(this.heroAnimationInterval);
+                this.heroAnimationInterval = null;
+            }
+        }
     }
 
     showEmailSignup() {
+        // Hide hero section when navigating away
+        this.hideHeroSection();
+        
         const container = document.querySelector('.container');
         container.innerHTML = `
             <div class="wayzee-signup">
@@ -525,6 +613,9 @@ class WayzeeNavigator {
     }
 
     async showDashboard() {
+        // Hide hero section when navigating away
+        this.hideHeroSection();
+        
         await this.loadSubscriptionStatus();
         
         const container = document.querySelector('.container');
