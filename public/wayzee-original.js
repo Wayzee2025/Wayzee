@@ -143,11 +143,21 @@ class WayzeeNavigator {
             </div>
         `;
         
-        // Show the hero section
-        this.showHeroSection();
+        // Show the hero section after a brief delay to ensure DOM is ready
+        setTimeout(() => {
+            this.showHeroSection();
+        }, 100);
     }
     
     showHeroSection() {
+        // Remove any existing hero section first
+        const existingHero = document.querySelector('.hero-section');
+        if (existingHero) {
+            existingHero.remove();
+        }
+        
+        console.log('Creating hero section...');
+        
         // Create hero section
         const heroSection = document.createElement('div');
         heroSection.className = 'hero-section';
@@ -168,12 +178,20 @@ class WayzeeNavigator {
             </div>
         `;
         
-        document.body.appendChild(heroSection);
+        // Insert at the very beginning of body to ensure it's on top
+        document.body.insertBefore(heroSection, document.body.firstChild);
+        
+        console.log('Hero section added to DOM');
+        
+        // Force a reflow to ensure styles are applied
+        heroSection.offsetHeight;
         
         // Start the animation cycle
-        this.startHeroAnimation();
+        setTimeout(() => {
+            this.startHeroAnimation();
+        }, 500);
         
-        // Auto-hide after 10 seconds or on scroll
+        // Auto-hide after 12 seconds or on scroll
         setTimeout(() => {
             this.hideHeroSection();
         }, 12000);
@@ -232,6 +250,20 @@ class WayzeeNavigator {
                 this.heroAnimationInterval = null;
             }
         }
+    }
+    
+    // Method to show just the hero section for existing users
+    showWelcomeHero() {
+        this.showHeroSection();
+    }
+    
+    // Method to clear session and show welcome screen
+    resetToWelcome() {
+        localStorage.removeItem('wayzee_onboarding_complete');
+        localStorage.removeItem('wayzee_user');
+        localStorage.removeItem('wayzee_token');
+        this.currentUser = null;
+        this.showWelcome();
     }
 
     showEmailSignup() {
@@ -684,6 +716,14 @@ class WayzeeNavigator {
                             <p>How are you feeling today?</p>
                             <button class="btn btn-secondary" onclick="wayzeeNavigator.showMoodTracker()">
                                 Track Mood
+                            </button>
+                        </div>
+                        
+                        <div class="dashboard-card">
+                            <h3>✨ Preview Hero</h3>
+                            <p>See the new welcome animation</p>
+                            <button class="btn btn-primary" onclick="wayzeeNavigator.showWelcomeHero()" style="background: linear-gradient(135deg, #8B5CF6, #7C3AED);">
+                                View Hero Section
                             </button>
                         </div>
                         
