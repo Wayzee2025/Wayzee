@@ -525,8 +525,8 @@ class WayzeeNavigator {
                 <p class="question-subtitle">${question.subtitle}</p>
                 
                 <div class="options-grid ${question.type === 'multiple_choice' ? 'multi-select' : 'single-select'}">
-                    ${question.options.map(option => `
-                        <div class="option-card" data-value="${option.value}" onclick="wayzeeNavigator.selectOption('${question.id}', '${option.value}', ${question.type === 'multiple_choice'})">
+                    ${question.options.map((option, index) => `
+                        <div class="option-card" data-value="${option.value}" data-aos="fade-up" data-aos-delay="${(index * 100) + 100}" onclick="wayzeeNavigator.selectOption('${question.id}', '${option.value}', ${question.type === 'multiple_choice'})">
                             <div class="option-icon">${option.icon}</div>
                             <div class="option-label">${option.label}</div>
                             ${question.type === 'multiple_choice' ? '<div class="option-checkbox">✓</div>' : ''}
