@@ -182,6 +182,8 @@ class WayzeeNavigator {
         document.body.insertBefore(heroSection, document.body.firstChild);
         
         console.log('Hero section added to DOM');
+        console.log('Hero section element:', heroSection);
+        console.log('Hero section computed styles:', window.getComputedStyle(heroSection));
         
         // Force a reflow to ensure styles are applied
         heroSection.offsetHeight;
