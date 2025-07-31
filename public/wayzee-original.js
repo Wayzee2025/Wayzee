@@ -104,6 +104,11 @@ class WayzeeNavigator {
         const container = document.querySelector('.container');
         container.innerHTML = `
             <div class="wayzee-welcome">
+                <!-- Centered Welcome Question - First Impression -->
+                <div class="welcome-question-hero">
+                    <p class="hero-question-text">When you picture your future, what do you see?</p>
+                </div>
+                
                 <div class="wayzee-logo-section">
                     <div class="wayzee-main-logo">
                         <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-brand-logo">
@@ -3017,7 +3022,7 @@ class WayzeeNavigator {
                     ` : ''}
                 </div>
 
-                <button onclick="wayzeeNavigator.goToDashboard()" class="btn btn-primary btn-large">
+                <button onclick="wayzeeNavigator.showDashboard()" class="btn btn-primary btn-large">
                     Go to Dashboard & Start Today! →
                 </button>
             </div>
@@ -3025,7 +3030,7 @@ class WayzeeNavigator {
         
         // Auto-redirect to dashboard after 3 seconds
         setTimeout(() => {
-            this.goToDashboard();
+            this.showDashboard();
         }, 3000);
     }
 

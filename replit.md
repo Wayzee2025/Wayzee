@@ -10,6 +10,10 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
+- **July 31, 2025**: Added Centered Welcome Question - "When you picture your future, what do you see?" as first user impression
+- **July 31, 2025**: Implemented hero-style question with elegant fade-in animation and soft white/lavender styling
+- **July 31, 2025**: Enhanced homepage with centered, vertically and horizontally positioned welcome question
+- **July 31, 2025**: Added responsive design for welcome question across desktop and mobile devices
 - **July 27, 2025**: MAJOR PERSONALIZATION BREAKTHROUGH - Complete Connected Goal Flow Implementation
 - **July 27, 2025**: Enhanced Discovery Questions - Added strategic data capture for personalized action planning:
   - Success feeling anchor questions for motivation connection

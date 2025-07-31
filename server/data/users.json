@@ -246,5 +246,27 @@
       "ai_future_anxiety"
     ],
     "onboardingCompletedAt": "2025-07-27T11:30:49.254Z"
+  },
+  {
+    "id": "69000735-8423-4604-8d7d-985c19d0874b",
+    "email": "test7@test.com",
+    "createdAt": "2025-07-31T13:08:43.750Z",
+    "onboardingCompleted": true,
+    "subscriptionStatus": "trial",
+    "trialStartDate": "2025-07-31T13:08:43.750Z",
+    "trialEndDate": "2025-08-07T13:08:43.750Z",
+    "assessmentData": null,
+    "city": "Petaluma,Ca",
+    "values": [
+      "discipline",
+      "personal_growth",
+      "purpose"
+    ],
+    "blockers": [
+      "school_family_pressure",
+      "lack_of_confidence",
+      "loneliness"
+    ],
+    "onboardingCompletedAt": "2025-07-31T13:09:32.444Z"
   }
 ]
