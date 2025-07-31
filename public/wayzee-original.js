@@ -111,31 +111,31 @@ class WayzeeNavigator {
                 </div>
                 
                 <div class="welcome-content">
-                    <h2>Find Your Path Forward</h2>
-                    <p>Get personalized daily guidance, goal recommendations, and location-based opportunities to help you navigate your next steps in life.</p>
+                    <h2 data-aos="fade-up" data-aos-delay="100">Find Your Path Forward</h2>
+                    <p data-aos="fade-up" data-aos-delay="200">Get personalized daily guidance, goal recommendations, and location-based opportunities to help you navigate your next steps in life.</p>
                     
                     <div class="wayzee-features">
-                        <div class="feature-item">
+                        <div class="feature-item" data-aos="fade-up" data-aos-delay="300">
                             <span class="feature-icon">🎯</span>
                             <span>Goal identification through guided questions</span>
                         </div>
-                        <div class="feature-item">
+                        <div class="feature-item" data-aos="fade-up" data-aos-delay="400">
                             <span class="feature-icon">📍</span>
                             <span>Location-based daily actions and opportunities</span>
                         </div>
-                        <div class="feature-item">
+                        <div class="feature-item" data-aos="fade-up" data-aos-delay="500">
                             <span class="feature-icon">💝</span>
                             <span>7-day free trial to explore your journey</span>
                         </div>
                     </div>
                     
-                    <div class="trial-highlight">
+                    <div class="trial-highlight" data-aos="fade-up" data-aos-delay="600">
                         <h3>🚀 Start Your Free 7-Day Trial</h3>
                         <p style="color: var(--wayzee-white);">Full access to personalized goal setting, daily nudges, and location-based guidance</p>
                     </div>
                 </div>
                 
-                <div class="welcome-actions">
+                <div class="welcome-actions" data-aos="fade-up" data-aos-delay="700">
                     <button class="btn btn-primary btn-large" onclick="wayzeeNavigator.showEmailSignup()">
                         Begin Your Journey
                     </button>
@@ -146,6 +146,10 @@ class WayzeeNavigator {
         // Show the hero section after a brief delay to ensure DOM is ready
         setTimeout(() => {
             this.showHeroSection();
+            // Initialize AOS animations for welcome content
+            if (typeof AOS !== 'undefined') {
+                AOS.refresh();
+            }
         }, 100);
     }
     
