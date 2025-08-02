@@ -1123,12 +1123,12 @@ class WayzeeNavigator {
                     <p class="motivation-text">${actionData.motivation}</p>
                 </div>
                 
-                ${actionData.opportunity ? `
-                    <div class="opportunity-section">
-                        <h4>Local Opportunity in ${this.currentUser?.city || 'Your Area'}</h4>
-                        <p class="opportunity-text">${actionData.opportunity}</p>
+                <div class="opportunity-section">
+                    <h4>Local Opportunities in ${this.currentUser?.city || 'Your Area'}</h4>
+                    <div id="local-opportunities-content">
+                        <div class="loading-spinner">Loading personalized local opportunities...</div>
                     </div>
-                ` : ''}
+                </div>
                 
                 <div class="action-input-section" id="actionInputSection" style="display: none;">
                     <div class="action-journal-container">
@@ -1192,6 +1192,9 @@ class WayzeeNavigator {
 
         // Setup slider interactivity
         this.setupActionSliders();
+        
+        // Load local opportunities
+        this.loadLocalOpportunities();
     }
 
     setupActionSliders() {
@@ -1203,6 +1206,105 @@ class WayzeeNavigator {
                 difficultyValue.textContent = `${e.target.value}/10`;
             });
         }
+    }
+
+    async loadLocalOpportunities() {
+        const container = document.getElementById('local-opportunities-content');
+        if (!container || !this.currentUser) return;
+
+        try {
+            const response = await fetch('/api/local-opportunities', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    city: this.currentUser.city,
+                    primaryGoal: this.currentUser.primaryGoal,
+                    values: this.currentUser.values,
+                    blockers: this.currentUser.blockers
+                })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                container.innerHTML = this.renderLocalOpportunities(data);
+            } else {
+                container.innerHTML = this.getFallbackLocalOpportunities();
+            }
+        } catch (error) {
+            console.error('Error loading local opportunities:', error);
+            container.innerHTML = this.getFallbackLocalOpportunities();
+        }
+    }
+
+    renderLocalOpportunities(opportunities) {
+        const { recommendations = [], quickLinks = [] } = opportunities;
+        
+        let html = '';
+        
+        // Render AI-generated specific recommendations
+        if (recommendations && recommendations.length > 0) {
+            recommendations.forEach(rec => {
+                html += `
+                    <div class="opportunity-card">
+                        <div class="opportunity-header">
+                            <h5>${rec.title}</h5>
+                            <span class="opportunity-venue">📍 ${rec.venue}</span>
+                        </div>
+                        <p class="opportunity-description">${rec.description}</p>
+                        <p class="opportunity-alignment">${rec.alignment}</p>
+                        <a href="${rec.url}" target="_blank" class="opportunity-link btn btn-small">
+                            Take Action Now →
+                        </a>
+                    </div>
+                `;
+            });
+        }
+        
+        // Render quick links
+        if (quickLinks && quickLinks.length > 0) {
+            html += '<div class="quick-links-section">';
+            html += '<h5>Find More Opportunities:</h5>';
+            quickLinks.forEach(category => {
+                if (category.links && category.links.length > 0) {
+                    html += `<div class="quick-links-category">`;
+                    html += `<strong>${category.category}:</strong> `;
+                    category.links.forEach((link, index) => {
+                        html += `<a href="${link.url}" target="_blank" class="quick-link">${link.name}</a>`;
+                        if (index < category.links.length - 1) html += ' | ';
+                    });
+                    html += '</div>';
+                }
+            });
+            html += '</div>';
+        }
+        
+        return html || this.getFallbackLocalOpportunities();
+    }
+
+    getFallbackLocalOpportunities() {
+        const city = this.currentUser?.city || 'your area';
+        return `
+            <div class="opportunity-card">
+                <div class="opportunity-header">
+                    <h5>${city} Learning & Growth Opportunities</h5>
+                </div>
+                <p class="opportunity-description">Find local events, workshops, and learning opportunities:</p>
+                <div class="quick-links-section">
+                    <div class="quick-links-category">
+                        <strong>Find Events:</strong>
+                        <a href="https://www.meetup.com/find/?keywords=${encodeURIComponent(city)}" target="_blank" class="quick-link">Meetup Groups</a> |
+                        <a href="https://www.eventbrite.com/d/events/?q=${encodeURIComponent(city)}" target="_blank" class="quick-link">Eventbrite</a>
+                    </div>
+                    <div class="quick-links-category">
+                        <strong>Learning:</strong>
+                        <a href="https://www.google.com/search?q=${encodeURIComponent(city + ' public library events')}" target="_blank" class="quick-link">Library Programs</a> |
+                        <a href="https://www.google.com/search?q=${encodeURIComponent(city + ' community college continuing education')}" target="_blank" class="quick-link">Community Colleges</a>
+                    </div>
+                </div>
+            </div>
+        `;
     }
 
     showActionInput() {
