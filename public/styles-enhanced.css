@@ -739,24 +739,30 @@ body {
 
 .subscription-badge {
     padding: 0.5rem 1rem;
-    border-radius: 20px;
-    font-size: 0.9rem;
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
     font-weight: 600;
+    color: #1f2937;
+    background: rgba(255, 255, 255, 0.95);
+    border: 2px solid #e5e7eb;
 }
 
 .subscription-badge.active {
-    background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
-    color: white;
+    background: #d1fae5;
+    color: #065f46;
+    border-color: #059669;
 }
 
 .subscription-badge.trial {
-    background: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
-    color: white;
+    background: #fef3c7;
+    color: #92400e;
+    border-color: #f59e0b;
 }
 
 .subscription-badge.expired {
-    background: linear-gradient(135deg, #e53e3e 0%, #c53030 100%);
-    color: white;
+    background: #fecaca;
+    color: #991b1b;
+    border-color: #dc2626;
 }
 
 .dashboard-card {
@@ -1441,15 +1447,15 @@ body {
 
 /* Goal Discovery and Action Planning Font Fixes */
 .goal-discovery {
-    color: #FFFFFF;
+    color: #1f2937;
 }
 
 .goal-discovery h1, .goal-discovery h2, .goal-discovery h3, .goal-discovery h4 {
-    color: #FFFFFF !important;
+    color: #1f2937 !important;
 }
 
 .goal-discovery p, .goal-discovery label, .goal-discovery span {
-    color: rgba(255, 255, 255, 0.9) !important;
+    color: #4b5563 !important;
 }
 
 .discovery-textarea, .form-input {
@@ -1524,23 +1530,34 @@ body {
 }
 
 .option-card {
-    background: rgba(255, 255, 255, 0.1) !important;
-    border: 2px solid rgba(255, 255, 255, 0.2) !important;
-    color: #FFFFFF !important;
+    background: rgba(255, 255, 255, 0.95) !important;
+    border: 2px solid rgba(139, 92, 246, 0.2) !important;
+    color: #1f2937 !important;
 }
 
 .option-card:hover {
-    background: rgba(255, 255, 255, 0.2) !important;
+    background: rgba(255, 255, 255, 1) !important;
     border-color: #8B5CF6 !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(139, 92, 246, 0.15);
 }
 
 .option-card.selected {
-    background: rgba(139, 92, 246, 0.3) !important;
+    background: rgba(139, 92, 246, 0.1) !important;
     border-color: #8B5CF6 !important;
 }
 
 .option-text, .option-emoji {
-    color: #FFFFFF !important;
+    color: #1f2937 !important;
+}
+
+.option-label {
+    color: #1f2937 !important;
+    font-weight: 600;
+}
+
+.option-icon {
+    color: #1f2937 !important;
 }
 
 .phase-title, .phase-description {
