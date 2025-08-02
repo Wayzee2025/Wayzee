@@ -1386,7 +1386,37 @@ class WayzeeNavigator {
 
     // Additional methods for subscription, mood tracking, etc.
     async loadSubscriptionStatus() {
-        // Implementation similar to previous version
+        if (!this.currentUser) {
+            this.subscriptionStatus = null;
+            return;
+        }
+
+        // Calculate trial status based on user data
+        const now = new Date();
+        const trialStart = new Date(this.currentUser.trialStartDate);
+        const trialEnd = new Date(this.currentUser.trialEndDate);
+        
+        console.log('Current user data:', this.currentUser);
+        console.log('Trial calculation:', {
+            now: now.toISOString(),
+            trialStart: trialStart.toISOString(),
+            trialEnd: trialEnd.toISOString(),
+            nowTime: now.getTime(),
+            trialStartTime: trialStart.getTime(),
+            trialEndTime: trialEnd.getTime()
+        });
+        
+        const isTrialActive = now >= trialStart && now <= trialEnd;
+        const daysRemaining = Math.max(0, Math.ceil((trialEnd - now) / (1000 * 60 * 60 * 24)));
+        
+        this.subscriptionStatus = {
+            isSubscribed: this.currentUser.subscriptionStatus === 'active',
+            isTrialActive: isTrialActive,
+            daysRemaining: daysRemaining,
+            trialExpired: now > trialEnd && this.currentUser.subscriptionStatus !== 'active'
+        };
+        
+        console.log('Subscription status calculated:', this.subscriptionStatus);
     }
 
     renderSubscriptionBadge() {
