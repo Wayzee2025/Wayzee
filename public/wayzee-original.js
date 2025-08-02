@@ -962,7 +962,7 @@ class WayzeeNavigator {
                 {
                     action: "Start your day with a 5-minute morning routine - make your bed, drink a glass of water, and set one intention for the day",
                     motivation: "Small consistent actions build the foundation for a stable daily rhythm and reduce decision fatigue",
-                    opportunity: `🏃‍♀️ <strong>Find fitness classes:</strong> Search <a href="https://www.classpass.com/search?query=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">ClassPass for 6am classes</a> near you<br>🧘 <strong>Join meditation group:</strong> Browse <a href="https://www.meetup.com/find/?keywords=morning%20meditation&location=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">morning meditation meetups</a> in ${city}<br>📱 <strong>Quick start:</strong> Download <a href="https://www.headspace.com/" target="_blank" style="color: #8B5CF6; font-weight: 600;">Headspace</a> for 5-minute guided sessions`
+                    opportunity: `🏃‍♀️ <strong>Find morning fitness classes in ${city}:</strong> Search <a href="https://www.classpass.com/search?query=${encodeURIComponent(city + ' morning fitness')}" target="_blank" style="color: #8B5CF6; font-weight: 600;">ClassPass for 6-7am classes in ${city}</a> - many studios offer early bird discounts`
                 },
                 {
                     action: "Create an evening wind-down routine - spend 10 minutes reflecting on your day, then do one calming activity",
@@ -984,12 +984,12 @@ class WayzeeNavigator {
                 {
                     action: "Spend 15 minutes researching one career path or life direction that interests you today",
                     motivation: "Regular exploration helps you discover opportunities that align with your values and interests",
-                    opportunity: `💼 <strong>Network this week:</strong> Check <a href="https://www.linkedin.com/events/search/?keywords=career%20networking&location=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">LinkedIn Events in ${city}</a> for networking events<br>🎯 <strong>Find job fairs:</strong> Browse <a href="https://www.eventbrite.com/d/${encodeURIComponent(city.toLowerCase().replace(/\s+/g, '-'))}/job-fairs/" target="_blank" style="color: #8B5CF6; font-weight: 600;">Eventbrite job fairs</a> happening this month<br>🤝 <strong>Join career groups:</strong> Search <a href="https://www.meetup.com/find/?keywords=career%20development&location=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">career meetups</a> and RSVP to one event<br>📋 <strong>Action step:</strong> Update your LinkedIn profile and connect with 3 new people this week`
+                    opportunity: `💼 <strong>Network in ${city} this week:</strong> Check <a href="https://www.linkedin.com/events/search/?keywords=career%20networking&location=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">LinkedIn Events in ${city}</a> and RSVP to one networking event happening this week`
                 },
                 {
                     action: "Watch one interview or documentary about someone working in a field you're curious about",
                     motivation: "Learning from others' experiences can reveal new possibilities and realistic expectations",
-                    opportunity: `🏢 <strong>This week's action:</strong> Search <a href="https://www.meetup.com/find/?keywords=professional%20development&location=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">professional meetups in ${city}</a><br>🎯 <strong>Industry specific:</strong> Look for your field on <a href="https://www.eventbrite.com/d/${encodeURIComponent(city.toLowerCase().replace(/\s+/g, '-'))}/business/" target="_blank" style="color: #8B5CF6; font-weight: 600;">Eventbrite business events</a><br>💡 <strong>Skill building:</strong> Check <a href="https://www.coursera.org/browse/business" target="_blank" style="color: #8B5CF6; font-weight: 600;">Coursera professional courses</a> you can start today`
+                    opportunity: `🏢 <strong>Professional development in ${city}:</strong> Search <a href="https://www.meetup.com/find/?keywords=professional%20development&location=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">professional meetups in ${city}</a> and join one group that matches your interests`
                 },
                 {
                     action: "Take a free online course or tutorial in a skill you've been interested in learning",
@@ -1006,7 +1006,7 @@ class WayzeeNavigator {
                 {
                     action: "Dedicate 20 minutes to any creative activity - drawing, writing, music, or crafting",
                     motivation: "Creativity reconnects you with your authentic self and builds confidence in your unique abilities",
-                    opportunity: `🎨 <strong>Find maker spaces:</strong> Locate <a href="https://www.makerspaces.com/map" target="_blank" style="color: #8B5CF6; font-weight: 600;">maker spaces near you</a> - many offer day passes for $15-25<br>🖌️ <strong>Take an art class:</strong> Browse <a href="https://www.coursehorse.com/search?q=art&location=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">art classes in ${city}</a> starting this week<br>👥 <strong>Join creatives:</strong> Find <a href="https://www.meetup.com/find/?keywords=art%20creative&location=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">artist meetups</a> and attend one this month<br>📱 <strong>Start today:</strong> Download <a href="https://procreate.art/" target="_blank" style="color: #8B5CF6; font-weight: 600;">Procreate</a> or try <a href="https://www.skillshare.com/browse/creative" target="_blank" style="color: #8B5CF6; font-weight: 600;">Skillshare creative courses</a>`
+                    opportunity: `🎨 <strong>Creative spaces in ${city}:</strong> Browse <a href="https://www.coursehorse.com/search?q=art&location=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">art classes in ${city}</a> and sign up for one beginner-friendly class this week`
                 },
                 {
                     action: "Try a completely new creative medium you've never explored before for 15 minutes",
@@ -1028,7 +1028,7 @@ class WayzeeNavigator {
                 {
                     action: "Take one small action today that pushes you slightly outside your comfort zone",
                     motivation: "Confidence grows through action, not thought. Each small step builds momentum for bigger challenges",
-                    opportunity: `🗣️ <strong>Build speaking skills:</strong> Find <a href="https://www.toastmasters.org/find-a-club" target="_blank" style="color: #8B5CF6; font-weight: 600;">Toastmasters clubs in ${city}</a> - most meet weekly and welcome visitors<br>⚽ <strong>Join sports groups:</strong> Browse <a href="https://www.meetup.com/find/?keywords=recreational%20sports&location=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">sports meetups</a> for beginners in ${city}<br>❤️ <strong>Volunteer locally:</strong> Sign up on <a href="https://www.volunteermatch.org/search?l=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">VolunteerMatch</a> for weekend opportunities<br>💪 <strong>Action step:</strong> Commit to attending one new activity this week`
+                    opportunity: `🗣️ <strong>Build confidence in ${city}:</strong> Find <a href="https://www.toastmasters.org/find-a-club" target="_blank" style="color: #8B5CF6; font-weight: 600;">Toastmasters clubs near ${city}</a> and attend one meeting as a guest this week`
                 },
                 {
                     action: "Practice a skill you want to improve for 15 minutes, focusing on progress over perfection",
@@ -1072,7 +1072,7 @@ class WayzeeNavigator {
                 {
                     action: "Reach out to one person you care about and have a meaningful 10-minute conversation",
                     motivation: "Strong relationships are built through consistent, intentional connection and genuine interest in others",
-                    opportunity: `👥 <strong>Find your community:</strong> Search <a href="https://www.meetup.com/find/?keywords=social%20friendship&location=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">social meetups in ${city}</a> - many have "new member" events<br>🤝 <strong>Help others:</strong> Browse <a href="https://www.justserve.org/search-volunteer-opportunities?location=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">volunteer opportunities</a> that match your schedule<br>🎉 <strong>Local events:</strong> Check <a href="https://www.facebook.com/events/search/?q=community%20social&location=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">Facebook community events</a> happening this weekend<br>📅 <strong>Take action:</strong> RSVP to one social event and show up - connections happen when you're present`
+                    opportunity: `👥 <strong>Build connections in ${city}:</strong> Search <a href="https://www.meetup.com/find/?keywords=social%20friendship&location=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">social meetups in ${city}</a> and RSVP to one "new member welcome" event this week`
                 },
                 {
                     action: "Practice active listening in one conversation today - focus completely on understanding the other person",
