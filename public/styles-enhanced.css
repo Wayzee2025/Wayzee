@@ -1660,3 +1660,165 @@ body {
 .trial-highlight p {
     margin-bottom: 1rem;
 }
+
+/* Hero Input Section Styling */
+.hero-input-section {
+    margin-top: 2rem;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
+
+.hero-input-section.fade-in {
+    opacity: 1;
+}
+
+.vision-input-container {
+    background: rgba(26, 27, 46, 0.9);
+    border: 2px solid rgba(139, 92, 246, 0.3);
+    border-radius: 15px;
+    padding: 1.5rem;
+    backdrop-filter: blur(10px);
+}
+
+#visionInput {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    border-radius: 8px;
+    padding: 12px;
+    color: #FFFFFF;
+    font-size: 1rem;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 80px;
+    margin-bottom: 1rem;
+}
+
+#visionInput::placeholder {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+#visionInput:focus {
+    outline: none;
+    border-color: #8B5CF6;
+    box-shadow: 0 0 10px rgba(139, 92, 246, 0.3);
+}
+
+.input-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.confidence-slider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #FFFFFF;
+    font-size: 0.9rem;
+}
+
+.confidence-slider label {
+    color: #FFFFFF;
+    white-space: nowrap;
+}
+
+.confidence-slider input[type="range"] {
+    width: 100px;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+    outline: none;
+}
+
+.confidence-slider input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    background: #8B5CF6;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+#confidenceValue {
+    color: #8B5CF6;
+    font-weight: 600;
+    min-width: 35px;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 10px;
+}
+
+.btn-skip, .btn-capture {
+    padding: 8px 20px;
+    border: none;
+    border-radius: 20px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+}
+
+.btn-skip {
+    background: rgba(255, 255, 255, 0.1);
+    color: #FFFFFF;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.btn-skip:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.btn-capture {
+    background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+    color: #FFFFFF;
+}
+
+.btn-capture:hover {
+    background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%);
+    transform: translateY(-1px);
+}
+
+.capture-success {
+    text-align: center;
+    padding: 2rem;
+    color: #FFFFFF;
+}
+
+.success-icon {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.capture-success h3 {
+    color: #8B5CF6;
+    margin-bottom: 1rem;
+    font-size: 1.5rem;
+}
+
+.capture-success p {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .input-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .confidence-slider {
+        justify-content: center;
+        flex-wrap: wrap;
+    }
+    
+    .action-buttons {
+        justify-content: center;
+    }
+}

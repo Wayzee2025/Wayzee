@@ -182,9 +182,30 @@ class WayzeeNavigator {
                 <div class="hero-question">
                     <div class="hero-static-text">When you picture your future…</div>
                     <div class="hero-dynamic-text">
-                        <div class="hero-ending active">…what do you see?</div>
-                        <div class="hero-ending">…how does it feel?</div>
-                        <div class="hero-ending">…what's your next step?</div>
+                        <div class="hero-ending active" data-question="what_see">…what do you see?</div>
+                        <div class="hero-ending" data-question="how_feel">…how does it feel?</div>
+                        <div class="hero-ending" data-question="next_step">…what's your next step?</div>
+                    </div>
+                </div>
+                <div class="hero-input-section" id="heroInputSection" style="display: none;">
+                    <div class="vision-input-container">
+                        <textarea 
+                            id="visionInput" 
+                            placeholder="Share your thoughts..."
+                            maxlength="500"
+                            rows="3"
+                        ></textarea>
+                        <div class="input-actions">
+                            <div class="confidence-slider">
+                                <label>How confident do you feel about this?</label>
+                                <input type="range" id="confidenceSlider" min="1" max="10" value="5">
+                                <span id="confidenceValue">5/10</span>
+                            </div>
+                            <div class="action-buttons">
+                                <button class="btn-skip" onclick="wayzeeNavigator.skipVisionInput()">Skip</button>
+                                <button class="btn-capture" onclick="wayzeeNavigator.captureVisionInput()">Capture</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -255,12 +276,12 @@ class WayzeeNavigator {
                 cycleCount++;
                 console.log('Completed cycle', cycleCount, 'of', totalCycles);
                 
-                // If we've completed enough cycles, stop and hide
+                // If we've completed enough cycles, show input and stop animation
                 if (cycleCount >= totalCycles) {
                     clearInterval(this.heroAnimationInterval);
                     setTimeout(() => {
-                        this.hideHeroSection();
-                    }, 3000); // Show last ending for 3 seconds before hiding
+                        this.showVisionInput();
+                    }, 2000); // Show input after brief delay
                     return;
                 }
             }
@@ -279,6 +300,97 @@ class WayzeeNavigator {
         setTimeout(rotateEndings, 2000); // First rotation after 2 seconds
         this.heroAnimationInterval = setInterval(rotateEndings, 3000);
         console.log('Hero animation interval started');
+    }
+    
+    showVisionInput() {
+        const inputSection = document.getElementById('heroInputSection');
+        const currentEnding = document.querySelector('.hero-ending.active');
+        const questionType = currentEnding ? currentEnding.getAttribute('data-question') : 'what_see';
+        
+        // Update placeholder based on current question
+        const input = document.getElementById('visionInput');
+        const placeholders = {
+            'what_see': 'Describe what you see in your ideal future...',
+            'how_feel': 'How would achieving your dreams make you feel?',
+            'next_step': 'What\'s one step you could take today?'
+        };
+        input.placeholder = placeholders[questionType] || placeholders['what_see'];
+        
+        // Store current question type for later use
+        this.currentQuestionType = questionType;
+        
+        // Show input section with animation
+        inputSection.style.display = 'block';
+        setTimeout(() => {
+            inputSection.classList.add('fade-in');
+            input.focus();
+        }, 100);
+        
+        // Setup confidence slider
+        const slider = document.getElementById('confidenceSlider');
+        const valueDisplay = document.getElementById('confidenceValue');
+        slider.addEventListener('input', (e) => {
+            valueDisplay.textContent = `${e.target.value}/10`;
+        });
+    }
+    
+    async captureVisionInput() {
+        const input = document.getElementById('visionInput');
+        const confidenceSlider = document.getElementById('confidenceSlider');
+        const response = input.value.trim();
+        
+        if (!response) {
+            alert('Please share your thoughts before capturing.');
+            return;
+        }
+        
+        const visionData = {
+            questionType: this.currentQuestionType,
+            response: response,
+            confidenceLevel: confidenceSlider.value,
+            userId: this.currentUser?.id
+        };
+        
+        try {
+            // Save to backend
+            const result = await fetch('/api/vision-response', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(visionData)
+            });
+            
+            if (result.ok) {
+                console.log('Vision response saved successfully');
+                this.showCaptureSuccess();
+            } else {
+                console.error('Failed to save vision response');
+                alert('Unable to save your response. Please try again.');
+            }
+        } catch (error) {
+            console.error('Error saving vision response:', error);
+            alert('Unable to save your response. Please try again.');
+        }
+    }
+    
+    skipVisionInput() {
+        this.hideHeroSection();
+    }
+    
+    showCaptureSuccess() {
+        const inputSection = document.getElementById('heroInputSection');
+        inputSection.innerHTML = `
+            <div class="capture-success">
+                <div class="success-icon">✨</div>
+                <h3>Thank you for sharing!</h3>
+                <p>Your vision will help us create personalized recommendations just for you.</p>
+            </div>
+        `;
+        
+        setTimeout(() => {
+            this.hideHeroSection();
+        }, 3000);
     }
     
     hideHeroSection() {

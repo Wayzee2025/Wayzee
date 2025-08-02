@@ -268,5 +268,27 @@
       "loneliness"
     ],
     "onboardingCompletedAt": "2025-07-31T13:09:32.444Z"
+  },
+  {
+    "id": "98c94192-dae5-49e4-b8b6-cd77ab86d3ad",
+    "email": "test8@test.com",
+    "createdAt": "2025-08-02T10:43:51.715Z",
+    "onboardingCompleted": true,
+    "subscriptionStatus": "trial",
+    "trialStartDate": "2025-08-02T10:43:51.715Z",
+    "trialEndDate": "2025-08-09T10:43:51.715Z",
+    "assessmentData": null,
+    "city": "San Francisco, CA",
+    "values": [
+      "personal_growth",
+      "integrity",
+      "security"
+    ],
+    "blockers": [
+      "lack_of_confidence",
+      "social_media_overwhelm",
+      "doubt_traditional_paths"
+    ],
+    "onboardingCompletedAt": "2025-08-02T10:45:14.131Z"
   }
 ]
