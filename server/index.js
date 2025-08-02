@@ -13,7 +13,6 @@ const journalingRoutes = require('./routes/journaling');
 const subscriptionRoutes = require('./routes/subscription');
 const visionRoutes = require('./routes/vision');
 const actionRoutes = require('./routes/actions');
-const localEventsService = require('./services/localEventsService');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -57,28 +56,6 @@ app.use('/api/journaling', journalingRoutes);
 app.use('/api/subscription', subscriptionRoutes);
 app.use('/api/vision-response', visionRoutes);
 app.use('/api/actions', actionRoutes);
-
-// Local opportunities endpoint
-app.post('/api/local-opportunities', async (req, res) => {
-  try {
-    const { city, primaryGoal, values, blockers } = req.body;
-    
-    if (!city) {
-      return res.status(400).json({ error: 'City is required' });
-    }
-
-    const opportunities = await localEventsService.generateLocalRecommendations(
-      city, 
-      primaryGoal, 
-      values?.join(', ') || 'personal growth'
-    );
-    
-    res.json(opportunities);
-  } catch (error) {
-    console.error('Error generating local opportunities:', error);
-    res.status(500).json({ error: 'Failed to generate local opportunities' });
-  }
-});
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

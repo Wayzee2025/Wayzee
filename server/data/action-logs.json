@@ -298,29 +298,5 @@
     },
     "createdAt": "2025-08-02T12:47:54.089Z",
     "date": "2025-08-02"
-  },
-  {
-    "id": "1754140798412",
-    "userId": "98c94192-dae5-49e4-b8b6-cd77ab86d3ad",
-    "originalAction": "Reach out to one person you care about and have a meaningful 10-minute conversation",
-    "actionTaken": "t",
-    "outcome": "t",
-    "difficulty": 5,
-    "timeSpent": 15,
-    "completionType": "completed",
-    "analysis": {
-      "progressScore": 2,
-      "insights": [
-        "Taking any step, even if incomplete, shows that the intention to connect and grow relationships is present.",
-        "Recognizing an incomplete action highlights awareness, which is the first step toward more consistent follow-through in the future."
-      ],
-      "nextSuggestions": [
-        "Set a specific time on your calendar to reach out and have the conversation to ensure it happens.",
-        "Start by sending a short message to the person you want to connect with to open the door for a longer conversation later."
-      ],
-      "momentum": "struggling"
-    },
-    "createdAt": "2025-08-02T13:19:58.412Z",
-    "date": "2025-08-02"
   }
 ]
