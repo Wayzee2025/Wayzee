@@ -206,28 +206,38 @@ class WayzeeNavigator {
             this.startHeroAnimation();
         }, 500);
         
-        // Auto-hide after 12 seconds or on scroll
-        setTimeout(() => {
+        // Auto-hide after 18 seconds (enough time for 6 full rotations of 3-second cycles)
+        this.heroHideTimeout = setTimeout(() => {
             this.hideHeroSection();
-        }, 12000);
+        }, 18000);
         
-        // Hide on scroll
+        // Hide on scroll (but only after significant scroll to avoid accidental triggers)
         let scrollTimeout;
         const handleScroll = () => {
-            clearTimeout(scrollTimeout);
-            scrollTimeout = setTimeout(() => {
-                this.hideHeroSection();
-                window.removeEventListener('scroll', handleScroll);
-            }, 100);
+            if (window.scrollY > 100) { // Only hide if scrolled more than 100px
+                clearTimeout(scrollTimeout);
+                scrollTimeout = setTimeout(() => {
+                    this.hideHeroSection();
+                    window.removeEventListener('scroll', handleScroll);
+                }, 300); // Longer delay to avoid accidental hiding
+            }
         };
         window.addEventListener('scroll', handleScroll);
     }
     
     startHeroAnimation() {
         const endings = document.querySelectorAll('.hero-ending');
+        if (endings.length === 0) {
+            console.log('No hero endings found for animation');
+            return;
+        }
+        
         let currentIndex = 0;
+        console.log('Starting hero animation with', endings.length, 'endings');
         
         const rotateEndings = () => {
+            console.log('Rotating to ending', currentIndex + 1);
+            
             // Fade out current
             endings[currentIndex].classList.add('fade-out');
             endings[currentIndex].classList.remove('active');
@@ -241,11 +251,13 @@ class WayzeeNavigator {
                     ending.classList.remove('active', 'fade-out');
                 });
                 endings[currentIndex].classList.add('active');
+                console.log('Now showing ending:', currentIndex);
             }, 400);
         };
         
         // Start rotation every 3 seconds
         this.heroAnimationInterval = setInterval(rotateEndings, 3000);
+        console.log('Hero animation interval started');
     }
     
     hideHeroSection() {
@@ -259,10 +271,14 @@ class WayzeeNavigator {
                 heroSection.remove();
             }, 800);
             
-            // Clear animation interval
+            // Clear animation interval and timeout
             if (this.heroAnimationInterval) {
                 clearInterval(this.heroAnimationInterval);
                 this.heroAnimationInterval = null;
+            }
+            if (this.heroHideTimeout) {
+                clearTimeout(this.heroHideTimeout);
+                this.heroHideTimeout = null;
             }
         }
     }
