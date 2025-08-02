@@ -953,41 +953,152 @@ class WayzeeNavigator {
         const primaryGoal = this.currentUser?.primaryGoal;
         const city = this.currentUser?.city || 'your area';
         
+        // Get a rotation counter from localStorage to vary actions
+        const rotationKey = `action_rotation_${primaryGoal}`;
+        let currentRotation = parseInt(localStorage.getItem(rotationKey) || '0');
+        
         const actionTemplates = {
-            'daily_rhythm': {
-                action: "Start your day with a 5-minute morning routine - make your bed, drink a glass of water, and set one intention for the day",
-                motivation: "Small consistent actions build the foundation for a stable daily rhythm and reduce decision fatigue",
-                opportunity: `Check out morning workout classes or meditation groups in ${city}`
-            },
-            'explore_paths': {
-                action: "Spend 15 minutes researching one career path or life direction that interests you today",
-                motivation: "Regular exploration helps you discover opportunities that align with your values and interests",
-                opportunity: `Look for networking events, job fairs, or career workshops in ${city}`
-            },
-            'creative_reconnection': {
-                action: "Dedicate 20 minutes to any creative activity - drawing, writing, music, or crafting",
-                motivation: "Creativity reconnects you with your authentic self and builds confidence in your unique abilities",
-                opportunity: `Search for art classes, creative workshops, or maker spaces in ${city}`
-            },
-            'build_confidence': {
-                action: "Take one small action today that pushes you slightly outside your comfort zone",
-                motivation: "Confidence grows through action, not thought. Each small step builds momentum for bigger challenges",
-                opportunity: `Look for public speaking groups, sports clubs, or volunteer opportunities in ${city}`
-            },
-            'clarify_success': {
-                action: "Write down 3 things that would make today feel successful, then choose one to focus on",
-                motivation: "Defining success on your own terms helps you focus on what truly matters to you",
-                opportunity: `Find mentorship programs or goal-setting workshops in ${city}`
-            },
-            'improve_relationships': {
-                action: "Reach out to one person you care about and have a meaningful 10-minute conversation",
-                motivation: "Strong relationships are built through consistent, intentional connection and genuine interest in others",
-                opportunity: `Look for community groups, volunteer activities, or social clubs in ${city}`
-            }
+            'daily_rhythm': [
+                {
+                    action: "Start your day with a 5-minute morning routine - make your bed, drink a glass of water, and set one intention for the day",
+                    motivation: "Small consistent actions build the foundation for a stable daily rhythm and reduce decision fatigue",
+                    opportunity: `Check out morning workout classes or meditation groups in ${city}`
+                },
+                {
+                    action: "Create an evening wind-down routine - spend 10 minutes reflecting on your day, then do one calming activity",
+                    motivation: "Evening routines help process your experiences and prepare your mind for restful sleep",
+                    opportunity: `Look for yoga classes or mindfulness groups in ${city}`
+                },
+                {
+                    action: "Set a specific time for meals today and eat without distractions for at least one meal",
+                    motivation: "Mindful eating and consistent meal timing improve both physical health and mental clarity",
+                    opportunity: `Find healthy meal prep services or cooking classes in ${city}`
+                },
+                {
+                    action: "Schedule three specific time blocks for your most important tasks today",
+                    motivation: "Time blocking reduces stress and increases productivity by giving structure to your day",
+                    opportunity: `Look for productivity workshops or co-working spaces in ${city}`
+                }
+            ],
+            'explore_paths': [
+                {
+                    action: "Spend 15 minutes researching one career path or life direction that interests you today",
+                    motivation: "Regular exploration helps you discover opportunities that align with your values and interests",
+                    opportunity: `Look for networking events, job fairs, or career workshops in ${city}`
+                },
+                {
+                    action: "Watch one interview or documentary about someone working in a field you're curious about",
+                    motivation: "Learning from others' experiences can reveal new possibilities and realistic expectations",
+                    opportunity: `Find professional meetups or industry events in ${city}`
+                },
+                {
+                    action: "Take a free online course or tutorial in a skill you've been interested in learning",
+                    motivation: "Hands-on learning helps you discover what truly engages you and builds confidence",
+                    opportunity: `Check local community colleges or skill-sharing workshops in ${city}`
+                },
+                {
+                    action: "Reach out to someone working in a field you're exploring and ask for a brief informational chat",
+                    motivation: "Direct conversations provide insights you can't get from research alone",
+                    opportunity: `Look for professional associations or LinkedIn local events in ${city}`
+                }
+            ],
+            'creative_reconnection': [
+                {
+                    action: "Dedicate 20 minutes to any creative activity - drawing, writing, music, or crafting",
+                    motivation: "Creativity reconnects you with your authentic self and builds confidence in your unique abilities",
+                    opportunity: `Search for art classes, creative workshops, or maker spaces in ${city}`
+                },
+                {
+                    action: "Try a completely new creative medium you've never explored before for 15 minutes",
+                    motivation: "New creative challenges stimulate different parts of your brain and reveal hidden talents",
+                    opportunity: `Find pottery studios, dance classes, or photography groups in ${city}`
+                },
+                {
+                    action: "Create something inspired by a memory, emotion, or recent experience",
+                    motivation: "Personal expression through creativity helps process emotions and discover new perspectives",
+                    opportunity: `Look for open mic nights, art shows, or creative community events in ${city}`
+                },
+                {
+                    action: "Collaborate on a creative project with someone else, even if it's just brainstorming ideas",
+                    motivation: "Creative collaboration sparks new ideas and builds meaningful connections",
+                    opportunity: `Join creative collectives or maker communities in ${city}`
+                }
+            ],
+            'build_confidence': [
+                {
+                    action: "Take one small action today that pushes you slightly outside your comfort zone",
+                    motivation: "Confidence grows through action, not thought. Each small step builds momentum for bigger challenges",
+                    opportunity: `Look for public speaking groups, sports clubs, or volunteer opportunities in ${city}`
+                },
+                {
+                    action: "Practice a skill you want to improve for 15 minutes, focusing on progress over perfection",
+                    motivation: "Regular practice builds competence, and competence builds genuine confidence",
+                    opportunity: `Find skill-building workshops or practice groups in ${city}`
+                },
+                {
+                    action: "Start a conversation with someone new today - a neighbor, coworker, or stranger in line",
+                    motivation: "Social confidence grows through practice, and every interaction is an opportunity to connect",
+                    opportunity: `Attend community events or social gatherings in ${city}`
+                },
+                {
+                    action: "Do something you've been avoiding because you were worried about doing it perfectly",
+                    motivation: "Taking imperfect action builds resilience and reduces the power of perfectionism",
+                    opportunity: `Look for beginner-friendly classes or supportive learning environments in ${city}`
+                }
+            ],
+            'clarify_success': [
+                {
+                    action: "Write down 3 things that would make today feel successful, then choose one to focus on",
+                    motivation: "Defining success on your own terms helps you focus on what truly matters to you",
+                    opportunity: `Find mentorship programs or goal-setting workshops in ${city}`
+                },
+                {
+                    action: "Reflect on a recent accomplishment and identify exactly what made it meaningful to you",
+                    motivation: "Understanding what gives your achievements meaning helps guide future decisions",
+                    opportunity: `Look for reflection groups or coaching services in ${city}`
+                },
+                {
+                    action: "Imagine your life 5 years from now and write down one small step toward that vision",
+                    motivation: "Long-term thinking helps clarify what success means and motivates present action",
+                    opportunity: `Find life planning workshops or vision boarding sessions in ${city}`
+                },
+                {
+                    action: "Identify one area where you're measuring success by others' standards instead of your own",
+                    motivation: "Authentic success comes from aligning your actions with your personal values and dreams",
+                    opportunity: `Seek out values clarification workshops or personal development groups in ${city}`
+                }
+            ],
+            'improve_relationships': [
+                {
+                    action: "Reach out to one person you care about and have a meaningful 10-minute conversation",
+                    motivation: "Strong relationships are built through consistent, intentional connection and genuine interest in others",
+                    opportunity: `Look for community groups, volunteer activities, or social clubs in ${city}`
+                },
+                {
+                    action: "Practice active listening in one conversation today - focus completely on understanding the other person",
+                    motivation: "Deep listening creates genuine connection and shows others they are valued and heard",
+                    opportunity: `Find communication workshops or support groups in ${city}`
+                },
+                {
+                    action: "Do something thoughtful for someone in your life without expecting anything in return",
+                    motivation: "Generous actions strengthen bonds and create positive cycles of care and connection",
+                    opportunity: `Look for volunteer opportunities or community service projects in ${city}`
+                },
+                {
+                    action: "Have an honest conversation about something you've been avoiding discussing with someone close to you",
+                    motivation: "Authentic relationships require vulnerability and honest communication about difficult topics",
+                    opportunity: `Find relationship counseling or communication skills workshops in ${city}`
+                }
+            ]
         };
 
-        const template = actionTemplates[primaryGoal] || actionTemplates['daily_rhythm'];
-        return template;
+        const goalActions = actionTemplates[primaryGoal] || actionTemplates['daily_rhythm'];
+        const selectedAction = goalActions[currentRotation % goalActions.length];
+        
+        // Increment rotation for next time
+        localStorage.setItem(rotationKey, (currentRotation + 1).toString());
+        
+        return selectedAction;
     }
 
     renderDailyAction(actionData) {
@@ -1211,7 +1322,7 @@ class WayzeeNavigator {
                 ` : ''}
                 
                 <div class="success-actions">
-                    <button class="btn btn-primary" onclick="wayzeeNavigator.loadDailyAction()">
+                    <button class="btn btn-primary" onclick="wayzeeNavigator.loadNewDailyAction()">
                         Get Tomorrow's Action
                     </button>
                 </div>
@@ -1246,7 +1357,7 @@ class WayzeeNavigator {
                     <div class="skip-icon">⏭️</div>
                     <h3>No worries!</h3>
                     <p>Every step counts, even the decision to take a rest day. Tomorrow's a fresh start.</p>
-                    <button class="btn btn-primary" onclick="wayzeeNavigator.loadDailyAction()">
+                    <button class="btn btn-primary" onclick="wayzeeNavigator.loadNewDailyAction()">
                         Get Tomorrow's Action
                     </button>
                 </div>
@@ -1254,6 +1365,12 @@ class WayzeeNavigator {
         } catch (error) {
             console.error('Error logging skip:', error);
         }
+    }
+
+    loadNewDailyAction() {
+        // Force a new action by getting a fresh fallback action
+        const newAction = this.getFallbackDailyAction();
+        this.renderDailyAction(newAction);
     }
 
     // Utility methods
