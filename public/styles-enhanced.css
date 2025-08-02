@@ -1623,14 +1623,14 @@ body {
     display: block !important;
     visibility: visible !important;
     opacity: 1 !important;
-    background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%) !important;
+    background: linear-gradient(135deg, #6D28D9 0%, #5B21B6 100%) !important;
     color: #FFFFFF !important;
     border: none !important;
     padding: 12px 32px !important;
     border-radius: 25px !important;
     font-weight: 600 !important;
     font-size: 1.1rem !important;
-    box-shadow: 0 4px 15px rgba(139, 92, 246, 0.4) !important;
+    box-shadow: 0 4px 15px rgba(109, 40, 217, 0.5) !important;
     transition: all 0.3s ease !important;
     cursor: pointer !important;
     text-transform: none !important;
@@ -1639,8 +1639,8 @@ body {
 
 .start-now-permanent:hover {
     transform: translateY(-2px) !important;
-    box-shadow: 0 6px 20px rgba(139, 92, 246, 0.6) !important;
-    background: linear-gradient(135deg, #7C3AED 0%, #6D28D9 100%) !important;
+    box-shadow: 0 6px 20px rgba(109, 40, 217, 0.7) !important;
+    background: linear-gradient(135deg, #5B21B6 0%, #4C1D95 100%) !important;
 }
 
 .start-now-permanent:active {
