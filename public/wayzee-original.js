@@ -141,6 +141,9 @@ class WayzeeNavigator {
                     <div class="trial-highlight" data-aos="fade-up" data-aos-delay="600">
                         <h3>🚀 Start Your Free 7-Day Trial</h3>
                         <p style="color: var(--wayzee-white);">Full access to personalized goal setting, daily nudges, and location-based guidance</p>
+                        <button class="btn btn-primary btn-large start-now-permanent" onclick="wayzeeNavigator.showEmailSignup()" style="margin-top: 15px;">
+                            Start Now
+                        </button>
                     </div>
                 </div>
                 
