@@ -12,6 +12,7 @@ const goalRoutes = require('./routes/goals');
 const journalingRoutes = require('./routes/journaling');
 const subscriptionRoutes = require('./routes/subscription');
 const visionRoutes = require('./routes/vision');
+const actionRoutes = require('./routes/actions');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -54,6 +55,7 @@ app.use('/api/goals', goalRoutes);
 app.use('/api/journaling', journalingRoutes);
 app.use('/api/subscription', subscriptionRoutes);
 app.use('/api/vision-response', visionRoutes);
+app.use('/api/actions', actionRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

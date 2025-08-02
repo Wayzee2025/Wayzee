@@ -997,6 +997,9 @@ class WayzeeNavigator {
             return;
         }
 
+        // Store action data for later use
+        this.currentActionData = actionData;
+
         container.innerHTML = `
             <div class="action-content">
                 <div class="action-main">
@@ -1016,8 +1019,57 @@ class WayzeeNavigator {
                     </div>
                 ` : ''}
                 
-                <div class="action-buttons">
-                    <button class="btn btn-primary" onclick="wayzeeNavigator.markActionComplete()">
+                <div class="action-input-section" id="actionInputSection" style="display: none;">
+                    <div class="action-journal-container">
+                        <div class="journal-field">
+                            <label for="actionTaken">What action did you actually take?</label>
+                            <textarea 
+                                id="actionTaken" 
+                                placeholder="Describe what you did today..."
+                                maxlength="500"
+                                rows="3"
+                            ></textarea>
+                        </div>
+                        
+                        <div class="journal-field">
+                            <label for="actionOutcome">How did it go? What did you learn?</label>
+                            <textarea 
+                                id="actionOutcome" 
+                                placeholder="Reflect on the outcome and your experience..."
+                                maxlength="500"
+                                rows="3"
+                            ></textarea>
+                        </div>
+                        
+                        <div class="action-metrics">
+                            <div class="metric-group">
+                                <label for="difficultyLevel">How challenging was this? (1-10)</label>
+                                <input type="range" id="difficultyLevel" min="1" max="10" value="5">
+                                <span id="difficultyValue">5/10</span>
+                            </div>
+                            
+                            <div class="metric-group">
+                                <label for="timeSpent">Time spent (minutes)</label>
+                                <input type="number" id="timeSpent" min="0" max="480" value="15" placeholder="15">
+                            </div>
+                        </div>
+                        
+                        <div class="action-submit-buttons">
+                            <button class="btn btn-primary" onclick="wayzeeNavigator.submitActionComplete()">
+                                Save & Complete
+                            </button>
+                            <button class="btn btn-secondary" onclick="wayzeeNavigator.submitActionPartial()">
+                                Save Partial Progress
+                            </button>
+                            <button class="btn btn-tertiary" onclick="wayzeeNavigator.cancelActionInput()">
+                                Cancel
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="action-buttons" id="initialActionButtons">
+                    <button class="btn btn-primary" onclick="wayzeeNavigator.showActionInput()">
                         Mark Complete
                     </button>
                     <button class="btn btn-secondary" onclick="wayzeeNavigator.skipAction()">
@@ -1026,6 +1078,182 @@ class WayzeeNavigator {
                 </div>
             </div>
         `;
+
+        // Setup slider interactivity
+        this.setupActionSliders();
+    }
+
+    setupActionSliders() {
+        const difficultySlider = document.getElementById('difficultyLevel');
+        const difficultyValue = document.getElementById('difficultyValue');
+        
+        if (difficultySlider && difficultyValue) {
+            difficultySlider.addEventListener('input', (e) => {
+                difficultyValue.textContent = `${e.target.value}/10`;
+            });
+        }
+    }
+
+    showActionInput() {
+        const inputSection = document.getElementById('actionInputSection');
+        const buttonSection = document.getElementById('initialActionButtons');
+        
+        if (inputSection && buttonSection) {
+            buttonSection.style.display = 'none';
+            inputSection.style.display = 'block';
+            
+            // Focus on first input
+            const firstInput = document.getElementById('actionTaken');
+            if (firstInput) {
+                setTimeout(() => firstInput.focus(), 100);
+            }
+        }
+    }
+
+    cancelActionInput() {
+        const inputSection = document.getElementById('actionInputSection');
+        const buttonSection = document.getElementById('initialActionButtons');
+        
+        if (inputSection && buttonSection) {
+            inputSection.style.display = 'none';
+            buttonSection.style.display = 'block';
+            
+            // Clear form
+            document.getElementById('actionTaken').value = '';
+            document.getElementById('actionOutcome').value = '';
+            document.getElementById('difficultyLevel').value = '5';
+            document.getElementById('timeSpent').value = '15';
+            document.getElementById('difficultyValue').textContent = '5/10';
+        }
+    }
+
+    async submitActionComplete() {
+        await this.submitActionLog('completed');
+    }
+
+    async submitActionPartial() {
+        await this.submitActionLog('partial');
+    }
+
+    async submitActionLog(completionType) {
+        const actionTaken = document.getElementById('actionTaken').value.trim();
+        const outcome = document.getElementById('actionOutcome').value.trim();
+        const difficulty = document.getElementById('difficultyLevel').value;
+        const timeSpent = document.getElementById('timeSpent').value;
+
+        if (!actionTaken) {
+            alert('Please describe what action you took before saving.');
+            return;
+        }
+
+        const logData = {
+            userId: this.currentUser?.id,
+            originalAction: this.currentActionData?.action || '',
+            actionTaken,
+            outcome,
+            difficulty: parseInt(difficulty),
+            timeSpent: parseInt(timeSpent),
+            completionType
+        };
+
+        try {
+            const response = await fetch('/api/actions/complete', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(logData)
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+                console.log('Action logged successfully:', result);
+                this.showActionSuccess(result.analysis);
+            } else {
+                console.error('Failed to log action');
+                alert('Unable to save your action. Please try again.');
+            }
+        } catch (error) {
+            console.error('Error logging action:', error);
+            alert('Unable to save your action. Please try again.');
+        }
+    }
+
+    showActionSuccess(analysis) {
+        const container = document.getElementById('daily-action');
+        const progressScore = analysis?.progressScore || 7;
+        const insights = analysis?.insights || ['Great job taking action today!'];
+        
+        container.innerHTML = `
+            <div class="action-success">
+                <div class="success-header">
+                    <div class="success-icon">✅</div>
+                    <h3>Action Completed!</h3>
+                    <div class="progress-score">
+                        <span class="score-number">${progressScore}</span><span class="score-text">/10 Progress</span>
+                    </div>
+                </div>
+                
+                <div class="ai-insights">
+                    <h4>🧠 AI Insights</h4>
+                    <ul>
+                        ${insights.map(insight => `<li>${insight}</li>`).join('')}
+                    </ul>
+                </div>
+                
+                ${analysis?.nextSuggestions?.length > 0 ? `
+                    <div class="next-suggestions">
+                        <h4>🎯 What's Next</h4>
+                        <ul>
+                            ${analysis.nextSuggestions.map(suggestion => `<li>${suggestion}</li>`).join('')}
+                        </ul>
+                    </div>
+                ` : ''}
+                
+                <div class="success-actions">
+                    <button class="btn btn-primary" onclick="wayzeeNavigator.loadDailyAction()">
+                        Get Tomorrow's Action
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    async skipAction() {
+        const logData = {
+            userId: this.currentUser?.id,
+            originalAction: this.currentActionData?.action || '',
+            actionTaken: 'Skipped today\'s action',
+            outcome: 'User chose to skip this action',
+            difficulty: 1,
+            timeSpent: 0,
+            completionType: 'skipped'
+        };
+
+        try {
+            await fetch('/api/actions/complete', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(logData)
+            });
+
+            // Show skip confirmation
+            const container = document.getElementById('daily-action');
+            container.innerHTML = `
+                <div class="action-skipped">
+                    <div class="skip-icon">⏭️</div>
+                    <h3>No worries!</h3>
+                    <p>Every step counts, even the decision to take a rest day. Tomorrow's a fresh start.</p>
+                    <button class="btn btn-primary" onclick="wayzeeNavigator.loadDailyAction()">
+                        Get Tomorrow's Action
+                    </button>
+                </div>
+            `;
+        } catch (error) {
+            console.error('Error logging skip:', error);
+        }
     }
 
     // Utility methods
