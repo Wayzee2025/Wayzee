@@ -1432,7 +1432,13 @@ class WayzeeNavigator {
     }
 
     renderSubscriptionPrompt() {
+        // Don't show prompt if user is subscribed or trial is active
         if (this.subscriptionStatus?.isSubscribed || this.subscriptionStatus?.isTrialActive) {
+            return '';
+        }
+        
+        // Only show if trial has actually expired
+        if (!this.subscriptionStatus?.trialExpired) {
             return '';
         }
 
