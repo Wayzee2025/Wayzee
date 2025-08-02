@@ -967,17 +967,17 @@ class WayzeeNavigator {
                 {
                     action: "Create an evening wind-down routine - spend 10 minutes reflecting on your day, then do one calming activity",
                     motivation: "Evening routines help process your experiences and prepare your mind for restful sleep",
-                    opportunity: `Find evening yoga: <a href="https://www.yogaalliance.org/Directory/Search?location=${encodeURIComponent(city)}" target="_blank">Yoga Alliance</a> | Mindfulness apps: <a href="https://www.headspace.com/" target="_blank">Headspace</a> | <a href="https://www.calm.com/" target="_blank">Calm</a>`
+                    opportunity: `🧘 <strong>Evening relaxation in ${city}:</strong> Find <a href="https://www.yogaalliance.org/Directory/Search?location=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">evening yoga classes in ${city}</a> and book one session this week`
                 },
                 {
                     action: "Set a specific time for meals today and eat without distractions for at least one meal",
                     motivation: "Mindful eating and consistent meal timing improve both physical health and mental clarity",
-                    opportunity: `Find healthy meal prep services or cooking classes in ${city}`
+                    opportunity: `🍽️ <strong>Cooking classes in ${city}:</strong> Search <a href="https://www.coursehorse.com/search?q=cooking&location=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">cooking classes in ${city}</a> and sign up for one healthy meal prep workshop`
                 },
                 {
                     action: "Schedule three specific time blocks for your most important tasks today",
                     motivation: "Time blocking reduces stress and increases productivity by giving structure to your day",
-                    opportunity: `Look for productivity workshops or co-working spaces in ${city}`
+                    opportunity: `📚 <strong>Productivity support in ${city}:</strong> Browse <a href="https://www.meetup.com/find/?keywords=productivity&location=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">productivity meetups in ${city}</a> and attend one time management workshop`
                 }
             ],
             'explore_paths': [
@@ -994,12 +994,12 @@ class WayzeeNavigator {
                 {
                     action: "Take a free online course or tutorial in a skill you've been interested in learning",
                     motivation: "Hands-on learning helps you discover what truly engages you and builds confidence",
-                    opportunity: `Check local community colleges or skill-sharing workshops in ${city}`
+                    opportunity: `🎓 <strong>Skill building in ${city}:</strong> Check <a href="https://www.coursehorse.com/search?location=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">local workshops in ${city}</a> and enroll in one hands-on class this month`
                 },
                 {
                     action: "Reach out to someone working in a field you're exploring and ask for a brief informational chat",
                     motivation: "Direct conversations provide insights you can't get from research alone",
-                    opportunity: `Look for professional associations or LinkedIn local events in ${city}`
+                    opportunity: `🤝 <strong>Connect with professionals in ${city}:</strong> Search <a href="https://www.linkedin.com/search/results/groups/?keywords=${encodeURIComponent(city + ' professionals')}" target="_blank" style="color: #8B5CF6; font-weight: 600;">LinkedIn professional groups in ${city}</a> and join one relevant to your interests`
                 }
             ],
             'creative_reconnection': [
@@ -1011,17 +1011,17 @@ class WayzeeNavigator {
                 {
                     action: "Try a completely new creative medium you've never explored before for 15 minutes",
                     motivation: "New creative challenges stimulate different parts of your brain and reveal hidden talents",
-                    opportunity: `Find pottery studios, dance classes, or photography groups in ${city}`
+                    opportunity: `💃 <strong>New creative medium in ${city}:</strong> Search <a href="https://www.coursehorse.com/search?q=pottery&location=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">pottery classes in ${city}</a> and book one beginner session this month`
                 },
                 {
                     action: "Create something inspired by a memory, emotion, or recent experience",
                     motivation: "Personal expression through creativity helps process emotions and discover new perspectives",
-                    opportunity: `Look for open mic nights, art shows, or creative community events in ${city}`
+                    opportunity: `🎤 <strong>Share your creativity in ${city}:</strong> Find <a href="https://www.facebook.com/events/search/?q=open%20mic&location=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">open mic nights in ${city}</a> and attend one event to see local creative talent`
                 },
                 {
                     action: "Collaborate on a creative project with someone else, even if it's just brainstorming ideas",
                     motivation: "Creative collaboration sparks new ideas and builds meaningful connections",
-                    opportunity: `Join creative collectives or maker communities in ${city}`
+                    opportunity: `🤝 <strong>Creative collaboration in ${city}:</strong> Browse <a href="https://www.meetup.com/find/?keywords=creative%20collaboration&location=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">creative meetups in ${city}</a> and join one collaborative art group`
                 }
             ],
             'build_confidence': [
@@ -1033,39 +1033,39 @@ class WayzeeNavigator {
                 {
                     action: "Practice a skill you want to improve for 15 minutes, focusing on progress over perfection",
                     motivation: "Regular practice builds competence, and competence builds genuine confidence",
-                    opportunity: `Find skill-building workshops or practice groups in ${city}`
+                    opportunity: `💪 <strong>Practice groups in ${city}:</strong> Search <a href="https://www.meetup.com/find/?keywords=skill%20practice&location=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">practice groups in ${city}</a> and join one that focuses on your skill area`
                 },
                 {
                     action: "Start a conversation with someone new today - a neighbor, coworker, or stranger in line",
                     motivation: "Social confidence grows through practice, and every interaction is an opportunity to connect",
-                    opportunity: `Attend community events or social gatherings in ${city}`
+                    opportunity: `🌟 <strong>Social confidence in ${city}:</strong> Check <a href="https://www.eventbrite.com/d/${encodeURIComponent(city.toLowerCase().replace(/\s+/g, '-'))}/community/" target="_blank" style="color: #8B5CF6; font-weight: 600;">community events in ${city}</a> and attend one social gathering this weekend`
                 },
                 {
                     action: "Do something you've been avoiding because you were worried about doing it perfectly",
                     motivation: "Taking imperfect action builds resilience and reduces the power of perfectionism",
-                    opportunity: `Look for beginner-friendly classes or supportive learning environments in ${city}`
+                    opportunity: `📚 <strong>Supportive learning in ${city}:</strong> Find <a href="https://www.coursehorse.com/search?q=beginner&location=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">beginner classes in ${city}</a> and enroll in one low-pressure learning environment`
                 }
             ],
             'clarify_success': [
                 {
                     action: "Write down 3 things that would make today feel successful, then choose one to focus on",
                     motivation: "Defining success on your own terms helps you focus on what truly matters to you",
-                    opportunity: `Find mentorship programs or goal-setting workshops in ${city}`
+                    opportunity: `🎯 <strong>Goal clarity in ${city}:</strong> Search <a href="https://www.meetup.com/find/?keywords=goal%20setting&location=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">goal-setting workshops in ${city}</a> and attend one session this month`
                 },
                 {
                     action: "Reflect on a recent accomplishment and identify exactly what made it meaningful to you",
                     motivation: "Understanding what gives your achievements meaning helps guide future decisions",
-                    opportunity: `Look for reflection groups or coaching services in ${city}`
+                    opportunity: `🤔 <strong>Reflection support in ${city}:</strong> Browse <a href="https://www.psychologytoday.com/us/therapists/${encodeURIComponent(city.toLowerCase().replace(/\s+/g, '-'))}" target="_blank" style="color: #8B5CF6; font-weight: 600;">coaching services in ${city}</a> and schedule one exploratory consultation`
                 },
                 {
                     action: "Imagine your life 5 years from now and write down one small step toward that vision",
                     motivation: "Long-term thinking helps clarify what success means and motivates present action",
-                    opportunity: `Find life planning workshops or vision boarding sessions in ${city}`
+                    opportunity: `🔮 <strong>Vision planning in ${city}:</strong> Search <a href="https://www.eventbrite.com/d/${encodeURIComponent(city.toLowerCase().replace(/\s+/g, '-'))}/vision-board/" target="_blank" style="color: #8B5CF6; font-weight: 600;">vision board workshops in ${city}</a> and join one session to clarify your future`
                 },
                 {
                     action: "Identify one area where you're measuring success by others' standards instead of your own",
                     motivation: "Authentic success comes from aligning your actions with your personal values and dreams",
-                    opportunity: `Seek out values clarification workshops or personal development groups in ${city}`
+                    opportunity: `✨ <strong>Values clarification in ${city}:</strong> Find <a href="https://www.meetup.com/find/?keywords=personal%20development&location=${encodeURIComponent(city)}" target="_blank" style="color: #8B5CF6; font-weight: 600;">personal development groups in ${city}</a> and attend one values-focused workshop`
                 }
             ],
             'improve_relationships': [
