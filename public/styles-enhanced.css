@@ -2106,6 +2106,20 @@ body {
     margin: 0;
 }
 
+.opportunity-text a {
+    color: var(--primary-color);
+    text-decoration: none;
+    font-weight: 500;
+    border-bottom: 1px solid transparent;
+    transition: all 0.2s ease;
+}
+
+.opportunity-text a:hover {
+    color: #7c3aed;
+    border-bottom-color: var(--primary-color);
+    text-decoration: none;
+}
+
 .action-content {
     background: rgba(255, 255, 255, 0.95);
     border-radius: var(--radius-lg);

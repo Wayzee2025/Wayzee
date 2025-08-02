@@ -962,12 +962,12 @@ class WayzeeNavigator {
                 {
                     action: "Start your day with a 5-minute morning routine - make your bed, drink a glass of water, and set one intention for the day",
                     motivation: "Small consistent actions build the foundation for a stable daily rhythm and reduce decision fatigue",
-                    opportunity: `Check out morning workout classes or meditation groups in ${city}`
+                    opportunity: `Find morning fitness classes: <a href="https://www.classpass.com/search?query=${encodeURIComponent(city)}" target="_blank">ClassPass</a> | Meditation groups: <a href="https://www.meetup.com/find/?keywords=meditation&location=${encodeURIComponent(city)}" target="_blank">Meetup.com</a>`
                 },
                 {
                     action: "Create an evening wind-down routine - spend 10 minutes reflecting on your day, then do one calming activity",
                     motivation: "Evening routines help process your experiences and prepare your mind for restful sleep",
-                    opportunity: `Look for yoga classes or mindfulness groups in ${city}`
+                    opportunity: `Find evening yoga: <a href="https://www.yogaalliance.org/Directory/Search?location=${encodeURIComponent(city)}" target="_blank">Yoga Alliance</a> | Mindfulness apps: <a href="https://www.headspace.com/" target="_blank">Headspace</a> | <a href="https://www.calm.com/" target="_blank">Calm</a>`
                 },
                 {
                     action: "Set a specific time for meals today and eat without distractions for at least one meal",
@@ -984,7 +984,7 @@ class WayzeeNavigator {
                 {
                     action: "Spend 15 minutes researching one career path or life direction that interests you today",
                     motivation: "Regular exploration helps you discover opportunities that align with your values and interests",
-                    opportunity: `Look for networking events, job fairs, or career workshops in ${city}`
+                    opportunity: `Career resources: <a href="https://www.linkedin.com/events/search/?keywords=career%20networking&location=${encodeURIComponent(city)}" target="_blank">LinkedIn Events</a> | <a href="https://www.eventbrite.com/d/${encodeURIComponent(city.toLowerCase().replace(/\s+/g, '-'))}/job-fairs/" target="_blank">Eventbrite Job Fairs</a> | <a href="https://www.meetup.com/find/?keywords=career&location=${encodeURIComponent(city)}" target="_blank">Career Meetups</a>`
                 },
                 {
                     action: "Watch one interview or documentary about someone working in a field you're curious about",
@@ -1006,7 +1006,7 @@ class WayzeeNavigator {
                 {
                     action: "Dedicate 20 minutes to any creative activity - drawing, writing, music, or crafting",
                     motivation: "Creativity reconnects you with your authentic self and builds confidence in your unique abilities",
-                    opportunity: `Search for art classes, creative workshops, or maker spaces in ${city}`
+                    opportunity: `Creative spaces: <a href="https://www.makerspaces.com/map" target="_blank">Find Maker Spaces</a> | Art classes: <a href="https://www.coursehorse.com/search?q=art&location=${encodeURIComponent(city)}" target="_blank">CourseHorse</a> | <a href="https://www.meetup.com/find/?keywords=creative&location=${encodeURIComponent(city)}" target="_blank">Creative Meetups</a>`
                 },
                 {
                     action: "Try a completely new creative medium you've never explored before for 15 minutes",
@@ -1028,7 +1028,7 @@ class WayzeeNavigator {
                 {
                     action: "Take one small action today that pushes you slightly outside your comfort zone",
                     motivation: "Confidence grows through action, not thought. Each small step builds momentum for bigger challenges",
-                    opportunity: `Look for public speaking groups, sports clubs, or volunteer opportunities in ${city}`
+                    opportunity: `Public speaking: <a href="https://www.toastmasters.org/find-a-club" target="_blank">Toastmasters Clubs</a> | Sports: <a href="https://www.meetup.com/find/?keywords=sports&location=${encodeURIComponent(city)}" target="_blank">Sports Meetups</a> | Volunteer: <a href="https://www.volunteermatch.org/search?l=${encodeURIComponent(city)}" target="_blank">VolunteerMatch</a>`
                 },
                 {
                     action: "Practice a skill you want to improve for 15 minutes, focusing on progress over perfection",
@@ -1072,7 +1072,7 @@ class WayzeeNavigator {
                 {
                     action: "Reach out to one person you care about and have a meaningful 10-minute conversation",
                     motivation: "Strong relationships are built through consistent, intentional connection and genuine interest in others",
-                    opportunity: `Look for community groups, volunteer activities, or social clubs in ${city}`
+                    opportunity: `Community groups: <a href="https://www.meetup.com/find/?location=${encodeURIComponent(city)}" target="_blank">Meetup Groups</a> | Volunteer: <a href="https://www.justserve.org/search-volunteer-opportunities?location=${encodeURIComponent(city)}" target="_blank">JustServe</a> | Social clubs: <a href="https://www.facebook.com/events/search/?q=social%20club&location=${encodeURIComponent(city)}" target="_blank">Facebook Events</a>`
                 },
                 {
                     action: "Practice active listening in one conversation today - focus completely on understanding the other person",
