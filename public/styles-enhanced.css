@@ -2254,6 +2254,43 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+/* Enhanced local opportunities styling */
+.local-opportunity {
+    background: rgba(255, 255, 255, 0.95);
+    padding: 1.5rem;
+    border-radius: var(--radius-md);
+    margin-top: 1rem;
+    border-left: 4px solid #8B5CF6;
+    line-height: 1.6;
+}
+
+.local-opportunity strong {
+    color: #1f2937 !important;
+    font-weight: 600;
+}
+
+.local-opportunity a {
+    color: #8B5CF6 !important;
+    font-weight: 600 !important;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s ease;
+}
+
+.local-opportunity a:hover {
+    border-bottom-color: #8B5CF6;
+}
+
+/* Ensure action card local opportunities are properly styled */
+.action-card .local-opportunity br {
+    line-height: 2;
+}
+
+.action-card .local-opportunity {
+    margin-top: 1rem;
+    border: 1px solid rgba(139, 92, 246, 0.3);
+}
     
     .confidence-slider {
         justify-content: center;
