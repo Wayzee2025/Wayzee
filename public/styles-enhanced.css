@@ -2074,14 +2074,14 @@ body {
 .opportunity-section {
     margin-top: 1rem;
     padding: 1rem;
-    background: rgba(255, 255, 255, 0.05);
+    background: rgba(255, 255, 255, 0.95);
     border-radius: var(--radius-md);
     border-left: 3px solid var(--primary-color);
 }
 
 .motivation-section h4,
 .opportunity-section h4 {
-    color: var(--primary-color);
+    color: #1f2937;
     font-size: 1rem;
     font-weight: 600;
     margin-bottom: 0.5rem;
@@ -2100,7 +2100,7 @@ body {
 
 .motivation-text,
 .opportunity-text {
-    color: rgba(255, 255, 255, 0.9);
+    color: #4b5563;
     font-size: 0.95rem;
     line-height: 1.5;
     margin: 0;
