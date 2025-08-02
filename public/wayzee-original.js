@@ -935,17 +935,47 @@ class WayzeeNavigator {
 
             if (response.ok) {
                 const data = await response.json();
+                await this.enhanceActionWithLocalOpportunity(data);
                 this.renderDailyAction(data);
             } else {
                 // Use fallback action based on user's primary goal
                 const fallbackAction = this.getFallbackDailyAction();
+                await this.enhanceActionWithLocalOpportunity(fallbackAction);
                 this.renderDailyAction(fallbackAction);
             }
         } catch (error) {
             console.error('Failed to load daily action:', error);
             // Still render a fallback action
             const fallbackAction = this.getFallbackDailyAction();
+            await this.enhanceActionWithLocalOpportunity(fallbackAction);
             this.renderDailyAction(fallbackAction);
+        }
+    }
+
+    async enhanceActionWithLocalOpportunity(actionData) {
+        if (!this.currentUser?.city || !this.currentUser?.primaryGoal) {
+            return;
+        }
+
+        try {
+            const city = this.currentUser.city;
+            const goalCategory = this.currentUser.primaryGoal;
+            const values = this.currentUser.values || [];
+            
+            const response = await fetch(`/api/local-opportunities/${encodeURIComponent(city)}/${encodeURIComponent(goalCategory)}?values=${values.join(',')}`);
+            
+            if (response.ok) {
+                const opportunity = await response.json();
+                
+                // Format the opportunity as a rich local recommendation
+                actionData.opportunity = `🌟 <strong>${opportunity.title}</strong><br>
+                📍 ${opportunity.venue} • ${opportunity.date} at ${opportunity.time}<br>
+                ${opportunity.description}<br>
+                <a href="${opportunity.link}" target="_blank" style="color: #8B5CF6; font-weight: 600; text-decoration: underline;">View Event Details →</a>`;
+            }
+        } catch (error) {
+            console.error('Failed to enhance with local opportunity:', error);
+            // Keep the original opportunity if available
         }
     }
 
