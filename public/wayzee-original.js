@@ -1050,7 +1050,7 @@ class WayzeeNavigator {
                             
                             <div class="metric-group">
                                 <label for="timeSpent">Time spent (minutes)</label>
-                                <input type="number" id="timeSpent" min="0" max="480" value="15" placeholder="15">
+                                <input type="text" id="timeSpent" value="15" placeholder="15">
                             </div>
                         </div>
                         

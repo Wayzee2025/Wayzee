@@ -1,0 +1,27 @@
+[
+  {
+    "id": "1754133124907",
+    "userId": "98c94192-dae5-49e4-b8b6-cd77ab86d3ad",
+    "originalAction": "Reach out to one person you care about and have a meaningful 10-minute conversation",
+    "actionTaken": "I reached out to a good friend of mine and discussed opportunites in AI",
+    "outcome": "Really well. I learned steps he took and he pointed me to some cool no code tools to help with my ideas",
+    "difficulty": 5,
+    "timeSpent": 28,
+    "completionType": "completed",
+    "analysis": {
+      "progressScore": 8,
+      "insights": [
+        "Taking the initiative to reach out shows a proactive approach to building relationships and expanding knowledge.",
+        "Discussing opportunities in AI demonstrates curiosity and a drive to learn about emerging technologies that could be beneficial."
+      ],
+      "nextSuggestions": [
+        "Explore and experiment with the no-code tools suggested by your friend to start applying what you learned.",
+        "Schedule another follow-up conversation or meeting with your friend to discuss progress and exchange further ideas.",
+        "Consider reaching out to another person in your network to broaden your perspective and gain additional insights."
+      ],
+      "momentum": "building"
+    },
+    "createdAt": "2025-08-02T11:12:04.907Z",
+    "date": "2025-08-02"
+  }
+]
