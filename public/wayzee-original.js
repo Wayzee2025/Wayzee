@@ -206,10 +206,10 @@ class WayzeeNavigator {
             this.startHeroAnimation();
         }, 500);
         
-        // Auto-hide after 18 seconds (enough time for 6 full rotations of 3-second cycles)
+        // Backup auto-hide after 20 seconds in case animation doesn't complete properly
         this.heroHideTimeout = setTimeout(() => {
             this.hideHeroSection();
-        }, 18000);
+        }, 20000);
         
         // Hide on scroll (but only after significant scroll to avoid accidental triggers)
         let scrollTimeout;
@@ -233,10 +233,12 @@ class WayzeeNavigator {
         }
         
         let currentIndex = 0;
+        let cycleCount = 0;
+        const totalCycles = 2; // Complete 2 full cycles (6 rotations total)
         console.log('Starting hero animation with', endings.length, 'endings');
         
         const rotateEndings = () => {
-            console.log('Rotating to ending', currentIndex + 1);
+            console.log('Rotating to ending', currentIndex + 1, 'cycle', cycleCount + 1);
             
             // Fade out current
             endings[currentIndex].classList.add('fade-out');
@@ -245,17 +247,33 @@ class WayzeeNavigator {
             // Move to next
             currentIndex = (currentIndex + 1) % endings.length;
             
+            // Check if we completed a full cycle
+            if (currentIndex === 0) {
+                cycleCount++;
+                console.log('Completed cycle', cycleCount, 'of', totalCycles);
+                
+                // If we've completed enough cycles, stop and hide
+                if (cycleCount >= totalCycles) {
+                    clearInterval(this.heroAnimationInterval);
+                    setTimeout(() => {
+                        this.hideHeroSection();
+                    }, 3000); // Show last ending for 3 seconds before hiding
+                    return;
+                }
+            }
+            
             // Fade in new one after brief delay
             setTimeout(() => {
                 endings.forEach(ending => {
                     ending.classList.remove('active', 'fade-out');
                 });
                 endings[currentIndex].classList.add('active');
-                console.log('Now showing ending:', currentIndex);
+                console.log('Now showing ending:', currentIndex, endings[currentIndex].textContent);
             }, 400);
         };
         
-        // Start rotation every 3 seconds
+        // Start first rotation immediately, then continue every 3 seconds
+        setTimeout(rotateEndings, 2000); // First rotation after 2 seconds
         this.heroAnimationInterval = setInterval(rotateEndings, 3000);
         console.log('Hero animation interval started');
     }
