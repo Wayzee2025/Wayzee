@@ -416,10 +416,7 @@ class WayzeeNavigator {
         }
     }
     
-    // Method to show just the hero section for existing users
-    showWelcomeHero() {
-        this.showHeroSection();
-    }
+
     
     // Method to clear session and show welcome screen
     resetToWelcome() {
@@ -889,14 +886,6 @@ class WayzeeNavigator {
                         </div>
                         
                         <div class="dashboard-card" data-aos="fade-up" data-aos-delay="300">
-                            <h3>✨ Preview Hero</h3>
-                            <p>See the new welcome animation</p>
-                            <button class="btn btn-primary" onclick="wayzeeNavigator.showWelcomeHero()" style="background: linear-gradient(135deg, #8B5CF6, #7C3AED);">
-                                View Hero Section
-                            </button>
-                        </div>
-                        
-                        <div class="dashboard-card" data-aos="fade-up" data-aos-delay="400">
                             <h3>Your Goals</h3>
                             <p>View and update your progress</p>
                             <button class="btn btn-secondary" onclick="wayzeeNavigator.showGoalSelection()">
