@@ -173,5 +173,55 @@
     },
     "createdAt": "2025-08-02T11:18:11.236Z",
     "date": "2025-08-02"
+  },
+  {
+    "id": "1754133708687",
+    "userId": "98c94192-dae5-49e4-b8b6-cd77ab86d3ad",
+    "originalAction": "Reach out to one person you care about and have a meaningful 10-minute conversation",
+    "actionTaken": "Met with a mentor who is 80 and has lots of life experinece",
+    "outcome": "Persistency pays\nAuthenticity in your actions are very important\nMaintaining true friendships is valuable",
+    "difficulty": 6,
+    "timeSpent": 90,
+    "completionType": "completed",
+    "analysis": {
+      "progressScore": 9,
+      "insights": [
+        "Connecting with a mentor who has a wealth of life experience demonstrates a proactive approach to personal development.",
+        "Authenticity and persistence are key to nurturing genuine relationships, which can provide valuable life lessons and support."
+      ],
+      "nextSuggestions": [
+        "Schedule regular check-ins with your mentor to continue learning from their experiences.",
+        "Reach out to other important people in your life for meaningful conversations to expand your support network.",
+        "Reflect on the insights gained from your mentor and consider how they can be applied to personal or professional goals."
+      ],
+      "momentum": "building"
+    },
+    "createdAt": "2025-08-02T11:21:48.687Z",
+    "date": "2025-08-02"
+  },
+  {
+    "id": "1754133768168",
+    "userId": "98c94192-dae5-49e4-b8b6-cd77ab86d3ad",
+    "originalAction": "Practice active listening in one conversation today - focus completely on understanding the other person",
+    "actionTaken": "I listented to my son",
+    "outcome": "Opened up the other person and led to productive conversation",
+    "difficulty": 8,
+    "timeSpent": 15,
+    "completionType": "completed",
+    "analysis": {
+      "progressScore": 8,
+      "insights": [
+        "Engaging in active listening with your son is a powerful way to strengthen your relationship and build trust.",
+        "The conversation being productive indicates that by genuinely understanding and showing interest in his perspective, you can foster open communication and help him feel valued."
+      ],
+      "nextSuggestions": [
+        "Set a daily reminder to practice active listening with a different person each day to broaden your understanding of those around you.",
+        "Reflect on each active listening session to identify aspects you handled well and areas to improve, ensuring continuous growth in this skill.",
+        "Encourage your son to practice active listening with his peers to help him develop this essential life skill."
+      ],
+      "momentum": "building"
+    },
+    "createdAt": "2025-08-02T11:22:48.168Z",
+    "date": "2025-08-02"
   }
 ]
