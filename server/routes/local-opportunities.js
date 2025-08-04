@@ -1,5 +1,29 @@
 const express = require('express');
+const https = require('https');
+const http = require('http');
 const router = express.Router();
+
+// Function to validate if a URL is accessible
+const validateUrl = (url) => {
+  return new Promise((resolve) => {
+    const urlObj = new URL(url);
+    const lib = urlObj.protocol === 'https:' ? https : http;
+    
+    const req = lib.request(url, { method: 'HEAD', timeout: 3000 }, (res) => {
+      // Consider 200, 301, 302, 403 as valid (403 might block HEAD requests but page exists)
+      const validStatusCodes = [200, 301, 302, 403];
+      resolve(validStatusCodes.includes(res.statusCode));
+    });
+    
+    req.on('error', () => resolve(false));
+    req.on('timeout', () => {
+      req.destroy();
+      resolve(false);
+    });
+    
+    req.end();
+  });
+};
 
 // Get nearby cities within 20-mile radius for expanded search
 const getNearbyAreas = (city) => {
@@ -27,26 +51,82 @@ const getNearbyAreas = (city) => {
   return cityAreaMap[city] || [city, `Greater ${city} Area`, `${city} Metropolitan Area`];
 };
 
-// Generate working links to actual platforms
-const generateWorkingLink = (city, goalCategory, title) => {
+// Generate and validate working links to actual platforms
+const generateValidatedLink = async (city, goalCategory, title) => {
   const encodedCity = encodeURIComponent(city);
-  const encodedTitle = encodeURIComponent(title);
+  const citySlug = city.toLowerCase().replace(/\s+/g, '-');
   
-  // Create working links based on goal category and city
+  // Create multiple potential working links based on goal category and city
+  const linkCandidates = [];
+  
   switch (goalCategory) {
     case 'improve_relationships':
-      return `https://www.meetup.com/find/?keywords=communication+relationships&location=${encodedCity}`;
+      linkCandidates.push(
+        `https://www.meetup.com/find/?keywords=communication+relationships&location=${encodedCity}`,
+        `https://www.eventbrite.com/d/ca--${citySlug}/relationships/`,
+        `https://www.eventbrite.com/d/ca--${citySlug}/communication/`,
+        `https://www.meetup.com/find/?keywords=social+skills&location=${encodedCity}`
+      );
+      break;
     case 'build_confidence':
-      return `https://www.meetup.com/find/?keywords=confidence+public+speaking&location=${encodedCity}`;
+      linkCandidates.push(
+        `https://www.meetup.com/find/?keywords=confidence+public+speaking&location=${encodedCity}`,
+        `https://www.eventbrite.com/d/ca--${citySlug}/personal-development/`,
+        `https://www.toastmasters.org/find-a-club?q=${encodedCity}`,
+        `https://www.meetup.com/find/?keywords=toastmasters&location=${encodedCity}`
+      );
+      break;
     case 'explore_paths':
-      return `https://www.meetup.com/find/?keywords=career+networking&location=${encodedCity}`;
+      linkCandidates.push(
+        `https://www.meetup.com/find/?keywords=career+networking&location=${encodedCity}`,
+        `https://www.eventbrite.com/d/ca--${citySlug}/business/`,
+        `https://www.linkedin.com/events/search/?keywords=networking&location=${encodedCity}`,
+        `https://www.meetup.com/find/?keywords=professional+development&location=${encodedCity}`
+      );
+      break;
     case 'daily_rhythm':
-      return `https://www.eventbrite.com/d/${city.toLowerCase().replace(/\s+/g, '-')}/wellness/`;
+      linkCandidates.push(
+        `https://www.eventbrite.com/d/ca--${citySlug}/health--wellness/`,
+        `https://www.meetup.com/find/?keywords=wellness+meditation&location=${encodedCity}`,
+        `https://www.eventbrite.com/d/ca--${citySlug}/spirituality/`,
+        `https://www.meetup.com/find/?keywords=mindfulness&location=${encodedCity}`
+      );
+      break;
     case 'creative_reconnection':
-      return `https://www.eventbrite.com/d/${city.toLowerCase().replace(/\s+/g, '-')}/arts/`;
+      linkCandidates.push(
+        `https://www.eventbrite.com/d/ca--${citySlug}/arts/`,
+        `https://www.meetup.com/find/?keywords=art+creative&location=${encodedCity}`,
+        `https://www.eventbrite.com/d/ca--${citySlug}/performing--visual-arts/`,
+        `https://www.meetup.com/find/?keywords=painting+writing&location=${encodedCity}`
+      );
+      break;
     default:
-      return `https://www.meetup.com/find/?keywords=personal+development&location=${encodedCity}`;
+      linkCandidates.push(
+        `https://www.meetup.com/find/?keywords=personal+development&location=${encodedCity}`,
+        `https://www.eventbrite.com/d/ca--${citySlug}/personal-development/`,
+        `https://www.meetup.com/find/?keywords=self+improvement&location=${encodedCity}`,
+        `https://www.eventbrite.com/d/ca--${citySlug}/health--wellness/`
+      );
   }
+  
+  // Test each link candidate and return the first working one
+  for (const link of linkCandidates) {
+    try {
+      const isValid = await validateUrl(link);
+      if (isValid) {
+        console.log(`Validated working link: ${link}`);
+        return link;
+      }
+    } catch (error) {
+      console.log(`Link validation failed for: ${link}`);
+      continue;
+    }
+  }
+  
+  // If no links work, return a reliable fallback
+  const fallbackLink = `https://www.meetup.com/find/?location=${encodedCity}`;
+  console.log(`Using fallback link: ${fallbackLink}`);
+  return fallbackLink;
 };
 
 // Generate highly specific local opportunities based on user's goals and values
@@ -114,7 +194,7 @@ const generateLocalOpportunities = async (city, goalCategory, userValues = []) =
           - venue: Specific venue or location details (may be in ${city} or nearby areas) 
           - date: Upcoming date within next 7 days
           - time: Realistic time
-          - link: WORKING URL to actual platform where they can find/join this opportunity
+          - link: WORKING URL to actual platform where they can find/join this opportunity (will be validated before providing)
           - type: category
           - actionStep: One specific action they should take to participate
           - travelNote: If venue is outside ${city}, include brief travel guidance`
@@ -141,13 +221,30 @@ const generateLocalOpportunities = async (city, goalCategory, userValues = []) =
     
     console.log('Generated AI-powered specific opportunity:', opportunity);
     
+    // Validate the AI-generated link if provided, otherwise generate a validated one
+    let validatedLink = opportunity.link;
+    if (validatedLink) {
+      try {
+        const isValid = await validateUrl(validatedLink);
+        if (!isValid) {
+          console.log('AI-generated link failed validation, generating backup');
+          validatedLink = await generateValidatedLink(city, goalCategory, opportunity.title);
+        }
+      } catch (error) {
+        console.log('Link validation error, using backup');
+        validatedLink = await generateValidatedLink(city, goalCategory, opportunity.title);
+      }
+    } else {
+      validatedLink = await generateValidatedLink(city, goalCategory, opportunity.title);
+    }
+    
     return {
       title: opportunity.title || `${goalCategory} opportunity in ${searchArea}`,
       description: opportunity.description || 'Personalized opportunity for your goals',
       venue: opportunity.venue || 'Local venue',
       date: validDate,
       time: opportunity.time || 'TBD',
-      link: opportunity.link || generateWorkingLink(city, goalCategory, opportunity.title),
+      link: validatedLink,
       type: opportunity.type || 'learning',
       actionStep: opportunity.actionStep || 'Contact venue for details',
       travelNote: opportunity.travelNote || null
@@ -155,12 +252,12 @@ const generateLocalOpportunities = async (city, goalCategory, userValues = []) =
 
   } catch (error) {
     console.error('Error generating specific opportunity:', error);
-    return createFallbackOpportunity(city, goalCategory, futureDate, dateOptions, userValues);
+    return await createFallbackOpportunity(city, goalCategory, futureDate, dateOptions, userValues);
   }
 };
 
 // Fallback for when OpenAI is not available
-const createFallbackOpportunity = (city, goalCategory, futureDate, dateOptions, userValues = []) => {
+const createFallbackOpportunity = async (city, goalCategory, futureDate, dateOptions, userValues = []) => {
   const encodedCity = encodeURIComponent(city);
   const nearbyAreas = getNearbyAreas(city);
   const searchArea = nearbyAreas.slice(0, 3).join(', ');
@@ -175,7 +272,7 @@ const createFallbackOpportunity = (city, goalCategory, futureDate, dateOptions, 
         venue: `Community center in ${relationshipVenue}`,
         date: futureDate.toLocaleDateString('en-US', dateOptions),
         time: '7:00 PM - 9:00 PM',
-        link: `https://www.meetup.com/find/?keywords=communication+relationships&location=${encodeURIComponent(city)}`,
+        link: await generateValidatedLink(city, 'improve_relationships', opportunity.title),
         type: 'learning',
         actionStep: 'Search for communication workshops in your metro area that align with your values',
         travelNote: relationshipVenue !== city ? `Located in ${relationshipVenue}, approximately 15-25 minutes from ${city}` : null
@@ -190,7 +287,7 @@ const createFallbackOpportunity = (city, goalCategory, futureDate, dateOptions, 
         venue: `Community center in ${confidenceVenue}`,
         date: futureDate.toLocaleDateString('en-US', dateOptions),
         time: '10:00 AM - 12:00 PM',
-        link: `https://www.meetup.com/find/?keywords=confidence+public+speaking&location=${encodeURIComponent(city)}`,
+        link: await generateValidatedLink(city, 'build_confidence', opportunity.title),
         type: 'learning',
         actionStep: 'Join a confidence-building group that emphasizes values alignment',
         travelNote: confidenceVenue !== city ? `Located in ${confidenceVenue}, approximately 15-25 minutes from ${city}` : null
@@ -205,7 +302,7 @@ const createFallbackOpportunity = (city, goalCategory, futureDate, dateOptions, 
         venue: `Professional development center in ${careerVenue}`,
         date: futureDate.toLocaleDateString('en-US', dateOptions),
         time: '6:00 PM - 8:00 PM',
-        link: `https://www.meetup.com/find/?keywords=career+networking&location=${encodeURIComponent(city)}`,
+        link: await generateValidatedLink(city, 'explore_paths', opportunity.title),
         type: 'networking',
         actionStep: 'Find career exploration groups that focus on values alignment',
         travelNote: careerVenue !== city ? `Located in ${careerVenue}, approximately 15-25 minutes from ${city}` : null
@@ -220,7 +317,7 @@ const createFallbackOpportunity = (city, goalCategory, futureDate, dateOptions, 
         venue: `Wellness center in ${wellnessVenue}`,
         date: futureDate.toLocaleDateString('en-US', dateOptions),
         time: '8:00 AM - 10:00 AM',
-        link: `https://www.eventbrite.com/d/${city.toLowerCase().replace(/\s+/g, '-')}/wellness/`,
+        link: await generateValidatedLink(city, 'daily_rhythm', opportunity.title),
         type: 'wellness',
         actionStep: 'Look for mindfulness groups that emphasize daily practices',
         travelNote: wellnessVenue !== city ? `Located in ${wellnessVenue}, approximately 15-25 minutes from ${city}` : null
@@ -235,7 +332,7 @@ const createFallbackOpportunity = (city, goalCategory, futureDate, dateOptions, 
         venue: `Community space in ${generalVenue}`,
         date: futureDate.toLocaleDateString('en-US', dateOptions),
         time: '6:30 PM - 8:30 PM',
-        link: `https://www.meetup.com/find/?keywords=personal+development&location=${encodeURIComponent(city)}`,
+        link: await generateValidatedLink(city, goalCategory, opportunity.title),
         type: 'general',
         actionStep: 'Find personal growth groups that focus on values-based living',
         travelNote: generalVenue !== city ? `Located in ${generalVenue}, approximately 15-25 minutes from ${city}` : null
