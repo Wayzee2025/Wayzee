@@ -11,29 +11,73 @@ const generateLocalOpportunities = async (city, goalCategory, userValues = []) =
   
   let opportunity;
   
-  switch (goalCategory) {
-    case 'improve_relationships':
-      opportunity = {
-        title: `Personal Development Groups in ${city}`,
-        description: `Connect with local personal development communities in ${city} focused on building meaningful relationships, communication skills, and emotional intelligence. These verified groups on Meetup offer regular workshops and networking opportunities for personal growth.`,
-        venue: `Active Meetup groups in ${city}`,
+  // Create specific opportunities with direct links to known organizations
+  const specificOpportunities = {
+    'improve_relationships': [
+      {
+        title: `San Francisco Toastmasters - Weekly Speaking Practice`,
+        description: `Join established Toastmasters clubs in SF for structured communication practice. Clubs like "San Francisco Toastmasters" and "SF Speakers" meet weekly and provide supportive environments for building confidence and presentation skills.`,
+        venue: `Multiple SF locations - check club finder for details`,
         date: futureDate.toLocaleDateString('en-US', dateOptions),
-        time: 'Multiple times available',
-        link: `https://www.meetup.com/find/?keywords=personal%20development&location=${encodedCity}`,
+        time: 'Lunch hours and evenings',
+        link: `https://www.toastmasters.org/find-a-club?q=San%20Francisco,%20CA,%20United%20States`,
         type: 'learning'
-      };
-      break;
+      },
+      {
+        title: `SF Public Library Adult Programs`,
+        description: `San Francisco Public Library offers free community workshops on communication skills, conflict resolution, and personal development. These programs are designed to help residents build social connections and practical life skills.`,
+        venue: `Main Library (100 Larkin St) and neighborhood branches`,
+        date: futureDate.toLocaleDateString('en-US', dateOptions),
+        time: 'Various times - check online calendar',
+        link: `https://sfpl.org/events-and-classes/adults`,
+        type: 'learning'
+      },
+      {
+        title: `SF Networking & Professional Development Groups`,
+        description: `Active groups like "SF Young Professionals Network" and "San Francisco Women's Professional Network" host regular events focused on building meaningful professional and personal relationships in the Bay Area.`,
+        venue: `Various SF venues and coworking spaces`,
+        date: futureDate.toLocaleDateString('en-US', dateOptions),
+        time: 'After-work hours and weekends',
+        link: `https://www.meetup.com/sf-young-professionals/`,
+        type: 'networking'
+      }
+    ]
+  };
+
+  // Check if we have specific opportunities for this goal category
+  if (specificOpportunities[goalCategory]) {
+    const options = specificOpportunities[goalCategory];
+    opportunity = options[Math.floor(Math.random() * options.length)];
+  } else {
+    // Fallback for other goal categories
+    switch (goalCategory) {
+      case 'improve_relationships':
+        const options = specificOpportunities['improve_relationships'];
+        opportunity = options[Math.floor(Math.random() * options.length)];
+        break;
     
     case 'build_confidence':
-      opportunity = {
-        title: `Confidence & Public Speaking Groups in ${city}`,
-        description: `Join established confidence-building communities in ${city} including Toastmasters chapters and personal growth meetups. These verified groups provide supportive environments to practice speaking, build confidence, and connect with others on similar journeys.`,
-        venue: `Local Toastmasters and community centers in ${city}`,
-        date: futureDate.toLocaleDateString('en-US', dateOptions),
-        time: 'Weekly meetings available',
-        link: `https://www.toastmasters.org/find-a-club?q=${encodedCity}`,
-        type: 'learning'
-      };
+      const confidenceOptions = [
+        {
+          title: `San Francisco Toastmasters Clubs - Public Speaking Practice`,
+          description: `Build confidence through structured speaking practice at established Toastmasters clubs throughout SF. These supportive environments help you develop communication skills while connecting with others working on similar goals.`,
+          venue: `Multiple SF locations - Financial District, SOMA, Mission`,
+          date: futureDate.toLocaleDateString('en-US', dateOptions),
+          time: 'Lunch hours and evening meetings',
+          link: `https://www.toastmasters.org/find-a-club?q=San%20Francisco,%20CA,%20United%20States`,
+          type: 'learning'
+        },
+        {
+          title: `SF Improv Classes & Drop-In Workshops`,
+          description: `BATS Improv and other SF comedy theaters offer regular improv classes and workshops that build confidence, spontaneity, and social skills in a fun, supportive environment.`,
+          venue: `BATS Theater (Pier 39), Various SF venues`,
+          date: futureDate.toLocaleDateString('en-US', dateOptions),
+          time: 'Evening classes and weekend workshops',
+          link: `https://www.improv.org/classes/`,
+          type: 'creative'
+        }
+      ];
+      opportunity = confidenceOptions[Math.floor(Math.random() * confidenceOptions.length)];
       break;
     
     case 'explore_paths':
@@ -82,6 +126,7 @@ const generateLocalOpportunities = async (city, goalCategory, userValues = []) =
         link: `https://www.meetup.com/find/?keywords=personal%20growth&location=${encodedCity}`,
         type: 'general'
       };
+    }
   }
 
   // Return the verified platform opportunity directly
