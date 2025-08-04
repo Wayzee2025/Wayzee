@@ -1,9 +1,37 @@
 const express = require('express');
 const router = express.Router();
 
+// Get nearby cities within 20-mile radius for expanded search
+const getNearbyAreas = (city) => {
+  const cityAreaMap = {
+    'San Francisco': ['San Francisco', 'Oakland', 'Berkeley', 'San Jose', 'Palo Alto', 'Mountain View', 'Fremont'],
+    'Oakland': ['Oakland', 'San Francisco', 'Berkeley', 'Hayward', 'Fremont', 'San Leandro'],
+    'Los Angeles': ['Los Angeles', 'Santa Monica', 'Beverly Hills', 'Pasadena', 'Long Beach', 'Burbank', 'Glendale'],
+    'New York': ['New York', 'Brooklyn', 'Queens', 'Manhattan', 'Bronx', 'Jersey City', 'Hoboken'],
+    'Chicago': ['Chicago', 'Evanston', 'Oak Park', 'Schaumburg', 'Naperville', 'Aurora'],
+    'Boston': ['Boston', 'Cambridge', 'Somerville', 'Newton', 'Brookline', 'Quincy'],
+    'Seattle': ['Seattle', 'Bellevue', 'Redmond', 'Tacoma', 'Everett', 'Renton'],
+    'Austin': ['Austin', 'Round Rock', 'Cedar Park', 'Georgetown', 'Pflugerville'],
+    'Denver': ['Denver', 'Boulder', 'Aurora', 'Lakewood', 'Thornton', 'Westminster'],
+    'Portland': ['Portland', 'Beaverton', 'Gresham', 'Hillsboro', 'Lake Oswego'],
+    'Miami': ['Miami', 'Miami Beach', 'Coral Gables', 'Hialeah', 'Fort Lauderdale'],
+    'Atlanta': ['Atlanta', 'Sandy Springs', 'Roswell', 'Johns Creek', 'Alpharetta'],
+    'Dallas': ['Dallas', 'Plano', 'Irving', 'Garland', 'Mesquite', 'Richardson'],
+    'Houston': ['Houston', 'Sugar Land', 'The Woodlands', 'Pearland', 'Pasadena'],
+    'Phoenix': ['Phoenix', 'Scottsdale', 'Mesa', 'Tempe', 'Chandler', 'Glendale'],
+    'Philadelphia': ['Philadelphia', 'Camden', 'Chester', 'Upper Darby', 'Norristown'],
+    'San Diego': ['San Diego', 'Chula Vista', 'Oceanside', 'Escondido', 'Carlsbad'],
+    'Las Vegas': ['Las Vegas', 'Henderson', 'North Las Vegas', 'Boulder City']
+  };
+
+  return cityAreaMap[city] || [city, `Greater ${city} Area`, `${city} Metropolitan Area`];
+};
+
 // Generate highly specific local opportunities based on user's goals and values
 const generateLocalOpportunities = async (city, goalCategory, userValues = []) => {
   const encodedCity = encodeURIComponent(city);
+  const nearbyAreas = getNearbyAreas(city);
+  const searchArea = nearbyAreas.slice(0, 3).join(', '); // Use top 3 nearby areas
   const today = new Date();
   const futureDate = new Date(Date.now() + Math.floor(Math.random() * 7 + 1) * 24 * 60 * 60 * 1000);
   const dateOptions = { weekday: 'long', month: 'long', day: 'numeric' };
@@ -24,19 +52,23 @@ const generateLocalOpportunities = async (city, goalCategory, userValues = []) =
           role: "system",
           content: `You are helping someone in ${city} find SPECIFIC, ACTIONABLE local opportunities that directly connect to their goal: ${goalCategory} and values: ${userValues.join(', ')}.
 
+          SEARCH AREA: Look for opportunities in ${city} and nearby areas within 20 miles: ${searchArea}. This expands their options while keeping it accessible.
+
           Create a specific opportunity that:
           1. Addresses their EXACT goal category (${goalCategory})
           2. Incorporates their personal values (${userValues.join(', ')})
           3. Provides a SPECIFIC, searchable event title or program name
           4. Includes specific venue details and realistic timing
           5. Creates a targeted search link that will help them find this exact type of opportunity
+          6. May be located in ${city} or nearby areas like ${nearbyAreas.slice(1, 3).join(' or ')}
 
           CRITICAL REQUIREMENTS:
           - Make it specific to their goal, not generic networking
           - Use their values to personalize the recommendation
           - Create realistic, specific venue names and program titles
-          - Generate search links that target their exact needs
+          - Generate search links that target their exact needs across the metro area
           - Focus on actionable steps they can take this week
+          - Include travel considerations if the venue is outside ${city}
 
           Examples of specific opportunities:
           - "Authentic Communication Workshop for Personal Growth Seekers"
@@ -50,20 +82,23 @@ const generateLocalOpportunities = async (city, goalCategory, userValues = []) =
           Respond with JSON containing:
           - title: Specific opportunity name that matches their goal and values
           - description: How this specifically helps with their goal and values
-          - venue: Specific venue or location details in ${city}
+          - venue: Specific venue or location details (may be in ${city} or nearby areas)
           - date: Upcoming date within next 7 days
           - time: Realistic time
-          - link: Targeted search URL for this specific type of opportunity
+          - link: Targeted search URL for this specific type of opportunity in the metro area
           - type: category
-          - actionStep: One specific action they should take to participate`
+          - actionStep: One specific action they should take to participate
+          - travelNote: If venue is outside ${city}, include brief travel guidance`
         },
         {
           role: "user", 
           content: `Goal: ${goalCategory}
           Values: ${userValues.join(', ')}
-          City: ${city}
+          Primary City: ${city}
+          Metro Area: ${searchArea}
+          Nearby Areas: ${nearbyAreas.join(', ')}
           
-          Create a specific opportunity that directly helps with "${goalCategory}" while honoring their values of ${userValues.join(', ')}. Make it actionable and specific to their needs, not a generic recommendation.`
+          Create a specific opportunity that directly helps with "${goalCategory}" while honoring their values of ${userValues.join(', ')}. The opportunity can be in ${city} or nearby areas within 20 miles. Make it actionable and specific to their needs, not a generic recommendation.`
         }
       ],
       response_format: { type: "json_object" },
@@ -78,14 +113,15 @@ const generateLocalOpportunities = async (city, goalCategory, userValues = []) =
     console.log('Generated AI-powered specific opportunity:', opportunity);
     
     return {
-      title: opportunity.title || `${goalCategory} opportunity in ${city}`,
+      title: opportunity.title || `${goalCategory} opportunity in ${searchArea}`,
       description: opportunity.description || 'Personalized opportunity for your goals',
       venue: opportunity.venue || 'Local venue',
       date: validDate,
       time: opportunity.time || 'TBD',
-      link: opportunity.link || `https://www.google.com/search?q=${encodeURIComponent(opportunity.title + ' ' + city)}`,
+      link: opportunity.link || `https://www.google.com/search?q=${encodeURIComponent(opportunity.title + ' ' + searchArea)}`,
       type: opportunity.type || 'learning',
-      actionStep: opportunity.actionStep || 'Contact venue for details'
+      actionStep: opportunity.actionStep || 'Contact venue for details',
+      travelNote: opportunity.travelNote || null
     };
 
   } catch (error) {
@@ -97,19 +133,23 @@ const generateLocalOpportunities = async (city, goalCategory, userValues = []) =
 // Fallback for when OpenAI is not available
 const createFallbackOpportunity = (city, goalCategory, futureDate, dateOptions, userValues = []) => {
   const encodedCity = encodeURIComponent(city);
+  const nearbyAreas = getNearbyAreas(city);
+  const searchArea = nearbyAreas.slice(0, 3).join(', ');
   let opportunity;
   
   switch (goalCategory) {
     case 'improve_relationships':
+      const relationshipVenue = nearbyAreas.length > 1 && Math.random() > 0.5 ? nearbyAreas[1] : city;
       opportunity = {
-        title: `Authentic Communication Workshop - ${city}`,
+        title: `Authentic Communication Workshop - ${searchArea}`,
         description: `Build deeper relationships through values-based communication. This workshop focuses on connecting authentically while honoring your values: ${userValues.join(', ')}. Learn practical skills for meaningful conversations and genuine connections.`,
-        venue: `Community center in ${city}`,
+        venue: `Community center in ${relationshipVenue}`,
         date: futureDate.toLocaleDateString('en-US', dateOptions),
         time: '7:00 PM - 9:00 PM',
-        link: `https://www.eventbrite.com/d/${city.toLowerCase().replace(/\s+/g, '-')}/authentic-communication-workshop/`,
+        link: `https://www.eventbrite.com/d/${searchArea.toLowerCase().replace(/\s+/g, '-').replace(/,/g, '--')}/authentic-communication-workshop/`,
         type: 'learning',
-        actionStep: 'Search for communication workshops that align with your values'
+        actionStep: 'Search for communication workshops in your metro area that align with your values',
+        travelNote: relationshipVenue !== city ? `Located in ${relationshipVenue}, approximately 15-25 minutes from ${city}` : null
       };
       break;
     

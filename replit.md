@@ -10,6 +10,14 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
+- **August 4, 2025**: EXPANDED RADIUS ENHANCEMENT - Added 20-mile radius search for local opportunities
+- **August 4, 2025**: Enhanced local recommendations with nearby cities within 20-mile radius (Oakland, Berkeley, San Jose, etc.)
+- **August 4, 2025**: Implemented metro area mapping for major cities to expand opportunity coverage
+- **August 4, 2025**: Added travel guidance when venues are located outside primary city
+- **August 4, 2025**: PERSONALIZATION BREAKTHROUGH - AI-powered specific opportunity generation
+- **August 4, 2025**: Replaced generic event searches with highly personalized, values-based recommendations
+- **August 4, 2025**: Created specific workshop titles that incorporate user's exact goals and values
+- **August 4, 2025**: Added concrete venue details and actionable participation steps
 - **July 31, 2025**: MAJOR HOMEPAGE ENHANCEMENT - Full-Screen Hero Section Implementation
 - **July 31, 2025**: Created Slack-style immersive hero experience with dynamic message animation
 - **July 31, 2025**: Added rotating question endings: "...what do you see?" / "...how does it feel?" / "...what's your next step?"
