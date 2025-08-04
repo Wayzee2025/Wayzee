@@ -30,7 +30,7 @@ const generateLocalOpportunities = async (city, goalCategory, userValues = []) =
           - venue: Realistic venue name for that city
           - date: Upcoming date within next 7 days. TODAY IS ${new Date().toISOString().split('T')[0]} so use dates AFTER this date only. Format as YYYY-MM-DD or "This Saturday" or "Next Tuesday"
           - time: Realistic time
-          - link: Realistic event platform URL (eventbrite, meetup, facebook events, etc.)
+          - link: Set this to "PLACEHOLDER" - we will replace with working search URL
           - type: category like "networking", "fitness", "creative", "learning"
           
           CRITICAL: The current date is ${new Date().toISOString().split('T')[0]} (${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}). 
@@ -94,24 +94,54 @@ const generateLocalOpportunities = async (city, goalCategory, userValues = []) =
       validDate = futureDate.toLocaleDateString('en-US', options);
     }
     
+    // Generate working links based on the goal category and city
+    const generateWorkingLink = (goalCategory, city) => {
+      const encodedCity = encodeURIComponent(city);
+      
+      switch (goalCategory) {
+        case 'improve_relationships':
+        case 'build_confidence':
+          return `https://www.meetup.com/find/?keywords=personal%20development&location=${encodedCity}`;
+        case 'daily_rhythm':
+        case 'creative_reconnection':
+          return `https://www.eventbrite.com/d/${city.toLowerCase().replace(/\s+/g, '-')}/wellness/`;
+        case 'explore_paths':
+          return `https://www.linkedin.com/events/search/?keywords=career%20networking&location=${encodedCity}`;
+        case 'clarify_success':
+          return `https://www.meetup.com/find/?keywords=goal%20setting&location=${encodedCity}`;
+        default:
+          return `https://www.meetup.com/find/?keywords=personal%20growth&location=${encodedCity}`;
+      }
+    };
+
+    // Always use our working links instead of AI-generated fake URLs
+    const workingLink = generateWorkingLink(goalCategory, city);
+
     return {
       title: opportunity.title || `${goalCategory} opportunity in ${city}`,
       description: opportunity.description || 'Local opportunity for personal growth',
       venue: opportunity.venue || 'Local venue',
       date: validDate,
       time: opportunity.time || 'Evening',
-      link: opportunity.link || `https://www.eventbrite.com/d/${city.toLowerCase().replace(/\s+/g, '-')}/`,
+      link: workingLink,
       type: opportunity.type || 'general'
     };
   } catch (error) {
     console.error('Error generating local opportunity:', error);
+    
+    // Generate a near-future date for fallback
+    const daysFromNow = Math.floor(Math.random() * 7) + 1;
+    const futureDate = new Date(Date.now() + daysFromNow * 24 * 60 * 60 * 1000);
+    const options = { weekday: 'long', month: 'long', day: 'numeric' };
+    const fallbackDate = futureDate.toLocaleDateString('en-US', options);
+    
     return {
       title: `${goalCategory} opportunity in ${city}`,
       description: 'Connect with your local community for personal growth',
       venue: 'Local community center',
-      date: 'This weekend',
+      date: fallbackDate,
       time: 'Various times',
-      link: `https://www.meetup.com/find/?keywords=${encodeURIComponent(goalCategory)}&location=${encodeURIComponent(city)}`,
+      link: `https://www.meetup.com/find/?keywords=${encodeURIComponent(goalCategory.replace('_', ' '))}&location=${encodeURIComponent(city)}`,
       type: 'general'
     };
   }
