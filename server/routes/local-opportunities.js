@@ -27,6 +27,28 @@ const getNearbyAreas = (city) => {
   return cityAreaMap[city] || [city, `Greater ${city} Area`, `${city} Metropolitan Area`];
 };
 
+// Generate working links to actual platforms
+const generateWorkingLink = (city, goalCategory, title) => {
+  const encodedCity = encodeURIComponent(city);
+  const encodedTitle = encodeURIComponent(title);
+  
+  // Create working links based on goal category and city
+  switch (goalCategory) {
+    case 'improve_relationships':
+      return `https://www.meetup.com/find/?keywords=communication+relationships&location=${encodedCity}`;
+    case 'build_confidence':
+      return `https://www.meetup.com/find/?keywords=confidence+public+speaking&location=${encodedCity}`;
+    case 'explore_paths':
+      return `https://www.meetup.com/find/?keywords=career+networking&location=${encodedCity}`;
+    case 'daily_rhythm':
+      return `https://www.eventbrite.com/d/${city.toLowerCase().replace(/\s+/g, '-')}/wellness/`;
+    case 'creative_reconnection':
+      return `https://www.eventbrite.com/d/${city.toLowerCase().replace(/\s+/g, '-')}/arts/`;
+    default:
+      return `https://www.meetup.com/find/?keywords=personal+development&location=${encodedCity}`;
+  }
+};
+
 // Generate highly specific local opportunities based on user's goals and values
 const generateLocalOpportunities = async (city, goalCategory, userValues = []) => {
   const encodedCity = encodeURIComponent(city);
@@ -62,19 +84,26 @@ const generateLocalOpportunities = async (city, goalCategory, userValues = []) =
           5. Creates a targeted search link that will help them find this exact type of opportunity
           6. May be located in ${city} or nearby areas like ${nearbyAreas.slice(1, 3).join(' or ')}
 
-          CRITICAL REQUIREMENTS:
-          - Make it specific to their goal, not generic networking
-          - Use their values to personalize the recommendation
-          - Create realistic, specific venue names and program titles
-          - Generate search links that target their exact needs across the metro area
-          - Focus on actionable steps they can take this week
-          - Include travel considerations if the venue is outside ${city}
+          CRITICAL REQUIREMENTS FOR LINKS:
+          - Create WORKING links to actual platforms where they can find these opportunities
+          - Use established platforms: Meetup.com, Eventbrite.com, local community centers, libraries
+          - For Meetup: Use specific group names that likely exist (e.g., "SF Communication Skills Meetup")
+          - For Eventbrite: Use realistic event categories and location filters
+          - For venues: Link to actual venue websites or contact pages
+          - NO generic search links - only functional URLs that lead to real opportunities
 
-          Examples of specific opportunities:
-          - "Authentic Communication Workshop for Personal Growth Seekers"
-          - "Values-Based Decision Making Circle"
-          - "Confidence Building Through Public Speaking Practice"
-          - "Mindfulness & Integrity Workshop Series"
+          PERSONALIZATION REQUIREMENTS:
+          - Make it specific to their goal: ${goalCategory}
+          - Incorporate their values: ${userValues.join(', ')}
+          - Create realistic venue names and program titles
+          - Focus on actionable steps they can take this week
+          - Include travel considerations if venue is outside ${city}
+
+          REAL PLATFORM EXAMPLES:
+          - Meetup: https://www.meetup.com/san-francisco-communication-skills/
+          - Eventbrite: https://www.eventbrite.com/d/ca--san-francisco/communication-workshop/
+          - Libraries: https://sfpl.org/events-classes/adults
+          - Community Centers: Actual venue websites with event calendars
 
           Current date: ${new Date().toISOString().split('T')[0]}
           Valid dates: Next 7 days only
@@ -82,10 +111,10 @@ const generateLocalOpportunities = async (city, goalCategory, userValues = []) =
           Respond with JSON containing:
           - title: Specific opportunity name that matches their goal and values
           - description: How this specifically helps with their goal and values
-          - venue: Specific venue or location details (may be in ${city} or nearby areas)
+          - venue: Specific venue or location details (may be in ${city} or nearby areas) 
           - date: Upcoming date within next 7 days
           - time: Realistic time
-          - link: Targeted search URL for this specific type of opportunity in the metro area
+          - link: WORKING URL to actual platform where they can find/join this opportunity
           - type: category
           - actionStep: One specific action they should take to participate
           - travelNote: If venue is outside ${city}, include brief travel guidance`
@@ -118,7 +147,7 @@ const generateLocalOpportunities = async (city, goalCategory, userValues = []) =
       venue: opportunity.venue || 'Local venue',
       date: validDate,
       time: opportunity.time || 'TBD',
-      link: opportunity.link || `https://www.google.com/search?q=${encodeURIComponent(opportunity.title + ' ' + searchArea)}`,
+      link: opportunity.link || generateWorkingLink(city, goalCategory, opportunity.title),
       type: opportunity.type || 'learning',
       actionStep: opportunity.actionStep || 'Contact venue for details',
       travelNote: opportunity.travelNote || null
@@ -146,7 +175,7 @@ const createFallbackOpportunity = (city, goalCategory, futureDate, dateOptions, 
         venue: `Community center in ${relationshipVenue}`,
         date: futureDate.toLocaleDateString('en-US', dateOptions),
         time: '7:00 PM - 9:00 PM',
-        link: `https://www.eventbrite.com/d/${searchArea.toLowerCase().replace(/\s+/g, '-').replace(/,/g, '--')}/authentic-communication-workshop/`,
+        link: `https://www.meetup.com/find/?keywords=communication+relationships&location=${encodeURIComponent(city)}`,
         type: 'learning',
         actionStep: 'Search for communication workshops in your metro area that align with your values',
         travelNote: relationshipVenue !== city ? `Located in ${relationshipVenue}, approximately 15-25 minutes from ${city}` : null
@@ -154,54 +183,62 @@ const createFallbackOpportunity = (city, goalCategory, futureDate, dateOptions, 
       break;
     
     case 'build_confidence':
+      const confidenceVenue = nearbyAreas.length > 1 && Math.random() > 0.5 ? nearbyAreas[1] : city;
       opportunity = {
-        title: `Values-Based Confidence Circle - ${city}`,
+        title: `Values-Based Confidence Circle - ${searchArea}`,
         description: `Build authentic confidence by aligning actions with your core values: ${userValues.join(', ')}. Practice speaking up, taking action, and making decisions that reflect your true self in a supportive group setting.`,
-        venue: `Local community center`,
+        venue: `Community center in ${confidenceVenue}`,
         date: futureDate.toLocaleDateString('en-US', dateOptions),
         time: '10:00 AM - 12:00 PM',
-        link: `https://www.meetup.com/find/?keywords=values+confidence+building&location=${encodedCity}`,
+        link: `https://www.meetup.com/find/?keywords=confidence+public+speaking&location=${encodeURIComponent(city)}`,
         type: 'learning',
-        actionStep: 'Join a confidence-building group that emphasizes values alignment'
+        actionStep: 'Join a confidence-building group that emphasizes values alignment',
+        travelNote: confidenceVenue !== city ? `Located in ${confidenceVenue}, approximately 15-25 minutes from ${city}` : null
       };
       break;
     
     case 'explore_paths':
+      const careerVenue = nearbyAreas.length > 1 && Math.random() > 0.5 ? nearbyAreas[1] : city;
       opportunity = {
-        title: `Values-Driven Career Exploration Workshop - ${city}`,
+        title: `Values-Driven Career Exploration Workshop - ${searchArea}`,
         description: `Explore career paths that align with your values: ${userValues.join(', ')}. Connect with professionals who've made values-based career decisions and learn practical steps for exploring new directions.`,
-        venue: `Professional development center in ${city}`,
+        venue: `Professional development center in ${careerVenue}`,
         date: futureDate.toLocaleDateString('en-US', dateOptions),
         time: '6:00 PM - 8:00 PM',
-        link: `https://www.meetup.com/find/?keywords=career+exploration+values&location=${encodedCity}`,
+        link: `https://www.meetup.com/find/?keywords=career+networking&location=${encodeURIComponent(city)}`,
         type: 'networking',
-        actionStep: 'Find career exploration groups that focus on values alignment'
+        actionStep: 'Find career exploration groups that focus on values alignment',
+        travelNote: careerVenue !== city ? `Located in ${careerVenue}, approximately 15-25 minutes from ${city}` : null
       };
       break;
     
     case 'daily_rhythm':
+      const wellnessVenue = nearbyAreas.length > 1 && Math.random() > 0.5 ? nearbyAreas[1] : city;
       opportunity = {
-        title: `Mindful Living & Values Practice - ${city}`,
+        title: `Mindful Living & Values Practice - ${searchArea}`,
         description: `Create daily rhythms that honor your values: ${userValues.join(', ')}. Learn practical techniques for building routines that support your well-being and personal growth goals.`,
-        venue: `Wellness center in ${city}`,
+        venue: `Wellness center in ${wellnessVenue}`,
         date: futureDate.toLocaleDateString('en-US', dateOptions),
         time: '8:00 AM - 10:00 AM',
-        link: `https://www.eventbrite.com/d/${city.toLowerCase().replace(/\s+/g, '-')}/mindful-living-workshop/`,
+        link: `https://www.eventbrite.com/d/${city.toLowerCase().replace(/\s+/g, '-')}/wellness/`,
         type: 'wellness',
-        actionStep: 'Look for mindfulness groups that emphasize daily practices'
+        actionStep: 'Look for mindfulness groups that emphasize daily practices',
+        travelNote: wellnessVenue !== city ? `Located in ${wellnessVenue}, approximately 15-25 minutes from ${city}` : null
       };
       break;
     
     default:
+      const generalVenue = nearbyAreas.length > 1 && Math.random() > 0.5 ? nearbyAreas[1] : city;
       opportunity = {
-        title: `Personal Growth Circle - ${city}`,
+        title: `Personal Growth Circle - ${searchArea}`,
         description: `Connect with others exploring how to live according to their values: ${userValues.join(', ')}. Share experiences, get support, and learn practical strategies for personal development and goal achievement.`,
-        venue: `${city} community space`,
+        venue: `Community space in ${generalVenue}`,
         date: futureDate.toLocaleDateString('en-US', dateOptions),
         time: '6:30 PM - 8:30 PM',
-        link: `https://www.meetup.com/find/?keywords=personal+growth+values&location=${encodedCity}`,
+        link: `https://www.meetup.com/find/?keywords=personal+development&location=${encodeURIComponent(city)}`,
         type: 'general',
-        actionStep: 'Find personal growth groups that focus on values-based living'
+        actionStep: 'Find personal growth groups that focus on values-based living',
+        travelNote: generalVenue !== city ? `Located in ${generalVenue}, approximately 15-25 minutes from ${city}` : null
       };
   }
   
