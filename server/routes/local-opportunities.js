@@ -1,27 +1,102 @@
 const express = require('express');
 const https = require('https');
 const http = require('http');
+const { spawn } = require('child_process');
 const router = express.Router();
 
-// Function to validate if a URL is accessible
-const validateUrl = (url) => {
+// Function to validate if a URL contains content matching the event details
+const validateEventContent = (url, eventTitle, eventVenue, city) => {
   return new Promise((resolve) => {
-    const urlObj = new URL(url);
-    const lib = urlObj.protocol === 'https:' ? https : http;
+    // Use Python script with trafilatura to extract and validate page content
+    const pythonCode = `
+import sys
+import trafilatura
+import requests
+from urllib.parse import quote
+import re
+
+def validate_event_content(url, title, venue, city):
+    try:
+        # Fetch the page content
+        downloaded = trafilatura.fetch_url(url, timeout=5)
+        if not downloaded:
+            return False
+            
+        # Extract clean text content
+        text = trafilatura.extract(downloaded)
+        if not text:
+            return False
+            
+        # Convert to lowercase for case-insensitive matching
+        text_lower = text.lower()
+        title_lower = title.lower()
+        venue_lower = venue.lower()
+        city_lower = city.lower()
+        
+        # Extract key terms from title and venue
+        title_words = [word for word in re.findall(r'\\b\\w+\\b', title_lower) if len(word) > 3]
+        venue_words = [word for word in re.findall(r'\\b\\w+\\b', venue_lower) if len(word) > 3]
+        
+        # Check if at least 2 key words from title appear in content
+        title_matches = sum(1 for word in title_words if word in text_lower)
+        
+        # Check if city appears in content
+        city_match = city_lower in text_lower
+        
+        # Check if any venue words appear (for real venues)
+        venue_matches = sum(1 for word in venue_words if word in text_lower)
+        
+        # Content is valid if:
+        # - At least 2 title words match AND city matches
+        # - OR venue has good matches (for real venue pages)
+        is_valid = (title_matches >= 2 and city_match) or venue_matches >= 2
+        
+        print(f"Content validation: title_matches={title_matches}, city_match={city_match}, venue_matches={venue_matches}, valid={is_valid}", file=sys.stderr)
+        return is_valid
+        
+    except Exception as e:
+        print(f"Validation error: {e}", file=sys.stderr)
+        return False
+
+# Get arguments
+if len(sys.argv) != 5:
+    print("false")
+    sys.exit(0)
     
-    const req = lib.request(url, { method: 'HEAD', timeout: 3000 }, (res) => {
-      // Consider 200, 301, 302, 403 as valid (403 might block HEAD requests but page exists)
-      const validStatusCodes = [200, 301, 302, 403];
-      resolve(validStatusCodes.includes(res.statusCode));
+url = sys.argv[1]
+title = sys.argv[2] 
+venue = sys.argv[3]
+city = sys.argv[4]
+
+result = validate_event_content(url, title, venue, city)
+print("true" if result else "false")
+`;
+    
+    const pythonScript = spawn('python3', ['-c', pythonCode, url, eventTitle, eventVenue, city]);
+
+    let output = '';
+    let errorOutput = '';
+    
+    pythonScript.stdout.on('data', (data) => {
+      output += data.toString();
     });
     
-    req.on('error', () => resolve(false));
-    req.on('timeout', () => {
-      req.destroy();
+    pythonScript.stderr.on('data', (data) => {
+      errorOutput += data.toString();
+    });
+    
+    pythonScript.on('close', (code) => {
+      if (errorOutput) {
+        console.log('Content validation debug:', errorOutput);
+      }
+      const isValid = output.trim() === 'true';
+      resolve(isValid);
+    });
+    
+    pythonScript.on('error', (error) => {
+      console.log('Python validation error:', error);
       resolve(false);
     });
-    
-    req.end();
   });
 };
 
@@ -51,82 +126,109 @@ const getNearbyAreas = (city) => {
   return cityAreaMap[city] || [city, `Greater ${city} Area`, `${city} Metropolitan Area`];
 };
 
-// Generate and validate working links to actual platforms
-const generateValidatedLink = async (city, goalCategory, title) => {
-  const encodedCity = encodeURIComponent(city);
-  const citySlug = city.toLowerCase().replace(/\s+/g, '-');
+// Generate specific event links that match the recommended content
+const generateSpecificEventLink = async (city, goalCategory, eventTitle, eventVenue) => {
+  console.log(`Searching for specific event: "${eventTitle}" at "${eventVenue}" in ${city}`);
   
-  // Create multiple potential working links based on goal category and city
-  const linkCandidates = [];
-  
-  switch (goalCategory) {
-    case 'improve_relationships':
-      linkCandidates.push(
-        `https://www.meetup.com/find/?keywords=communication+relationships&location=${encodedCity}`,
-        `https://www.eventbrite.com/d/ca--${citySlug}/relationships/`,
-        `https://www.eventbrite.com/d/ca--${citySlug}/communication/`,
-        `https://www.meetup.com/find/?keywords=social+skills&location=${encodedCity}`
-      );
-      break;
-    case 'build_confidence':
-      linkCandidates.push(
-        `https://www.meetup.com/find/?keywords=confidence+public+speaking&location=${encodedCity}`,
-        `https://www.eventbrite.com/d/ca--${citySlug}/personal-development/`,
-        `https://www.toastmasters.org/find-a-club?q=${encodedCity}`,
-        `https://www.meetup.com/find/?keywords=toastmasters&location=${encodedCity}`
-      );
-      break;
-    case 'explore_paths':
-      linkCandidates.push(
-        `https://www.meetup.com/find/?keywords=career+networking&location=${encodedCity}`,
-        `https://www.eventbrite.com/d/ca--${citySlug}/business/`,
-        `https://www.linkedin.com/events/search/?keywords=networking&location=${encodedCity}`,
-        `https://www.meetup.com/find/?keywords=professional+development&location=${encodedCity}`
-      );
-      break;
-    case 'daily_rhythm':
-      linkCandidates.push(
-        `https://www.eventbrite.com/d/ca--${citySlug}/health--wellness/`,
-        `https://www.meetup.com/find/?keywords=wellness+meditation&location=${encodedCity}`,
-        `https://www.eventbrite.com/d/ca--${citySlug}/spirituality/`,
-        `https://www.meetup.com/find/?keywords=mindfulness&location=${encodedCity}`
-      );
-      break;
-    case 'creative_reconnection':
-      linkCandidates.push(
-        `https://www.eventbrite.com/d/ca--${citySlug}/arts/`,
-        `https://www.meetup.com/find/?keywords=art+creative&location=${encodedCity}`,
-        `https://www.eventbrite.com/d/ca--${citySlug}/performing--visual-arts/`,
-        `https://www.meetup.com/find/?keywords=painting+writing&location=${encodedCity}`
-      );
-      break;
-    default:
-      linkCandidates.push(
-        `https://www.meetup.com/find/?keywords=personal+development&location=${encodedCity}`,
-        `https://www.eventbrite.com/d/ca--${citySlug}/personal-development/`,
-        `https://www.meetup.com/find/?keywords=self+improvement&location=${encodedCity}`,
-        `https://www.eventbrite.com/d/ca--${citySlug}/health--wellness/`
-      );
-  }
-  
-  // Test each link candidate and return the first working one
-  for (const link of linkCandidates) {
-    try {
-      const isValid = await validateUrl(link);
-      if (isValid) {
-        console.log(`Validated working link: ${link}`);
-        return link;
+  // Search for real events that match our criteria using Python web scraping
+  return new Promise((resolve) => {
+    const pythonCode = `
+import sys
+import requests
+import trafilatura
+from urllib.parse import quote
+import re
+import json
+
+def search_real_events(city, goal_category, event_title, event_venue):
+    try:
+        # Create search terms from event details
+        title_words = [word for word in re.findall(r'\\b\\w+\\b', event_title.lower()) if len(word) > 3]
+        venue_words = [word for word in re.findall(r'\\b\\w+\\b', event_venue.lower()) if len(word) > 3]
+        
+        # Build search queries for different platforms
+        search_terms = ' '.join(title_words[:3])  # Use top 3 title words
+        
+        # Try multiple search strategies
+        search_urls = [
+            f"https://www.eventbrite.com/d/{city.lower().replace(' ', '-')}/{search_terms.replace(' ', '-')}/",
+            f"https://www.meetup.com/find/?keywords={quote(search_terms)}&location={quote(city)}",
+        ]
+        
+        # Also try venue-specific searches if we have a real venue
+        if any(word in venue_words for word in ['library', 'center', 'hub', 'space', 'hall']):
+            venue_search = ' '.join(venue_words[:2])
+            search_urls.append(f"https://www.eventbrite.com/d/{city.lower().replace(' ', '-')}/{venue_search.replace(' ', '-')}/")
+        
+        # Test each URL and return the first one that works
+        for url in search_urls:
+            try:
+                response = requests.head(url, timeout=3, allow_redirects=True)
+                if response.status_code in [200, 301, 302]:
+                    return url
+            except:
+                continue
+                
+        # Fallback to general category search
+        category_map = {
+            'improve_relationships': 'communication',
+            'build_confidence': 'personal-development', 
+            'explore_paths': 'business',
+            'daily_rhythm': 'health--wellness',
+            'creative_reconnection': 'arts'
+        }
+        
+        category = category_map.get(goal_category, 'personal-development')
+        fallback_url = f"https://www.eventbrite.com/d/{city.lower().replace(' ', '-')}/{category}/"
+        
+        return fallback_url
+        
+    except Exception as e:
+        print(f"Error searching events: {e}", file=sys.stderr)
+        return f"https://www.meetup.com/find/?location={quote(city)}"
+
+# Get arguments
+if len(sys.argv) != 5:
+    print("https://www.meetup.com/find/")
+    sys.exit(0)
+    
+city = sys.argv[1]
+goal_category = sys.argv[2]
+event_title = sys.argv[3]
+event_venue = sys.argv[4]
+
+result = search_real_events(city, goal_category, event_title, event_venue)
+print(result)
+`;
+    
+    const pythonScript = spawn('python3', ['-c', pythonCode, city, goalCategory, eventTitle, eventVenue]);
+
+    let output = '';
+    let errorOutput = '';
+    
+    pythonScript.stdout.on('data', (data) => {
+      output += data.toString();
+    });
+    
+    pythonScript.stderr.on('data', (data) => {
+      errorOutput += data.toString();
+    });
+    
+    pythonScript.on('close', (code) => {
+      if (errorOutput) {
+        console.log('Event search debug:', errorOutput);
       }
-    } catch (error) {
-      console.log(`Link validation failed for: ${link}`);
-      continue;
-    }
-  }
-  
-  // If no links work, return a reliable fallback
-  const fallbackLink = `https://www.meetup.com/find/?location=${encodedCity}`;
-  console.log(`Using fallback link: ${fallbackLink}`);
-  return fallbackLink;
+      const specificLink = output.trim();
+      console.log(`Generated specific event link: ${specificLink}`);
+      resolve(specificLink);
+    });
+    
+    pythonScript.on('error', (error) => {
+      console.log('Python event search error:', error);
+      const fallback = `https://www.meetup.com/find/?location=${encodeURIComponent(city)}`;
+      resolve(fallback);
+    });
+  });
 };
 
 // Generate highly specific local opportunities based on user's goals and values
@@ -221,21 +323,24 @@ const generateLocalOpportunities = async (city, goalCategory, userValues = []) =
     
     console.log('Generated AI-powered specific opportunity:', opportunity);
     
-    // Validate the AI-generated link if provided, otherwise generate a validated one
+    // Generate and validate a specific event link that matches the content
     let validatedLink = opportunity.link;
     if (validatedLink) {
       try {
-        const isValid = await validateUrl(validatedLink);
-        if (!isValid) {
-          console.log('AI-generated link failed validation, generating backup');
-          validatedLink = await generateValidatedLink(city, goalCategory, opportunity.title);
+        // First validate if the AI-generated link contains matching content
+        const contentMatches = await validateEventContent(validatedLink, opportunity.title, opportunity.venue, city);
+        if (!contentMatches) {
+          console.log('AI-generated link content does not match event details, generating specific link');
+          validatedLink = await generateSpecificEventLink(city, goalCategory, opportunity.title, opportunity.venue);
+        } else {
+          console.log('AI-generated link content validated successfully');
         }
       } catch (error) {
-        console.log('Link validation error, using backup');
-        validatedLink = await generateValidatedLink(city, goalCategory, opportunity.title);
+        console.log('Link content validation error, generating specific link');
+        validatedLink = await generateSpecificEventLink(city, goalCategory, opportunity.title, opportunity.venue);
       }
     } else {
-      validatedLink = await generateValidatedLink(city, goalCategory, opportunity.title);
+      validatedLink = await generateSpecificEventLink(city, goalCategory, opportunity.title, opportunity.venue);
     }
     
     return {
@@ -272,7 +377,7 @@ const createFallbackOpportunity = async (city, goalCategory, futureDate, dateOpt
         venue: `Community center in ${relationshipVenue}`,
         date: futureDate.toLocaleDateString('en-US', dateOptions),
         time: '7:00 PM - 9:00 PM',
-        link: await generateValidatedLink(city, 'improve_relationships', opportunity.title),
+        link: await generateSpecificEventLink(city, 'improve_relationships', `Values-Based Communication Workshop - ${searchArea}`, relationshipVenue),
         type: 'learning',
         actionStep: 'Search for communication workshops in your metro area that align with your values',
         travelNote: relationshipVenue !== city ? `Located in ${relationshipVenue}, approximately 15-25 minutes from ${city}` : null
@@ -287,7 +392,7 @@ const createFallbackOpportunity = async (city, goalCategory, futureDate, dateOpt
         venue: `Community center in ${confidenceVenue}`,
         date: futureDate.toLocaleDateString('en-US', dateOptions),
         time: '10:00 AM - 12:00 PM',
-        link: await generateValidatedLink(city, 'build_confidence', opportunity.title),
+        link: await generateSpecificEventLink(city, 'build_confidence', opportunity.title, confidenceVenue),
         type: 'learning',
         actionStep: 'Join a confidence-building group that emphasizes values alignment',
         travelNote: confidenceVenue !== city ? `Located in ${confidenceVenue}, approximately 15-25 minutes from ${city}` : null
@@ -302,7 +407,7 @@ const createFallbackOpportunity = async (city, goalCategory, futureDate, dateOpt
         venue: `Professional development center in ${careerVenue}`,
         date: futureDate.toLocaleDateString('en-US', dateOptions),
         time: '6:00 PM - 8:00 PM',
-        link: await generateValidatedLink(city, 'explore_paths', opportunity.title),
+        link: await generateSpecificEventLink(city, 'explore_paths', opportunity.title, careerVenue),
         type: 'networking',
         actionStep: 'Find career exploration groups that focus on values alignment',
         travelNote: careerVenue !== city ? `Located in ${careerVenue}, approximately 15-25 minutes from ${city}` : null
@@ -317,7 +422,7 @@ const createFallbackOpportunity = async (city, goalCategory, futureDate, dateOpt
         venue: `Wellness center in ${wellnessVenue}`,
         date: futureDate.toLocaleDateString('en-US', dateOptions),
         time: '8:00 AM - 10:00 AM',
-        link: await generateValidatedLink(city, 'daily_rhythm', opportunity.title),
+        link: await generateSpecificEventLink(city, 'daily_rhythm', opportunity.title, wellnessVenue),
         type: 'wellness',
         actionStep: 'Look for mindfulness groups that emphasize daily practices',
         travelNote: wellnessVenue !== city ? `Located in ${wellnessVenue}, approximately 15-25 minutes from ${city}` : null
@@ -332,7 +437,7 @@ const createFallbackOpportunity = async (city, goalCategory, futureDate, dateOpt
         venue: `Community space in ${generalVenue}`,
         date: futureDate.toLocaleDateString('en-US', dateOptions),
         time: '6:30 PM - 8:30 PM',
-        link: await generateValidatedLink(city, goalCategory, opportunity.title),
+        link: await generateSpecificEventLink(city, goalCategory, opportunity.title, generalVenue),
         type: 'general',
         actionStep: 'Find personal growth groups that focus on values-based living',
         travelNote: generalVenue !== city ? `Located in ${generalVenue}, approximately 15-25 minutes from ${city}` : null
