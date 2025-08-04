@@ -953,25 +953,42 @@ class WayzeeNavigator {
     }
 
     async enhanceActionWithLocalOpportunity(actionData) {
-        if (!this.currentUser?.city || !this.currentUser?.primaryGoal) {
+        console.log('Enhancing action with local opportunity...', {
+            hasCity: !!this.currentUser?.city,
+            city: this.currentUser?.city,
+            hasGoal: !!this.currentUser?.primaryGoal,
+            goal: this.currentUser?.primaryGoal
+        });
+
+        // Use a default city if user hasn't set one yet, or try to get from onboarding data
+        let city = this.currentUser?.city || this.onboardingData?.city || 'San Francisco';
+        
+        if (!this.currentUser?.primaryGoal) {
+            console.log('No primary goal set, skipping local opportunity enhancement');
             return;
         }
 
         try {
-            const city = this.currentUser.city;
             const goalCategory = this.currentUser.primaryGoal;
             const values = this.currentUser.values || [];
+            
+            console.log('Fetching local opportunity for:', { city, goalCategory, values });
             
             const response = await fetch(`/api/local-opportunities/${encodeURIComponent(city)}/${encodeURIComponent(goalCategory)}?values=${values.join(',')}`);
             
             if (response.ok) {
                 const opportunity = await response.json();
+                console.log('Received local opportunity:', opportunity);
                 
                 // Format the opportunity as a rich local recommendation
                 actionData.opportunity = `🌟 <strong>${opportunity.title}</strong><br>
                 📍 ${opportunity.venue} • ${opportunity.date} at ${opportunity.time}<br>
                 ${opportunity.description}<br>
                 <a href="${opportunity.link}" target="_blank" style="color: #8B5CF6; font-weight: 600; text-decoration: underline;">View Event Details →</a>`;
+                
+                console.log('Enhanced action with local opportunity');
+            } else {
+                console.error('Failed to fetch local opportunity:', response.status, response.statusText);
             }
         } catch (error) {
             console.error('Failed to enhance with local opportunity:', error);
