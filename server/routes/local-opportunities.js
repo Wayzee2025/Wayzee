@@ -94,28 +94,43 @@ const generateLocalOpportunities = async (city, goalCategory, userValues = []) =
       validDate = futureDate.toLocaleDateString('en-US', options);
     }
     
-    // Generate working links based on the goal category and city
-    const generateWorkingLink = (goalCategory, city) => {
+    // Generate event-specific working links based on the event title and details
+    const generateEventSpecificLink = (eventTitle, goalCategory, city, eventType) => {
       const encodedCity = encodeURIComponent(city);
       
-      switch (goalCategory) {
-        case 'improve_relationships':
-        case 'build_confidence':
-          return `https://www.meetup.com/find/?keywords=personal%20development&location=${encodedCity}`;
-        case 'daily_rhythm':
-        case 'creative_reconnection':
-          return `https://www.eventbrite.com/d/${city.toLowerCase().replace(/\s+/g, '-')}/wellness/`;
-        case 'explore_paths':
-          return `https://www.linkedin.com/events/search/?keywords=career%20networking&location=${encodedCity}`;
-        case 'clarify_success':
-          return `https://www.meetup.com/find/?keywords=goal%20setting&location=${encodedCity}`;
-        default:
-          return `https://www.meetup.com/find/?keywords=personal%20growth&location=${encodedCity}`;
+      // Extract meaningful search terms from the event title
+      const searchTerms = eventTitle.toLowerCase()
+        .replace(/workshop|event|meetup|class|session/g, '') // Remove common event words
+        .replace(/[^\w\s]/g, '') // Remove special characters
+        .split(' ')
+        .filter(word => word.length > 2) // Remove short words
+        .slice(0, 3) // Take first 3 meaningful words
+        .join('%20');
+
+      console.log(`Creating link for "${eventTitle}" -> search terms: "${searchTerms}"`);
+
+      // Choose platform based on event type and goal
+      if (eventType === 'networking' || goalCategory === 'explore_paths') {
+        return `https://www.linkedin.com/events/search/?keywords=${searchTerms}&location=${encodedCity}`;
+      } else if (eventType === 'fitness' || eventType === 'wellness') {
+        return `https://www.eventbrite.com/d/${city.toLowerCase().replace(/\s+/g, '-')}/health--wellness/?q=${searchTerms}`;
+      } else if (eventType === 'learning' || goalCategory === 'improve_relationships') {
+        return `https://www.meetup.com/find/?keywords=${searchTerms}&location=${encodedCity}`;
+      } else {
+        // Creative, general, or other events - use Eventbrite as it has good general coverage
+        return `https://www.eventbrite.com/d/${city.toLowerCase().replace(/\s+/g, '-')}/all/?q=${searchTerms}`;
       }
     };
 
-    // Always use our working links instead of AI-generated fake URLs
-    const workingLink = generateWorkingLink(goalCategory, city);
+    // Generate event-specific link using the actual event details
+    const eventTitle = opportunity.title || `${goalCategory} workshop`;
+    const eventType = opportunity.type || 'learning';
+    
+    console.log('Generating link for:', { eventTitle, goalCategory, city, eventType });
+    
+    const workingLink = generateEventSpecificLink(eventTitle, goalCategory, city, eventType);
+    
+    console.log('Generated working link:', workingLink);
 
     return {
       title: opportunity.title || `${goalCategory} opportunity in ${city}`,
