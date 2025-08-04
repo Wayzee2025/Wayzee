@@ -28,11 +28,14 @@ const generateLocalOpportunities = async (city, goalCategory, userValues = []) =
           - title: Specific event/opportunity name (e.g., "SF Tech Leaders Meetup" or "Brooklyn Morning Yoga at Prospect Park")
           - description: 2-3 sentence description of the opportunity
           - venue: Realistic venue name for that city
-          - date: Upcoming date within next 2 weeks
+          - date: Upcoming date within next 7 days. TODAY IS ${new Date().toISOString().split('T')[0]} so use dates AFTER this date only. Format as YYYY-MM-DD or "This Saturday" or "Next Tuesday"
           - time: Realistic time
           - link: Realistic event platform URL (eventbrite, meetup, facebook events, etc.)
           - type: category like "networking", "fitness", "creative", "learning"
           
+          CRITICAL: The current date is ${new Date().toISOString().split('T')[0]} (${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}). 
+          Only suggest events happening in the next 7 days, NEVER suggest past dates or events from 2023 or earlier years. 
+          Valid dates are between ${new Date().toISOString().split('T')[0]} and ${new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]}.
           Make it sound authentic and specific to ${city}. Include local landmarks or neighborhoods when appropriate.`
         },
         {
@@ -41,7 +44,10 @@ const generateLocalOpportunities = async (city, goalCategory, userValues = []) =
           Goal Category: ${goalCategory}
           User Values: ${userValues.join(', ')}
           
-          Generate one specific, realistic local opportunity happening soon.`
+          CURRENT DATE: ${new Date().toISOString().split('T')[0]} (${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })})
+          
+          Generate one specific, realistic local opportunity happening in the next 7 days ONLY. 
+          Do NOT use any dates from 2023 or earlier. Only use current future dates.`
         }
       ],
       response_format: { type: "json_object" },
@@ -49,11 +55,50 @@ const generateLocalOpportunities = async (city, goalCategory, userValues = []) =
     });
 
     const opportunity = JSON.parse(response.choices[0].message.content);
+    
+    // Validate that the date is in the future and format it properly
+    const today = new Date();
+    today.setHours(0, 0, 0, 0); // Reset to start of day for comparison
+    
+    let validDate = opportunity.date;
+    let eventDate = null;
+    
+    // Try to parse the date
+    if (opportunity.date) {
+      eventDate = new Date(opportunity.date);
+      // If date is invalid, in the past, or before 2024, generate a future date
+      if (isNaN(eventDate.getTime()) || eventDate < today || eventDate.getFullYear() < 2024) {
+        eventDate = null;
+      }
+    }
+    
+    // If no valid date, generate one in the next 7 days
+    if (!eventDate) {
+      const daysFromNow = Math.floor(Math.random() * 7) + 1; // 1-7 days from now
+      eventDate = new Date(Date.now() + daysFromNow * 24 * 60 * 60 * 1000);
+      
+      // Format as readable date
+      const options = { weekday: 'long', month: 'long', day: 'numeric' };
+      validDate = eventDate.toLocaleDateString('en-US', options);
+    } else {
+      // Keep the AI-generated date if it's valid and in the future
+      const options = { weekday: 'long', month: 'long', day: 'numeric' };
+      validDate = eventDate.toLocaleDateString('en-US', options);
+    }
+    
+    // Always override with a guaranteed future date if AI returned past date
+    if (!validDate || validDate.includes('2023') || validDate.includes('2022')) {
+      const daysFromNow = Math.floor(Math.random() * 7) + 1;
+      const futureDate = new Date(Date.now() + daysFromNow * 24 * 60 * 60 * 1000);
+      const options = { weekday: 'long', month: 'long', day: 'numeric' };
+      validDate = futureDate.toLocaleDateString('en-US', options);
+    }
+    
     return {
       title: opportunity.title || `${goalCategory} opportunity in ${city}`,
       description: opportunity.description || 'Local opportunity for personal growth',
       venue: opportunity.venue || 'Local venue',
-      date: opportunity.date || 'This week',
+      date: validDate,
       time: opportunity.time || 'Evening',
       link: opportunity.link || `https://www.eventbrite.com/d/${city.toLowerCase().replace(/\s+/g, '-')}/`,
       type: opportunity.type || 'general'
