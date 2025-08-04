@@ -960,8 +960,13 @@ class WayzeeNavigator {
             goal: this.currentUser?.primaryGoal
         });
 
-        // Use a default city if user hasn't set one yet, or try to get from onboarding data
-        let city = this.currentUser?.city || this.onboardingData?.city || 'San Francisco';
+        // Try to get user's actual location first, then fallback to profile city, then detect current location
+        let city = this.currentUser?.city || this.onboardingData?.city;
+        
+        // If no city set in profile, try to detect current location
+        if (!city) {
+            city = await this.detectCurrentLocation() || 'Paris';
+        }
         
         if (!this.currentUser?.primaryGoal) {
             console.log('No primary goal set, skipping local opportunity enhancement');

@@ -111,14 +111,19 @@ const generateLocalOpportunities = async (city, goalCategory, userValues = []) =
 
       // Choose platform based on event type and goal
       if (eventType === 'networking' || goalCategory === 'explore_paths') {
-        return `https://www.linkedin.com/events/search/?keywords=${searchTerms}&location=${encodedCity}`;
+        const quotedTitle = encodeURIComponent(`"${eventTitle}"`);
+        return `https://www.google.com/search?q=${quotedTitle}+${encodedCity}+networking+event`;
       } else if (eventType === 'fitness' || eventType === 'wellness') {
-        return `https://www.eventbrite.com/d/${city.toLowerCase().replace(/\s+/g, '-')}/health--wellness/?q=${searchTerms}`;
+        const quotedTitle = encodeURIComponent(`"${eventTitle}"`);
+        return `https://www.google.com/search?q=${quotedTitle}+${encodedCity}+fitness+wellness`;
       } else if (eventType === 'learning' || goalCategory === 'improve_relationships') {
-        return `https://www.meetup.com/find/?keywords=${searchTerms}&location=${encodedCity}`;
+        // For specific events, create a more targeted search that includes the event title in quotes
+        const quotedTitle = encodeURIComponent(`"${eventTitle}"`);
+        return `https://www.google.com/search?q=${quotedTitle}+${encodedCity}+event+workshop+meetup`;
       } else {
-        // Creative, general, or other events - use Eventbrite as it has good general coverage
-        return `https://www.eventbrite.com/d/${city.toLowerCase().replace(/\s+/g, '-')}/all/?q=${searchTerms}`;
+        // Creative, general, or other events - use Google search for specific events
+        const quotedTitle = encodeURIComponent(`"${eventTitle}"`);
+        return `https://www.google.com/search?q=${quotedTitle}+${encodedCity}+event`;
       }
     };
 
