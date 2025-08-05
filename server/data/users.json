@@ -289,7 +289,62 @@
       "social_media_overwhelm",
       "doubt_traditional_paths"
     ],
-    "onboardingCompletedAt": "2025-08-02T10:45:14.131Z"
+    "onboardingCompletedAt": "2025-08-02T10:45:14.131Z",
+    "aiProfile": {
+      "lastUpdated": "2025-08-05T14:55:13.397Z",
+      "journalEntryCount": 1,
+      "themes": [
+        "self-expression"
+      ],
+      "interests": [],
+      "challenges": [
+        "lack_of_confidence",
+        "social_media_overwhelm"
+      ],
+      "moodPattern": {
+        "[object Object]": 1,
+        "lastMood": {
+          "primaryMood": "happy",
+          "intensity": 0.8,
+          "insights": "The word 'حلوة' (meaning 'beautiful' or 'nice') conveys a positive, pleasant emotion, indicating contentment or appreciation.",
+          "supportiveTone": "false"
+        },
+        "lastUpdated": "2025-08-05T14:55:13.397Z"
+      },
+      "communicationStyle": "emotional",
+      "personalityTraits": [
+        "introspective"
+      ],
+      "mentionedGoals": [
+        "self-improvement"
+      ],
+      "recentInsights": [
+        {
+          "themes": [
+            "self-expression"
+          ],
+          "interests": [],
+          "challenges": [
+            "lack_of_confidence",
+            "social_media_overwhelm"
+          ],
+          "mentionedGoals": [
+            "self-improvement"
+          ],
+          "personalityTraits": [
+            "introspective"
+          ],
+          "communicationStyle": "emotional",
+          "recommendationAreas": [
+            "confidence-building",
+            "social_media_management"
+          ],
+          "confidenceLevel": "low",
+          "progressIndicators": [],
+          "extractedAt": "2025-08-05T14:55:13.397Z"
+        }
+      ]
+    }
   },
   {
     "id": "758bec3d-cefc-4972-b1ba-06abd8db5f14",

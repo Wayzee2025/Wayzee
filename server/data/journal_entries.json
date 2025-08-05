@@ -140,5 +140,22 @@
     "mood": "neutral",
     "emoji": "😐",
     "createdAt": "2025-08-02T10:46:38.862Z"
+  },
+  {
+    "id": "6990ee3f-ab2e-4ee6-9c17-627e76662296",
+    "userId": "98c94192-dae5-49e4-b8b6-cd77ab86d3ad",
+    "type": "voice",
+    "audioPath": "/home/runner/workspace/server/uploads/1754405708052-126015536.webm",
+    "transcript": "حلوة.",
+    "transcriptVisible": true,
+    "detectedMood": {
+      "primaryMood": "happy",
+      "intensity": 0.8,
+      "insights": "The word 'حلوة' (meaning 'beautiful' or 'nice') conveys a positive, pleasant emotion, indicating contentment or appreciation.",
+      "supportiveTone": "false"
+    },
+    "duration": 1,
+    "entryType": "reflection",
+    "createdAt": "2025-08-05T14:55:10.382Z"
   }
 ]

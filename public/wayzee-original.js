@@ -2905,11 +2905,19 @@ class WayzeeNavigator {
         }
 
         try {
+            // Get current token with fallback
+            let token = localStorage.getItem('wayzee_token');
+            if (!token && this.currentUser?.id) {
+                token = this.currentUser.id;
+            }
+            
+            console.log('Submitting text journal with token:', token ? 'Token present' : 'No token found');
+
             const response = await fetch('/api/journaling/text', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${this.currentUser?.id}`
+                    'Authorization': `Bearer ${token}`
                 },
                 body: JSON.stringify({
                     text: textarea.value.trim(),
@@ -2919,15 +2927,50 @@ class WayzeeNavigator {
 
             if (response.ok) {
                 const result = await response.json();
+                console.log('Text entry saved successfully:', result);
                 this.showTextSuccess();
                 textarea.value = '';
                 this.updateCharacterCount();
             } else {
-                throw new Error('Failed to save text entry');
+                const errorText = await response.text();
+                console.error('Server error:', response.status, errorText);
+                
+                // If it's an auth error, try to re-authenticate
+                if (response.status === 401) {
+                    console.log('Authentication failed for text entry, attempting to re-create session...');
+                    const reAuthSuccess = await this.recreateSession();
+                    if (reAuthSuccess) {
+                        console.log('Re-authentication successful, retrying text submission...');
+                        // Retry the submission with new token
+                        const retryToken = localStorage.getItem('wayzee_token');
+                        const retryResponse = await fetch('/api/journaling/text', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${retryToken}`
+                            },
+                            body: JSON.stringify({
+                                text: textarea.value.trim(),
+                                type: 'reflection'
+                            })
+                        });
+                        
+                        if (retryResponse.ok) {
+                            const retryResult = await retryResponse.json();
+                            console.log('Text retry successful:', retryResult);
+                            this.showTextSuccess();
+                            textarea.value = '';
+                            this.updateCharacterCount();
+                            return;
+                        }
+                    }
+                }
+                
+                throw new Error(`Failed to save text entry: ${response.status} ${errorText}`);
             }
         } catch (error) {
             console.error('Text save error:', error);
-            alert('Failed to save your entry. Please try again.');
+            alert(`Failed to save your entry: ${error.message}. Please try again.`);
         }
     }
 
@@ -2973,15 +3016,39 @@ class WayzeeNavigator {
                     'Authorization': `Bearer ${token}`
                 }
             });
-
-            if (response.ok) {
-                const data = await response.json();
-                console.log('Loaded journal entries:', data.entries?.length || 0, 'entries');
-                this.displayJournalEntries(data.entries);
-            } else {
+            
+            if (!response.ok) {
                 console.error('Failed to load entries:', response.status, await response.text());
-                throw new Error('Failed to load entries');
+                
+                // If it's an auth error, try to re-authenticate
+                if (response.status === 401) {
+                    console.log('Authentication failed for entries loading, attempting to re-create session...');
+                    const reAuthSuccess = await this.recreateSession();
+                    if (reAuthSuccess) {
+                        console.log('Re-authentication successful, retrying entries load...');
+                        // Retry loading with new token
+                        const retryToken = localStorage.getItem('wayzee_token');
+                        const retryResponse = await fetch('/api/journaling/entries', {
+                            headers: {
+                                'Authorization': `Bearer ${retryToken}`
+                            }
+                        });
+                        
+                        if (retryResponse.ok) {
+                            const retryData = await retryResponse.json();
+                            this.displayJournalEntries(retryData.entries || []);
+                            return;
+                        }
+                    }
+                }
+                
+                entriesList.innerHTML = '<div class="no-entries">Unable to load entries. Please try again.</div>';
+                return;
             }
+
+            const data = await response.json();
+            console.log('Loaded journal entries:', data.entries?.length || 0, 'entries');
+            this.displayJournalEntries(data.entries || []);
         } catch (error) {
             console.error('Load entries error:', error);
             entriesList.innerHTML = '<p class="no-entries">Failed to load entries. Please try again.</p>';
