@@ -2726,15 +2726,28 @@ class WayzeeNavigator {
                 method: 'POST',
                 body: formData,
                 headers: {
-                    'Authorization': `Bearer ${this.currentUser?.id}`
+                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
                 }
             });
             
             if (response.ok) {
                 const result = await response.json();
-                this.showRecordingSuccess(result);
+                console.log('Recording processed successfully:', result);
+                
+                // Show success feedback with transcript preview
+                if (result.transcript) {
+                    this.showActionFeedback(`Voice entry saved! (+8 points) Transcript: "${result.transcript.slice(0, 50)}..."`, 'success');
+                } else {
+                    this.showActionFeedback('Voice entry saved! (+8 points)', 'success');
+                }
+                
+                // Refresh entries list
+                this.loadJournalEntries();
+                
             } else {
-                throw new Error('Failed to save recording');
+                const errorText = await response.text();
+                console.error('Server error:', response.status, errorText);
+                throw new Error(`Failed to save recording: ${response.status} ${errorText}`);
             }
         } catch (error) {
             console.error('Recording processing error:', error);
@@ -2850,16 +2863,19 @@ class WayzeeNavigator {
         if (!entriesList) return;
 
         try {
+            console.log('Loading journal entries...');
             const response = await fetch('/api/journaling/entries', {
                 headers: {
-                    'Authorization': `Bearer ${this.currentUser?.id}`
+                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
                 }
             });
 
             if (response.ok) {
                 const data = await response.json();
+                console.log('Loaded journal entries:', data.entries?.length || 0, 'entries');
                 this.displayJournalEntries(data.entries);
             } else {
+                console.error('Failed to load entries:', response.status, await response.text());
                 throw new Error('Failed to load entries');
             }
         } catch (error) {

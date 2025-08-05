@@ -23,6 +23,13 @@ router.post('/voice', requireAuth, async (req, res) => {
       return res.status(400).json({ error: 'Failed to upload audio file' });
     }
 
+    console.log('Voice upload received:', { 
+      hasFile: !!req.file, 
+      userId: req.user?.id,
+      fileSize: req.file?.size,
+      body: req.body 
+    });
+
     try {
       if (!req.file) {
         return res.status(400).json({ error: 'No audio file provided' });
