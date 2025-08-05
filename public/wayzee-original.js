@@ -2370,7 +2370,7 @@ class WayzeeNavigator {
 
 
 
-    // Enhanced voice journal with text option and daily reflection
+    // Enhanced voice journal with three-tab interface 
     showVoiceJournal() {
         const container = document.querySelector('.container');
         
@@ -2392,83 +2392,65 @@ class WayzeeNavigator {
         
         // Get today's question (rotates daily)
         const today = new Date().getDate();
-        const todaysQuestion = reflectionQuestions[today % reflectionQuestions.length];
+        const dailyQuestion = reflectionQuestions[today % reflectionQuestions.length];
         
         container.innerHTML = `
             <div class="wayzee-voice-journal">
                 <div class="wayzee-header">
-                    <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
-                    <h2>Journal Your Progress</h2>
-                    <p>Record your thoughts, progress, and insights</p>
+                    <img src="/wayzee-logo-purple.png" alt="Wayzee" class="wayzee-small-logo">
+                    <h2>Daily Reflection</h2>
+                    <p>Your space for growth and insight</p>
                 </div>
-                
+            
+                <div class="daily-question">
+                    <div class="question-icon">💭</div>
+                    <h3>Today's Reflection</h3>
+                    <p class="reflection-question">${dailyQuestion}</p>
+                    <small>Take a moment to think before recording or writing your response</small>
+                </div>
+
                 <div class="journal-tabs">
-                    <button class="tab-btn active" onclick="wayzeeNavigator.showJournalTab('reflection')">Daily Reflection</button>
-                    <button class="tab-btn" onclick="wayzeeNavigator.showJournalTab('voice')">Voice</button>
-                    <button class="tab-btn" onclick="wayzeeNavigator.showJournalTab('text')">Text</button>
-                    <button class="tab-btn" onclick="wayzeeNavigator.showJournalTab('entries')">My Entries</button>
+                    <button class="tab-button active" onclick="wayzeeNavigator.switchJournalTab('voice')">
+                        🎤 Voice
+                    </button>
+                    <button class="tab-button" onclick="wayzeeNavigator.switchJournalTab('text')">
+                        ✏️ Text
+                    </button>
+                    <button class="tab-button" onclick="wayzeeNavigator.switchJournalTab('entries')">
+                        📖 My Entries
+                    </button>
+                </div>
+            
+                <div id="voice-tab" class="journal-tab">
+                    <div class="recording-section">
+                        <div class="record-button" id="record-btn" onclick="wayzeeNavigator.toggleRecording()">
+                            <div class="record-icon">🎤</div>
+                            <span id="record-text">Tap to Record</span>
+                        </div>
+                        <p class="record-info">Maximum 60 seconds • Voice analysis helps improve your journey</p>
+                    </div>
                 </div>
                 
-                <div class="journal-content">
-                    <div id="reflection-tab" class="journal-tab active">
-                        <div class="daily-reflection-modern">
-                            <div class="reflection-card">
-                                <div class="reflection-header-modern">
-                                    <div class="wayzee-icon">🌟</div>
-                                    <h3>Today's Reflection</h3>
-                                    <p class="tagline">You don't have to have it all figured out.</p>
-                                </div>
-                                
-                                <div class="reflection-content">
-                                    <p class="reflection-question-modern" id="current-question">"${todaysQuestion}"</p>
-                                    
-                                    <textarea id="reflection-response" 
-                                        placeholder="Your thoughts..." 
-                                        rows="4" 
-                                        class="reflection-input-modern"></textarea>
-                                    
-                                    <div class="reflection-actions-modern">
-                                        <button class="btn-modern btn-primary-modern" onclick="wayzeeNavigator.saveReflection('${todaysQuestion.replace(/'/g, "\\'")}')">
-                                            Submit
-                                        </button>
-                                        <button class="btn-modern btn-secondary-modern" onclick="wayzeeNavigator.getNewReflectionQuestion()">
-                                            Different Question
-                                        </button>
-                                    </div>
-                                    
-                                    <div id="reflection-confirmation" class="confirmation-modern hidden">
-                                        ✅ Reflection saved successfully!
-                                    </div>
-                                </div>
-                            </div>
+                <div id="text-tab" class="journal-tab" style="display: none;">
+                    <div class="text-journal-section">
+                        <textarea id="journal-text" class="journal-textarea" 
+                            placeholder="Share your thoughts about today's reflection question..."
+                            maxlength="1000"
+                            oninput="wayzeeNavigator.updateCharacterCount()"></textarea>
+                        <div class="journal-controls">
+                            <span class="character-count" id="char-count">0/1000 characters</span>
+                            <button class="btn btn-primary" onclick="wayzeeNavigator.saveTextJournal()">
+                                Save Entry
+                            </button>
                         </div>
                     </div>
+                </div>
                 
-                    <div id="voice-tab" class="journal-tab" style="display: none;">
-                        <div class="recording-section">
-                            <div class="record-button" id="record-btn" onclick="wayzeeNavigator.toggleRecording()">
-                                <div class="record-icon">🎤</div>
-                                <span id="record-text">Start Recording</span>
-                            </div>
-                            <p class="record-info">Maximum 60 seconds • Voice analysis helps improve your journey</p>
-                        </div>
-                    </div>
-                    
-                    <div id="text-tab" class="journal-tab" style="display: none;">
-                        <div class="text-journal-section">
-                            <textarea id="journal-text" class="journal-textarea" 
-                                placeholder="Write about your progress, challenges, or insights today..."></textarea>
-                            <div class="text-journal-actions">
-                                <button class="btn btn-primary" onclick="wayzeeNavigator.saveTextEntry()">
-                                    Save Entry
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div id="entries-tab" class="journal-tab" style="display: none;">
-                        <div id="journal-entries-list">
-                            <p class="no-entries">No journal entries yet. Start recording or writing to track your progress!</p>
+                <div id="entries-tab" class="journal-tab" style="display: none;">
+                    <div class="journal-entries">
+                        <h3>My Journal Entries</h3>
+                        <div id="entries-list" class="loading-entries">
+                            Loading your entries...
                         </div>
                     </div>
                 </div>
@@ -2480,14 +2462,25 @@ class WayzeeNavigator {
                 </div>
             </div>
         `;
+        
+        // Initialize recording state
+        this.isRecording = false;
+        this.audioChunks = [];
+        this.mediaRecorder = null;
+        this.recordingTimer = null;
+        this.recordingStartTime = null;
+        
+        // Load entries automatically
+        this.loadJournalEntries();
     }
 
-    showJournalTab(tabName) {
+    // Switch between journal tabs
+    switchJournalTab(tabName) {
         // Hide all tabs
         document.querySelectorAll('.journal-tab').forEach(tab => {
             tab.style.display = 'none';
         });
-        document.querySelectorAll('.tab-btn').forEach(btn => {
+        document.querySelectorAll('.tab-button').forEach(btn => {
             btn.classList.remove('active');
         });
 
@@ -2498,6 +2491,322 @@ class WayzeeNavigator {
         if (tabName === 'entries') {
             this.loadJournalEntries();
         }
+    }
+
+    // Toggle voice recording
+    toggleRecording() {
+        if (this.isRecording) {
+            this.stopRecording();
+        } else {
+            this.startRecording();
+        }
+    }
+
+    async startRecording() {
+        try {
+            // Request microphone access
+            const stream = await navigator.mediaDevices.getUserMedia({ 
+                audio: {
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    sampleRate: 44100
+                }
+            });
+            
+            // Create MediaRecorder
+            this.mediaRecorder = new MediaRecorder(stream, {
+                mimeType: 'audio/webm'
+            });
+            
+            this.audioChunks = [];
+            this.isRecording = true;
+            this.recordingStartTime = Date.now();
+            
+            this.mediaRecorder.ondataavailable = (event) => {
+                if (event.data.size > 0) {
+                    this.audioChunks.push(event.data);
+                }
+            };
+            
+            this.mediaRecorder.onstop = () => {
+                this.processRecording();
+                // Stop all tracks to release microphone
+                stream.getTracks().forEach(track => track.stop());
+            };
+            
+            // Start recording
+            this.mediaRecorder.start(100); // Collect data every 100ms
+            
+            // Update UI
+            this.updateRecordingUI();
+            
+            // Start timer
+            this.startRecordingTimer();
+            
+            // Auto-stop after 60 seconds
+            setTimeout(() => {
+                if (this.isRecording) {
+                    this.stopRecording();
+                }
+            }, 60000);
+            
+        } catch (error) {
+            console.error('Failed to start recording:', error);
+            alert('Could not access microphone. Please check your browser permissions and try again.');
+        }
+    }
+
+    stopRecording() {
+        if (this.isRecording && this.mediaRecorder) {
+            this.isRecording = false;
+            this.mediaRecorder.stop();
+            this.stopRecordingTimer();
+            
+            // Update UI immediately
+            const recordBtn = document.getElementById('record-btn');
+            const recordText = document.getElementById('record-text');
+            if (recordBtn && recordText) {
+                recordBtn.classList.remove('recording');
+                recordText.textContent = 'Processing...';
+            }
+        }
+    }
+
+    startRecordingTimer() {
+        this.recordingTimer = setInterval(() => {
+            const elapsed = Math.floor((Date.now() - this.recordingStartTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            const timerDisplay = document.getElementById('recording-timer');
+            if (timerDisplay) {
+                timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+        }, 1000);
+    }
+
+    stopRecordingTimer() {
+        if (this.recordingTimer) {
+            clearInterval(this.recordingTimer);
+            this.recordingTimer = null;
+        }
+    }
+
+    updateRecordingUI() {
+        const recordBtn = document.getElementById('record-btn');
+        const recordText = document.getElementById('record-text');
+        
+        if (recordBtn && recordText) {
+            recordBtn.classList.add('recording');
+            recordText.textContent = 'Recording... (Tap to stop)';
+        }
+        
+        // Refresh the view to show timer
+        this.showVoiceJournal();
+    }
+
+    async processRecording() {
+        if (this.audioChunks.length === 0) {
+            alert('No audio recorded. Please try again.');
+            return;
+        }
+        
+        try {
+            // Create audio blob
+            const audioBlob = new Blob(this.audioChunks, { type: 'audio/webm' });
+            const duration = Math.floor((Date.now() - this.recordingStartTime) / 1000);
+            
+            // Create form data
+            const formData = new FormData();
+            formData.append('audio', audioBlob, 'recording.webm');
+            formData.append('duration', duration.toString());
+            formData.append('type', 'reflection');
+            
+            // Submit to server
+            const response = await fetch('/api/journaling/voice', {
+                method: 'POST',
+                body: formData,
+                headers: {
+                    'Authorization': `Bearer ${this.currentUser?.id}`
+                }
+            });
+            
+            if (response.ok) {
+                const result = await response.json();
+                this.showRecordingSuccess(result);
+            } else {
+                throw new Error('Failed to save recording');
+            }
+        } catch (error) {
+            console.error('Recording processing error:', error);
+            alert('Failed to process recording. Please try again.');
+        } finally {
+            // Reset UI
+            const recordBtn = document.getElementById('record-btn');
+            const recordText = document.getElementById('record-text');
+            if (recordBtn && recordText) {
+                recordBtn.classList.remove('recording');
+                recordText.textContent = 'Tap to Record';
+            }
+        }
+    }
+
+    showRecordingSuccess(result) {
+        const voiceTab = document.getElementById('voice-tab');
+        if (voiceTab) {
+            voiceTab.innerHTML = `
+                <div class="recording-success">
+                    <div class="success-icon">✅</div>
+                    <h3>Recording Saved!</h3>
+                    <p>Your voice reflection has been successfully recorded and analyzed.</p>
+                    ${result.transcript ? `
+                        <div class="transcript-preview">
+                            <h4>What you said:</h4>
+                            <p class="transcript-text">"${result.transcript}"</p>
+                        </div>
+                    ` : ''}
+                    <div class="success-actions">
+                        <button class="btn btn-primary" onclick="wayzeeNavigator.showVoiceJournal()">
+                            Record Another
+                        </button>
+                        <button class="btn btn-secondary" onclick="wayzeeNavigator.switchJournalTab('entries')">
+                            View All Entries
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Refresh entries list
+        this.loadJournalEntries();
+    }
+
+    // Text journal functionality
+    updateCharacterCount() {
+        const textarea = document.getElementById('journal-text');
+        const counter = document.getElementById('char-count');
+        if (textarea && counter) {
+            const count = textarea.value.length;
+            counter.textContent = `${count}/1000 characters`;
+            counter.style.color = count > 950 ? '#ef4444' : '';
+        }
+    }
+
+    async saveTextJournal() {
+        const textarea = document.getElementById('journal-text');
+        if (!textarea || !textarea.value.trim()) {
+            alert('Please write something before saving.');
+            return;
+        }
+
+        try {
+            const response = await fetch('/api/journaling/text', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${this.currentUser?.id}`
+                },
+                body: JSON.stringify({
+                    text: textarea.value.trim(),
+                    type: 'reflection'
+                })
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+                this.showTextSuccess();
+                textarea.value = '';
+                this.updateCharacterCount();
+            } else {
+                throw new Error('Failed to save text entry');
+            }
+        } catch (error) {
+            console.error('Text save error:', error);
+            alert('Failed to save your entry. Please try again.');
+        }
+    }
+
+    showTextSuccess() {
+        const textTab = document.getElementById('text-tab');
+        if (textTab) {
+            textTab.innerHTML = `
+                <div class="text-success">
+                    <div class="success-icon">✅</div>
+                    <h3>Entry Saved!</h3>
+                    <p>Your reflection has been saved successfully.</p>
+                    <div class="success-actions">
+                        <button class="btn btn-primary" onclick="wayzeeNavigator.showVoiceJournal()">
+                            Write Another
+                        </button>
+                        <button class="btn btn-secondary" onclick="wayzeeNavigator.switchJournalTab('entries')">
+                            View All Entries
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        // Refresh entries list
+        this.loadJournalEntries();
+    }
+
+    // Load and display journal entries
+    async loadJournalEntries() {
+        const entriesList = document.getElementById('entries-list');
+        if (!entriesList) return;
+
+        try {
+            const response = await fetch('/api/journaling/entries', {
+                headers: {
+                    'Authorization': `Bearer ${this.currentUser?.id}`
+                }
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                this.displayJournalEntries(data.entries);
+            } else {
+                throw new Error('Failed to load entries');
+            }
+        } catch (error) {
+            console.error('Load entries error:', error);
+            entriesList.innerHTML = '<p class="no-entries">Failed to load entries. Please try again.</p>';
+        }
+    }
+
+    displayJournalEntries(entries) {
+        const entriesList = document.getElementById('entries-list');
+        if (!entriesList) return;
+
+        if (!entries || entries.length === 0) {
+            entriesList.innerHTML = '<p class="no-entries">No journal entries yet. Start recording or writing to track your progress!</p>';
+            return;
+        }
+
+        const entriesHTML = entries.map(entry => {
+            const date = new Date(entry.createdAt).toLocaleDateString();
+            const time = new Date(entry.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            return `
+                <div class="entry-item">
+                    <div class="entry-header">
+                        <div class="entry-type">
+                            ${entry.type === 'voice' ? '🎤 Voice Entry' : '✏️ Text Entry'}
+                        </div>
+                        <div class="entry-date">${date} at ${time}</div>
+                    </div>
+                    <div class="entry-content">
+                        ${entry.type === 'voice' && entry.transcript ? 
+                            `<p>"${entry.transcript}"</p>` : 
+                            entry.text ? `<p>${entry.text}</p>` : 
+                            `<p>Voice recording (${entry.duration || 0}s)</p>`
+                        }
+                    </div>
+                    ${entry.mood ? `<div class="entry-mood">Detected mood: ${entry.mood}</div>` : ''}
+                </div>
+            `;
+        }).join('');
+
+        entriesList.innerHTML = entriesHTML;
     }
 
     getNewReflectionQuestion() {
