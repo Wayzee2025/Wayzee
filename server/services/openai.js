@@ -200,9 +200,75 @@ Return a mood analysis as JSON:
   }
 }
 
+// Extract insights from journal content for user profiling
+async function extractJournalInsights(content, mood, entryType, userProfile) {
+  try {
+    if (!process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY === 'sk-default-key') {
+      console.log('OpenAI API key not configured, skipping insight extraction');
+      return {};
+    }
+
+    const prompt = `You are an AI journal analyst. Extract actionable insights from this journal entry to improve personalized recommendations.
+
+**Journal Entry:**
+Type: ${entryType}
+Detected Mood: ${mood || 'neutral'}
+Content: "${content}"
+
+**Current User Context:**
+- Values: ${userProfile.values?.join(', ') || 'personal growth'}
+- Primary Goal: ${userProfile.primaryGoal || 'self-improvement'}
+- Location: ${userProfile.city || 'unknown'}
+- Current Challenges: ${userProfile.blockers?.join(', ') || 'unclear direction'}
+
+**Extract and return JSON:**
+{
+  "themes": ["theme1", "theme2"], // Main topics/concerns mentioned (max 3)
+  "interests": ["interest1", "interest2"], // Activities, hobbies, or subjects mentioned (max 3)
+  "challenges": ["challenge1", "challenge2"], // Obstacles or struggles mentioned (max 3)
+  "mentionedGoals": ["goal1", "goal2"], // Any goals or aspirations mentioned (max 2)
+  "personalityTraits": ["trait1", "trait2"], // Personality characteristics observed (max 2)
+  "communicationStyle": "descriptive|analytical|emotional|practical", // How they express themselves
+  "recommendationAreas": ["area1", "area2"], // Areas where they might benefit from guidance (max 3)
+  "confidenceLevel": "low|medium|high", // Overall confidence in content
+  "progressIndicators": ["indicator1", "indicator2"] // Signs of growth or positive change (max 2)
+}
+
+Focus on extracting meaningful patterns that will help generate better daily actions and recommendations. Be specific but concise.`;
+
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [{ role: "user", content: prompt }],
+      temperature: 0.3,
+      max_tokens: 800,
+      response_format: { type: "json_object" }
+    });
+
+    const insights = JSON.parse(response.choices[0]?.message?.content || '{}');
+    
+    return {
+      themes: insights.themes || [],
+      interests: insights.interests || [],
+      challenges: insights.challenges || [],
+      mentionedGoals: insights.mentionedGoals || [],
+      personalityTraits: insights.personalityTraits || [],
+      communicationStyle: insights.communicationStyle || 'practical',
+      recommendationAreas: insights.recommendationAreas || [],
+      confidenceLevel: insights.confidenceLevel || 'medium',
+      progressIndicators: insights.progressIndicators || [],
+      extractedAt: new Date().toISOString()
+    };
+
+  } catch (error) {
+    console.error('Error extracting journal insights:', error);
+    return {};
+  }
+}
+
 module.exports = {
   generatePersonalizedGoals,
   generateGoalNudge,
   transcribeAudio,
-  analyzeMoodFromText
+  analyzeMoodFromText,
+  extractJournalInsights
 };

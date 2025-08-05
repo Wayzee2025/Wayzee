@@ -62,6 +62,11 @@ router.post('/voice', requireAuth, async (req, res) => {
         createdAt: new Date().toISOString()
       });
 
+      // Extract insights and update user profile for better recommendations
+      if (transcript.trim()) {
+        await updateUserProfileWithJournalInsights(req.user.id, transcript, detectedMood, 'voice');
+      }
+
       // Clean up the uploaded file after processing
       try {
         await fs.unlink(audioPath);
@@ -174,6 +179,73 @@ async function generateNextActionSuggestion(userId, currentAction) {
   return suggestions[Math.floor(Math.random() * suggestions.length)];
 }
 
+// Enhanced function to update user profile with journal insights
+async function updateUserProfileWithJournalInsights(userId, content, mood, entryType) {
+  try {
+    const { extractJournalInsights } = require('../services/openai');
+    const { getUserById, updateUser } = require('../services/database');
+    
+    // Get current user profile
+    const user = await getUserById(userId);
+    if (!user) return;
+    
+    // Extract insights from journal content
+    const insights = await extractJournalInsights(content, mood, entryType, user);
+    
+    // Update user profile with insights
+    const currentProfile = user.aiProfile || {};
+    const updatedProfile = {
+      ...currentProfile,
+      lastUpdated: new Date().toISOString(),
+      journalEntryCount: (currentProfile.journalEntryCount || 0) + 1,
+      
+      // Track themes and interests
+      themes: mergeArrays(currentProfile.themes || [], insights.themes || []),
+      interests: mergeArrays(currentProfile.interests || [], insights.interests || []),
+      challenges: mergeArrays(currentProfile.challenges || [], insights.challenges || []),
+      
+      // Track emotional patterns
+      moodPattern: updateMoodPattern(currentProfile.moodPattern || {}, mood),
+      
+      // Track communication style and preferences
+      communicationStyle: insights.communicationStyle || currentProfile.communicationStyle,
+      personalityTraits: mergeArrays(currentProfile.personalityTraits || [], insights.personalityTraits || []),
+      
+      // Track goals and aspirations mentioned in journals
+      mentionedGoals: mergeArrays(currentProfile.mentionedGoals || [], insights.mentionedGoals || []),
+      
+      // Recent insights for recommendations
+      recentInsights: [...(currentProfile.recentInsights || []).slice(-9), insights].slice(-10) // Keep last 10
+    };
+    
+    await updateUser(userId, { aiProfile: updatedProfile });
+    console.log(`Updated user profile for ${userId} with journal insights`);
+    
+  } catch (error) {
+    console.error('Error updating user profile with journal insights:', error);
+    // Don't throw - journal should still save even if profile update fails
+  }
+}
+
+// Helper function to merge arrays and remove duplicates
+function mergeArrays(existing, newItems) {
+  if (!newItems || !Array.isArray(newItems)) return existing;
+  const combined = [...existing, ...newItems];
+  return [...new Set(combined)].slice(-20); // Keep last 20 unique items
+}
+
+// Helper function to update mood patterns
+function updateMoodPattern(currentPattern, newMood) {
+  if (!newMood) return currentPattern;
+  
+  const pattern = { ...currentPattern };
+  pattern[newMood] = (pattern[newMood] || 0) + 1;
+  pattern.lastMood = newMood;
+  pattern.lastUpdated = new Date().toISOString();
+  
+  return pattern;
+}
+
 // Submit text journal entry (enhanced)
 router.post('/text', requireAuth, async (req, res) => {
   try {
@@ -204,6 +276,9 @@ router.post('/text', requireAuth, async (req, res) => {
       entryType: type,
       createdAt: new Date().toISOString()
     });
+
+    // Extract insights and update user profile for better recommendations
+    await updateUserProfileWithJournalInsights(req.user.id, text.trim(), detectedMood, 'text');
 
     res.json({ 
       journalEntry,

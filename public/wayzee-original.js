@@ -870,10 +870,10 @@ class WayzeeNavigator {
                     
                     <div class="dashboard-grid">
                         <div class="dashboard-card" data-aos="fade-up" data-aos-delay="100">
-                            <h3>Voice Journal</h3>
-                            <p>Record your thoughts and progress</p>
+                            <h3>Journal</h3>
+                            <p>Record or write your thoughts and progress</p>
                             <button class="btn btn-primary" onclick="wayzeeNavigator.showVoiceJournal()">
-                                Start Recording
+                                Start Journaling
                             </button>
                         </div>
                         
@@ -2395,10 +2395,10 @@ class WayzeeNavigator {
         const dailyQuestion = reflectionQuestions[today % reflectionQuestions.length];
         
         container.innerHTML = `
-            <div class="wayzee-voice-journal">
+            <div class="wayzee-journal">
                 <div class="wayzee-header">
                     <img src="/wayzee-logo-purple.png" alt="Wayzee" class="wayzee-small-logo">
-                    <h2>Daily Reflection</h2>
+                    <h2>Journal</h2>
                     <p>Your space for growth and insight</p>
                 </div>
             
@@ -2406,44 +2406,50 @@ class WayzeeNavigator {
                     <div class="question-icon">💭</div>
                     <h3>Today's Reflection</h3>
                     <p class="reflection-question">${dailyQuestion}</p>
-                    <small>Take a moment to think before recording or writing your response</small>
+                    <small>Choose how you'd like to capture your thoughts</small>
+                </div>
+
+                <div class="journal-options">
+                    <div class="journal-option-card">
+                        <div class="option-header">
+                            <div class="option-icon">🎤</div>
+                            <h3>Voice Recording</h3>
+                            <p>Speak your thoughts naturally</p>
+                        </div>
+                        <div class="recording-section">
+                            <div class="record-button" id="record-btn" onclick="wayzeeNavigator.toggleRecording()">
+                                <div class="record-icon">🎤</div>
+                                <span id="record-text">Start Recording</span>
+                            </div>
+                            <p class="record-info">Maximum 60 seconds • AI transcription and analysis</p>
+                        </div>
+                    </div>
+
+                    <div class="journal-option-card">
+                        <div class="option-header">
+                            <div class="option-icon">✏️</div>
+                            <h3>Type Your Entry</h3>
+                            <p>Write your thoughts and reflections</p>
+                        </div>
+                        <div class="text-journal-section">
+                            <textarea id="journal-text" class="journal-textarea" 
+                                placeholder="Share your thoughts about today's reflection question..."
+                                maxlength="1000"
+                                oninput="wayzeeNavigator.updateCharacterCount()"></textarea>
+                            <div class="journal-controls">
+                                <span class="character-count" id="char-count">0/1000 characters</span>
+                                <button class="btn btn-primary" onclick="wayzeeNavigator.saveTextJournal()">
+                                    Save Entry
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="journal-tabs">
-                    <button class="tab-button active" onclick="wayzeeNavigator.switchJournalTab('voice')">
-                        🎤 Voice
-                    </button>
-                    <button class="tab-button" onclick="wayzeeNavigator.switchJournalTab('text')">
-                        ✏️ Text
-                    </button>
                     <button class="tab-button" onclick="wayzeeNavigator.switchJournalTab('entries')">
-                        📖 My Entries
+                        📖 View My Entries
                     </button>
-                </div>
-            
-                <div id="voice-tab" class="journal-tab">
-                    <div class="recording-section">
-                        <div class="record-button" id="record-btn" onclick="wayzeeNavigator.toggleRecording()">
-                            <div class="record-icon">🎤</div>
-                            <span id="record-text">Tap to Record</span>
-                        </div>
-                        <p class="record-info">Maximum 60 seconds • Voice analysis helps improve your journey</p>
-                    </div>
-                </div>
-                
-                <div id="text-tab" class="journal-tab" style="display: none;">
-                    <div class="text-journal-section">
-                        <textarea id="journal-text" class="journal-textarea" 
-                            placeholder="Share your thoughts about today's reflection question..."
-                            maxlength="1000"
-                            oninput="wayzeeNavigator.updateCharacterCount()"></textarea>
-                        <div class="journal-controls">
-                            <span class="character-count" id="char-count">0/1000 characters</span>
-                            <button class="btn btn-primary" onclick="wayzeeNavigator.saveTextJournal()">
-                                Save Entry
-                            </button>
-                        </div>
-                    </div>
                 </div>
                 
                 <div id="entries-tab" class="journal-tab" style="display: none;">
@@ -2476,20 +2482,13 @@ class WayzeeNavigator {
 
     // Switch between journal tabs
     switchJournalTab(tabName) {
-        // Hide all tabs
-        document.querySelectorAll('.journal-tab').forEach(tab => {
-            tab.style.display = 'none';
-        });
-        document.querySelectorAll('.tab-button').forEach(btn => {
-            btn.classList.remove('active');
-        });
-
-        // Show selected tab
-        document.getElementById(`${tabName}-tab`).style.display = 'block';
-        event.target.classList.add('active');
-
         if (tabName === 'entries') {
-            this.loadJournalEntries();
+            // Show entries tab
+            const entriesTab = document.getElementById('entries-tab');
+            if (entriesTab) {
+                entriesTab.style.display = 'block';
+                this.loadJournalEntries();
+            }
         }
     }
 
