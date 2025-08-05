@@ -2555,15 +2555,20 @@ class WayzeeNavigator {
             this.mediaStream = stream; // Store stream for cleanup
             
             this.mediaRecorder.ondataavailable = (event) => {
-                console.log('Audio data available:', event.data.size);
+                console.log('Audio data available:', event.data.size, 'bytes, type:', event.data.type);
                 if (event.data.size > 0) {
                     this.audioChunks.push(event.data);
+                } else {
+                    console.warn('Received empty audio data chunk');
                 }
             };
             
             this.mediaRecorder.onstop = () => {
-                console.log('Recording stopped, processing...');
-                this.processRecording();
+                console.log('Recording stopped, processing...', this.audioChunks.length, 'chunks collected');
+                // Small delay to ensure all data is collected
+                setTimeout(() => {
+                    this.processRecording();
+                }, 100);
                 // Stop all tracks to release microphone
                 if (this.mediaStream) {
                     this.mediaStream.getTracks().forEach(track => track.stop());
@@ -2705,21 +2710,40 @@ class WayzeeNavigator {
     }
 
     async processRecording() {
+        console.log('Processing recording with', this.audioChunks.length, 'audio chunks');
+        
         if (this.audioChunks.length === 0) {
             alert('No audio recorded. Please try again.');
             return;
         }
         
         try {
-            // Create audio blob
-            const audioBlob = new Blob(this.audioChunks, { type: 'audio/webm' });
+            // Create audio blob with better format detection
+            let mimeType = 'audio/webm';
+            if (this.audioChunks[0] && this.audioChunks[0].type) {
+                mimeType = this.audioChunks[0].type;
+            }
+            
+            const audioBlob = new Blob(this.audioChunks, { type: mimeType });
             const duration = Math.floor((Date.now() - this.recordingStartTime) / 1000);
+            
+            console.log('Created audio blob:', {
+                size: audioBlob.size,
+                type: audioBlob.type,
+                duration: duration
+            });
+            
+            if (audioBlob.size === 0) {
+                throw new Error('Audio recording is empty');
+            }
             
             // Create form data
             const formData = new FormData();
             formData.append('audio', audioBlob, 'recording.webm');
             formData.append('duration', duration.toString());
             formData.append('type', 'reflection');
+            
+            console.log('Uploading audio file...');
             
             // Submit to server
             const response = await fetch('/api/journaling/voice', {
@@ -2751,10 +2775,13 @@ class WayzeeNavigator {
             }
         } catch (error) {
             console.error('Recording processing error:', error);
-            alert('Failed to process recording. Please try again.');
+            console.error('Error details:', error.message, error.stack);
+            alert(`Failed to process recording: ${error.message}. Please try again.`);
         } finally {
             // Reset UI
             this.resetRecordingUI();
+            // Clean up audio chunks
+            this.audioChunks = [];
         }
     }
 
