@@ -374,6 +374,35 @@ class WayzeeNavigator {
         }
     }
     
+    async recreateSession() {
+        try {
+            if (!this.currentUser?.email) {
+                console.error('No current user email for re-authentication');
+                return false;
+            }
+            
+            const response = await fetch('/api/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email: this.currentUser.email })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                localStorage.setItem('wayzee_token', data.token);
+                localStorage.setItem('wayzee_user', JSON.stringify(data.user));
+                console.log('Session recreated successfully');
+                return true;
+            } else {
+                console.error('Failed to recreate session:', response.status);
+                return false;
+            }
+        } catch (error) {
+            console.error('Error recreating session:', error);
+            return false;
+        }
+    }
+    
     skipVisionInput() {
         this.hideHeroSection();
     }
@@ -2782,6 +2811,37 @@ class WayzeeNavigator {
             } else {
                 const errorText = await response.text();
                 console.error('Server error:', response.status, errorText);
+                
+                // If it's an auth error, try to re-authenticate
+                if (response.status === 401) {
+                    console.log('Authentication failed, attempting to re-create session...');
+                    const reAuthSuccess = await this.recreateSession();
+                    if (reAuthSuccess) {
+                        console.log('Re-authentication successful, retrying upload...');
+                        // Retry the upload with new token
+                        const retryToken = localStorage.getItem('wayzee_token');
+                        const retryResponse = await fetch('/api/journaling/voice', {
+                            method: 'POST',
+                            body: formData,
+                            headers: {
+                                'Authorization': `Bearer ${retryToken}`
+                            }
+                        });
+                        
+                        if (retryResponse.ok) {
+                            const retryResult = await retryResponse.json();
+                            console.log('Retry successful:', retryResult);
+                            if (retryResult.transcript) {
+                                this.showActionFeedback(`Voice entry saved! (+8 points) Transcript: "${retryResult.transcript.slice(0, 50)}..."`, 'success');
+                            } else {
+                                this.showActionFeedback('Voice entry saved! (+8 points)', 'success');
+                            }
+                            this.loadJournalEntries();
+                            return;
+                        }
+                    }
+                }
+                
                 throw new Error(`Failed to save recording: ${response.status} ${errorText}`);
             }
         } catch (error) {

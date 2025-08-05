@@ -16,16 +16,20 @@ const sessions = new Map();
 const requireAuth = (req, res, next) => {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    console.log('No auth header provided');
     return res.status(401).json({ error: 'Unauthorized' });
   }
 
   const token = authHeader.substring(7);
+  console.log('Checking session for token:', token ? 'Token provided' : 'No token');
   const session = sessions.get(token);
   
   if (!session) {
+    console.log('Session not found for token, available sessions:', sessions.size);
     return res.status(401).json({ error: 'Invalid session' });
   }
 
+  console.log('Session found for user:', session.user.id);
   req.user = session.user;
   next();
 };
