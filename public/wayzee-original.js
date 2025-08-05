@@ -496,7 +496,10 @@ class WayzeeNavigator {
 
             if (response.ok) {
                 localStorage.setItem('wayzee_token', data.token);
+                localStorage.setItem('wayzee_user', JSON.stringify(data.user));
                 this.currentUser = data.user;
+                
+                console.log('Stored auth token:', data.token);
                 
                 // If user already completed onboarding, go to dashboard
                 if (data.user.onboardingCompleted) {
@@ -2745,12 +2748,20 @@ class WayzeeNavigator {
             
             console.log('Uploading audio file...');
             
+            // Get current token - try multiple sources
+            let token = localStorage.getItem('wayzee_token');
+            if (!token && this.currentUser?.id) {
+                token = this.currentUser.id;
+            }
+            
+            console.log('Using auth token:', token ? 'Token present' : 'No token found');
+            
             // Submit to server
             const response = await fetch('/api/journaling/voice', {
                 method: 'POST',
                 body: formData,
                 headers: {
-                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                    'Authorization': `Bearer ${token}`
                 }
             });
             
@@ -2890,10 +2901,16 @@ class WayzeeNavigator {
         if (!entriesList) return;
 
         try {
-            console.log('Loading journal entries...');
+            // Get current token - try multiple sources
+            let token = localStorage.getItem('wayzee_token');
+            if (!token && this.currentUser?.id) {
+                token = this.currentUser.id;
+            }
+            
+            console.log('Loading journal entries with token:', token ? 'Token present' : 'No token found');
             const response = await fetch('/api/journaling/entries', {
                 headers: {
-                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                    'Authorization': `Bearer ${token}`
                 }
             });
 
