@@ -2525,6 +2525,7 @@ class WayzeeNavigator {
     }
 
     async startRecording() {
+        console.log('Starting recording...');
         try {
             // Request microphone access
             const stream = await navigator.mediaDevices.getUserMedia({ 
@@ -2535,62 +2536,134 @@ class WayzeeNavigator {
                 }
             });
             
-            // Create MediaRecorder
-            this.mediaRecorder = new MediaRecorder(stream, {
-                mimeType: 'audio/webm'
-            });
+            console.log('Microphone access granted');
+            
+            // Create MediaRecorder with better browser compatibility
+            let mimeType = 'audio/webm';
+            if (!MediaRecorder.isTypeSupported('audio/webm')) {
+                mimeType = 'audio/mp4';
+                if (!MediaRecorder.isTypeSupported('audio/mp4')) {
+                    mimeType = ''; // Use default
+                }
+            }
+            
+            this.mediaRecorder = new MediaRecorder(stream, mimeType ? { mimeType } : {});
             
             this.audioChunks = [];
             this.isRecording = true;
             this.recordingStartTime = Date.now();
+            this.mediaStream = stream; // Store stream for cleanup
             
             this.mediaRecorder.ondataavailable = (event) => {
+                console.log('Audio data available:', event.data.size);
                 if (event.data.size > 0) {
                     this.audioChunks.push(event.data);
                 }
             };
             
             this.mediaRecorder.onstop = () => {
+                console.log('Recording stopped, processing...');
                 this.processRecording();
                 // Stop all tracks to release microphone
-                stream.getTracks().forEach(track => track.stop());
+                if (this.mediaStream) {
+                    this.mediaStream.getTracks().forEach(track => track.stop());
+                }
+            };
+            
+            this.mediaRecorder.onerror = (event) => {
+                console.error('MediaRecorder error:', event.error);
+                alert('Recording error occurred. Please try again.');
+                this.resetRecordingUI();
             };
             
             // Start recording
             this.mediaRecorder.start(100); // Collect data every 100ms
+            console.log('MediaRecorder started');
             
-            // Update UI
+            // Update UI immediately
             this.updateRecordingUI();
             
             // Start timer
             this.startRecordingTimer();
             
             // Auto-stop after 60 seconds
-            setTimeout(() => {
+            this.recordingTimeout = setTimeout(() => {
                 if (this.isRecording) {
+                    console.log('Auto-stopping recording after 60 seconds');
                     this.stopRecording();
                 }
             }, 60000);
             
         } catch (error) {
             console.error('Failed to start recording:', error);
-            alert('Could not access microphone. Please check your browser permissions and try again.');
+            let errorMessage = 'Could not access microphone. ';
+            if (error.name === 'NotAllowedError') {
+                errorMessage += 'Please allow microphone access and try again.';
+            } else if (error.name === 'NotFoundError') {
+                errorMessage += 'No microphone found. Please check your device.';
+            } else {
+                errorMessage += 'Please check your browser permissions and try again.';
+            }
+            alert(errorMessage);
+            this.resetRecordingUI();
         }
     }
 
     stopRecording() {
-        if (this.isRecording && this.mediaRecorder) {
+        console.log('Stopping recording...');
+        if (this.isRecording && this.mediaRecorder && this.mediaRecorder.state === 'recording') {
             this.isRecording = false;
             this.mediaRecorder.stop();
             this.stopRecordingTimer();
             
+            // Clear auto-stop timeout
+            if (this.recordingTimeout) {
+                clearTimeout(this.recordingTimeout);
+                this.recordingTimeout = null;
+            }
+            
             // Update UI immediately
             const recordBtn = document.getElementById('record-btn');
             const recordText = document.getElementById('record-text');
+            const timerContainer = document.getElementById('recording-timer-container');
+            
             if (recordBtn && recordText) {
                 recordBtn.classList.remove('recording');
                 recordText.textContent = 'Processing...';
             }
+            
+            if (timerContainer) {
+                timerContainer.style.display = 'none';
+            }
+        }
+    }
+    
+    resetRecordingUI() {
+        this.isRecording = false;
+        this.stopRecordingTimer();
+        
+        if (this.recordingTimeout) {
+            clearTimeout(this.recordingTimeout);
+            this.recordingTimeout = null;
+        }
+        
+        const recordBtn = document.getElementById('record-btn');
+        const recordText = document.getElementById('record-text');
+        const timerContainer = document.getElementById('recording-timer-container');
+        
+        if (recordBtn && recordText) {
+            recordBtn.classList.remove('recording');
+            recordText.textContent = 'Start Recording';
+        }
+        
+        if (timerContainer) {
+            timerContainer.style.display = 'none';
+        }
+        
+        // Clean up stream
+        if (this.mediaStream) {
+            this.mediaStream.getTracks().forEach(track => track.stop());
+            this.mediaStream = null;
         }
     }
 
@@ -2622,8 +2695,13 @@ class WayzeeNavigator {
             recordText.textContent = 'Recording... (Tap to stop)';
         }
         
-        // Refresh the view to show timer
-        this.showVoiceJournal();
+        // Show timer container
+        const timerContainer = document.getElementById('recording-timer-container');
+        if (timerContainer) {
+            timerContainer.style.display = 'block';
+        }
+        
+        console.log('Recording UI updated - showing as recording');
     }
 
     async processRecording() {
@@ -2663,12 +2741,7 @@ class WayzeeNavigator {
             alert('Failed to process recording. Please try again.');
         } finally {
             // Reset UI
-            const recordBtn = document.getElementById('record-btn');
-            const recordText = document.getElementById('record-text');
-            if (recordBtn && recordText) {
-                recordBtn.classList.remove('recording');
-                recordText.textContent = 'Tap to Record';
-            }
+            this.resetRecordingUI();
         }
     }
 
