@@ -2422,6 +2422,28 @@ class WayzeeNavigator {
                                 <span id="record-text">Start Recording</span>
                             </div>
                             <p class="record-info">Maximum 60 seconds • AI transcription and analysis</p>
+                            
+                            <!-- Recording Timer (hidden by default) -->
+                            <div id="recording-timer-container" style="display: none;">
+                                <div class="recording-timer">
+                                    <div class="timer-display" id="recording-timer">00:00</div>
+                                    <div class="recording-wave">
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Transcription Preview (hidden by default) -->
+                            <div id="transcription-preview" style="display: none;">
+                                <div class="transcript-preview">
+                                    <h4>What you said:</h4>
+                                    <div class="transcript-text" id="transcript-content"></div>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -2435,6 +2457,7 @@ class WayzeeNavigator {
                             <textarea id="journal-text" class="journal-textarea" 
                                 placeholder="Share your thoughts about today's reflection question..."
                                 maxlength="1000"
+                                style="color: #000000; background: white;"
                                 oninput="wayzeeNavigator.updateCharacterCount()"></textarea>
                             <div class="journal-controls">
                                 <span class="character-count" id="char-count">0/1000 characters</span>
@@ -4759,113 +4782,6 @@ class WayzeeNavigator {
         } catch (error) {
             console.error('Failed to start recording:', error);
             alert('Could not access microphone. Please check your browser permissions and try again.');
-        }
-    }
-
-    stopRecording() {
-        if (this.isRecording && this.mediaRecorder) {
-            this.isRecording = false;
-            this.mediaRecorder.stop();
-            this.stopRecordingTimer();
-            
-            // Update UI immediately
-            const recordBtn = document.getElementById('record-btn');
-            const recordText = document.getElementById('record-text');
-            
-            if (recordBtn && recordText) {
-                recordBtn.classList.remove('recording');
-                recordText.textContent = 'Processing...';
-            }
-        }
-    }
-
-    startRecordingTimer() {
-        this.recordingTimer = setInterval(() => {
-            const elapsed = (Date.now() - this.recordingStartTime) / 1000;
-            const minutes = Math.floor(elapsed / 60);
-            const seconds = Math.floor(elapsed % 60);
-            
-            const timerDisplay = document.getElementById('recording-timer');
-            if (timerDisplay) {
-                timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-            }
-        }, 100);
-    }
-
-    stopRecordingTimer() {
-        if (this.recordingTimer) {
-            clearInterval(this.recordingTimer);
-            this.recordingTimer = null;
-        }
-    }
-
-    updateRecordingUI() {
-        const recordBtn = document.getElementById('record-btn');
-        const recordText = document.getElementById('record-text');
-        
-        if (recordBtn && recordText) {
-            recordBtn.classList.add('recording');
-            recordText.textContent = 'Recording... (Tap to stop)';
-        }
-        
-        // Refresh the view to show timer
-        this.showVoiceJournal();
-    }
-
-    async processRecording() {
-        if (this.audioChunks.length === 0) {
-            alert('No audio recorded. Please try again.');
-            return;
-        }
-        
-        try {
-            // Create audio blob
-            const audioBlob = new Blob(this.audioChunks, { type: 'audio/webm;codecs=opus' });
-            const duration = (Date.now() - this.recordingStartTime) / 1000;
-            
-            // Create FormData for upload
-            const formData = new FormData();
-            formData.append('audio', audioBlob, 'voice-journal.webm');
-            formData.append('duration', Math.round(duration));
-            formData.append('type', 'reflection');
-            
-            // Upload and process
-            const response = await fetch('/api/journaling/voice', {
-                method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
-                },
-                body: formData
-            });
-            
-            if (response.ok) {
-                const result = await response.json();
-                
-                // Show success message with points earned
-                this.showActionFeedback(
-                    `Voice entry saved! (+8 points) ${result.transcript ? 'Transcript: "' + result.transcript.slice(0, 50) + '..."' : ''}`, 
-                    'success'
-                );
-                
-                // Refresh entries list
-                this.loadJournalEntries();
-                
-            } else {
-                throw new Error('Failed to save recording');
-            }
-            
-        } catch (error) {
-            console.error('Failed to process recording:', error);
-            alert('Recording could not be processed. Please try again.');
-        } finally {
-            // Reset UI
-            const recordBtn = document.getElementById('record-btn');
-            const recordText = document.getElementById('record-text');
-            
-            if (recordBtn && recordText) {
-                recordBtn.classList.remove('recording');
-                recordText.textContent = 'Start Recording';
-            }
         }
     }
 

@@ -2475,7 +2475,8 @@ body {
     font-size: 0.95rem;
     resize: vertical;
     transition: all 0.3s ease;
-    background: #f9fafb;
+    background: white;
+    color: #000000 !important;
 }
 
 .journal-textarea:focus {
