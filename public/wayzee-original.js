@@ -1565,27 +1565,104 @@ class WayzeeNavigator {
 
     showVoiceJournal() {
         const container = document.querySelector('.container');
+        
+        // Daily reflection questions
+        const reflectionQuestions = [
+            "What gave you energy today?",
+            "When did you feel most like yourself?",
+            "What would you do if fear wasn't holding you back?",
+            "What's something you noticed but haven't said aloud?",
+            "Who or what gave you peace this week?",
+            "What small win can you celebrate from today?",
+            "What challenge helped you grow recently?",
+            "What are you most grateful for right now?",
+            "How did you step outside your comfort zone today?",
+            "What made you smile or laugh today?",
+            "What's one thing you learned about yourself this week?",
+            "What would your future self thank you for doing today?"
+        ];
+        
+        // Get today's question (rotates daily)
+        const today = new Date().getDate();
+        const todaysQuestion = reflectionQuestions[today % reflectionQuestions.length];
+        
         container.innerHTML = `
             <div class="wayzee-voice-journal">
                 <div class="wayzee-header">
                     <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
-                    <h2>Voice Journal</h2>
-                    <p>Record your thoughts and progress</p>
+                    <h2>Daily Reflection</h2>
+                    <p>Capture your thoughts through voice or text</p>
                 </div>
                 
                 <div class="journal-content">
-                    <div class="recording-section">
-                        <div class="record-button" id="record-btn" onclick="wayzeeNavigator.toggleRecording()">
-                            <div class="record-icon">🎤</div>
-                            <span>Start Recording</span>
-                        </div>
-                        <p class="record-info">Maximum 60 seconds</p>
+                    <!-- Journal Tabs -->
+                    <div class="journal-tabs">
+                        <button class="tab-button active" onclick="wayzeeNavigator.showJournalTab('voice')">
+                            🎤 Voice
+                        </button>
+                        <button class="tab-button" onclick="wayzeeNavigator.showJournalTab('text')">
+                            ✍️ Text
+                        </button>
+                        <button class="tab-button" onclick="wayzeeNavigator.showJournalTab('entries')">
+                            📖 My Entries
+                        </button>
                     </div>
                     
-                    <div class="journal-entries">
-                        <h3>Recent Entries</h3>
-                        <div id="entries-list">
-                            <p class="no-entries">No journal entries yet. Start recording to track your progress!</p>
+                    <!-- Today's Reflection Question -->
+                    <div class="daily-question">
+                        <div class="question-icon">💭</div>
+                        <h3>Today's Reflection</h3>
+                        <p class="reflection-question">"${todaysQuestion}"</p>
+                        <small>Take a moment to think about this question...</small>
+                    </div>
+                    
+                    <!-- Voice Recording Tab -->
+                    <div id="voice-tab" class="journal-tab active">
+                        <div class="recording-section">
+                            <div class="record-button ${this.isRecording ? 'recording' : ''}" id="record-btn" onclick="wayzeeNavigator.toggleRecording()">
+                                <div class="record-icon">${this.isRecording ? '🔴' : '🎤'}</div>
+                                <span id="record-text">${this.isRecording ? 'Recording... (Tap to stop)' : 'Start Recording'}</span>
+                            </div>
+                            <p class="record-info">Maximum 60 seconds • Voice analysis helps improve your journey</p>
+                            
+                            ${this.isRecording ? `
+                                <div class="recording-timer">
+                                    <div class="timer-display" id="recording-timer">00:00</div>
+                                    <div class="recording-wave">
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                        <div class="wave-bar"></div>
+                                    </div>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                    
+                    <!-- Text Journal Tab -->
+                    <div id="text-tab" class="journal-tab" style="display: none;">
+                        <div class="text-journal-section">
+                            <textarea id="journal-text" class="journal-textarea" 
+                                placeholder="Write about your progress, challenges, or insights today..."></textarea>
+                            <div class="journal-controls">
+                                <div class="character-count">
+                                    <span id="char-count">0</span>/1000 characters
+                                </div>
+                                <button class="btn btn-primary" onclick="wayzeeNavigator.saveTextEntry()">
+                                    Save Entry
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Entries Tab -->
+                    <div id="entries-tab" class="journal-tab" style="display: none;">
+                        <div class="journal-entries">
+                            <h3>Recent Entries</h3>
+                            <div id="entries-list">
+                                <div class="loading-entries">Loading your entries...</div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1597,11 +1674,20 @@ class WayzeeNavigator {
                 </div>
             </div>
         `;
+        
+        // Initialize the journal
+        setTimeout(() => {
+            this.initializeJournal();
+            this.loadJournalEntries();
+        }, 100);
     }
 
     toggleRecording() {
-        // Placeholder for voice recording functionality
-        alert('Voice recording feature coming soon! For now, you can use the text journal.');
+        if (this.isRecording) {
+            this.stopRecording();
+        } else {
+            this.startRecording();
+        }
     }
 
     showMoodTracker() {
@@ -4159,43 +4245,76 @@ class WayzeeNavigator {
     }
 
     async loadJournalEntries() {
-        const container = document.getElementById('journal-entries-list');
+        const entriesList = document.getElementById('entries-list');
+        if (!entriesList) return;
         
         try {
-            const response = await fetch('/api/journaling/entries', {
+            const response = await fetch('/api/journaling/entries?limit=10', {
                 headers: {
                     'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
                 }
             });
-
+            
             if (response.ok) {
                 const data = await response.json();
-                if (data.entries && data.entries.length > 0) {
-                    container.innerHTML = data.entries.map(entry => `
-                        <div class="journal-entry">
-                            <div class="entry-date">${new Date(entry.createdAt).toLocaleDateString()}</div>
-                            <div class="entry-content">${entry.content || 'Voice recording'}</div>
-                            ${entry.mood ? `<div class="entry-mood">Mood: ${entry.mood}</div>` : ''}
-                        </div>
-                    `).join('');
-                } else {
-                    container.innerHTML = '<p class="no-entries">No entries yet. Start journaling to track your progress!</p>';
+                const entries = data.entries || [];
+                
+                if (entries.length === 0) {
+                    entriesList.innerHTML = '<p class="no-entries">No entries yet. Start reflecting to track your journey!</p>';
+                    return;
                 }
+                
+                entriesList.innerHTML = entries.map(entry => {
+                    const date = new Date(entry.createdAt).toLocaleDateString();
+                    const type = entry.type === 'voice' ? '🎤' : '✍️';
+                    
+                    return `
+                        <div class="entry-item">
+                            <div class="entry-header">
+                                <span class="entry-type">${type} ${entry.type === 'voice' ? 'Voice' : 'Text'}</span>
+                                <span class="entry-date">${date}</span>
+                            </div>
+                            <div class="entry-content">
+                                ${entry.type === 'voice' ? 
+                                    (entry.transcript ? 
+                                        `<p>"${entry.transcript.slice(0, 150)}${entry.transcript.length > 150 ? '...' : ''}"</p>` :
+                                        '<p><em>Voice recording</em></p>'
+                                    ) :
+                                    `<p>"${entry.text.slice(0, 150)}${entry.text.length > 150 ? '...' : ''}"</p>`
+                                }
+                            </div>
+                            ${entry.mood && entry.mood.primaryMood ? 
+                                `<div class="entry-mood">Mood: ${entry.mood.primaryMood}</div>` : 
+                                ''
+                            }
+                        </div>
+                    `;
+                }).join('');
+                
+            } else {
+                entriesList.innerHTML = '<p class="no-entries">Could not load entries. Please try again later.</p>';
             }
+            
         } catch (error) {
-            console.error('Failed to load entries:', error);
-            container.innerHTML = '<p class="no-entries">Unable to load entries. Please try again.</p>';
+            console.error('Failed to load journal entries:', error);
+            entriesList.innerHTML = '<p class="no-entries">Could not load entries. Please check your connection.</p>';
         }
     }
 
     async saveTextEntry() {
-        const text = document.getElementById('journal-text').value.trim();
+        const textArea = document.getElementById('journal-text');
+        const text = textArea ? textArea.value.trim() : '';
         
         if (!text) {
             alert('Please write something before saving.');
             return;
         }
-
+        
+        if (text.length > 1000) {
+            alert('Entry is too long. Please keep it under 1000 characters.');
+            return;
+        }
+        
         try {
             const response = await fetch('/api/journaling/text', {
                 method: 'POST',
@@ -4203,25 +4322,74 @@ class WayzeeNavigator {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
                 },
-                body: JSON.stringify({ content: text })
+                body: JSON.stringify({ 
+                    text: text,
+                    type: 'reflection'
+                })
             });
-
+            
             if (response.ok) {
-                alert('Entry saved! Your insights help personalize your journey.');
-                document.getElementById('journal-text').value = '';
-                this.showJournalTab('entries');
+                // Clear the text area
+                textArea.value = '';
+                this.updateCharacterCount();
+                
+                // Show success message
+                this.showActionFeedback('Text entry saved! (+8 points)', 'success');
+                
+                // Refresh entries list
+                this.loadJournalEntries();
+                
             } else {
-                alert('Failed to save entry. Please try again.');
+                throw new Error('Failed to save text entry');
             }
+            
         } catch (error) {
-            console.error('Save entry error:', error);
-            alert('Entry saved locally.');
-            document.getElementById('journal-text').value = '';
+            console.error('Failed to save text entry:', error);
+            alert('Entry could not be saved. Please try again.');
         }
     }
 
-    isRecording = false;
-    recordingStartTime = null;
+    // Journal functionality initialization
+    initializeJournal() {
+        // Initialize recording state
+        this.isRecording = false;
+        this.mediaRecorder = null;
+        this.audioChunks = [];
+        this.recordingTimer = null;
+        this.recordingStartTime = 0;
+        
+        // Set up text journal character counter
+        const textArea = document.getElementById('journal-text');
+        if (textArea) {
+            textArea.addEventListener('input', this.updateCharacterCount.bind(this));
+        }
+    }
+
+    showJournalTab(tabName) {
+        // Hide all tabs
+        document.querySelectorAll('.journal-tab').forEach(tab => {
+            tab.style.display = 'none';
+        });
+        
+        // Remove active class from all tab buttons
+        document.querySelectorAll('.tab-button').forEach(button => {
+            button.classList.remove('active');
+        });
+        
+        // Show selected tab
+        const selectedTab = document.getElementById(`${tabName}-tab`);
+        if (selectedTab) {
+            selectedTab.style.display = 'block';
+        }
+        
+        // Activate selected tab button
+        event.target.classList.add('active');
+        
+        // Load entries if entries tab is selected
+        if (tabName === 'entries') {
+            this.loadJournalEntries();
+        }
+    }
 
     toggleRecording() {
         if (this.isRecording) {
@@ -4231,56 +4399,184 @@ class WayzeeNavigator {
         }
     }
 
-    startRecording() {
-        this.isRecording = true;
-        this.recordingStartTime = Date.now();
-        
-        const recordBtn = document.getElementById('record-btn');
-        const recordText = document.getElementById('record-text');
-        
-        recordBtn.classList.add('recording');
-        recordText.textContent = 'Recording... (Tap to stop)';
-        
-        // Simulate recording for 60 seconds max
-        setTimeout(() => {
-            if (this.isRecording) {
-                this.stopRecording();
-            }
-        }, 60000);
+    async startRecording() {
+        try {
+            // Request microphone access
+            const stream = await navigator.mediaDevices.getUserMedia({ 
+                audio: {
+                    echoCancellation: true,
+                    noiseSuppression: true,
+                    sampleRate: 44100
+                }
+            });
+            
+            // Create MediaRecorder
+            this.mediaRecorder = new MediaRecorder(stream, {
+                mimeType: 'audio/webm;codecs=opus'
+            });
+            
+            this.audioChunks = [];
+            this.isRecording = true;
+            this.recordingStartTime = Date.now();
+            
+            // Set up event handlers
+            this.mediaRecorder.ondataavailable = (event) => {
+                if (event.data.size > 0) {
+                    this.audioChunks.push(event.data);
+                }
+            };
+            
+            this.mediaRecorder.onstop = () => {
+                this.processRecording();
+                // Stop all tracks to release microphone
+                stream.getTracks().forEach(track => track.stop());
+            };
+            
+            // Start recording
+            this.mediaRecorder.start(100); // Collect data every 100ms
+            
+            // Update UI
+            this.updateRecordingUI();
+            
+            // Start timer
+            this.startRecordingTimer();
+            
+            // Auto-stop after 60 seconds
+            setTimeout(() => {
+                if (this.isRecording) {
+                    this.stopRecording();
+                }
+            }, 60000);
+            
+        } catch (error) {
+            console.error('Failed to start recording:', error);
+            alert('Could not access microphone. Please check your browser permissions and try again.');
+        }
     }
 
-    async stopRecording() {
-        this.isRecording = false;
-        const duration = this.recordingStartTime ? (Date.now() - this.recordingStartTime) / 1000 : 0;
-        
+    stopRecording() {
+        if (this.isRecording && this.mediaRecorder) {
+            this.isRecording = false;
+            this.mediaRecorder.stop();
+            this.stopRecordingTimer();
+            
+            // Update UI immediately
+            const recordBtn = document.getElementById('record-btn');
+            const recordText = document.getElementById('record-text');
+            
+            if (recordBtn && recordText) {
+                recordBtn.classList.remove('recording');
+                recordText.textContent = 'Processing...';
+            }
+        }
+    }
+
+    startRecordingTimer() {
+        this.recordingTimer = setInterval(() => {
+            const elapsed = (Date.now() - this.recordingStartTime) / 1000;
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = Math.floor(elapsed % 60);
+            
+            const timerDisplay = document.getElementById('recording-timer');
+            if (timerDisplay) {
+                timerDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+        }, 100);
+    }
+
+    stopRecordingTimer() {
+        if (this.recordingTimer) {
+            clearInterval(this.recordingTimer);
+            this.recordingTimer = null;
+        }
+    }
+
+    updateRecordingUI() {
         const recordBtn = document.getElementById('record-btn');
         const recordText = document.getElementById('record-text');
         
-        recordBtn.classList.remove('recording');
-        recordText.textContent = 'Start Recording';
+        if (recordBtn && recordText) {
+            recordBtn.classList.add('recording');
+            recordText.textContent = 'Recording... (Tap to stop)';
+        }
         
-        // Simulate voice recording save
+        // Refresh the view to show timer
+        this.showVoiceJournal();
+    }
+
+    async processRecording() {
+        if (this.audioChunks.length === 0) {
+            alert('No audio recorded. Please try again.');
+            return;
+        }
+        
         try {
+            // Create audio blob
+            const audioBlob = new Blob(this.audioChunks, { type: 'audio/webm;codecs=opus' });
+            const duration = (Date.now() - this.recordingStartTime) / 1000;
+            
+            // Create FormData for upload
+            const formData = new FormData();
+            formData.append('audio', audioBlob, 'voice-journal.webm');
+            formData.append('duration', Math.round(duration));
+            formData.append('type', 'reflection');
+            
+            // Upload and process
             const response = await fetch('/api/journaling/voice', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json',
                     'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
                 },
-                body: JSON.stringify({ 
-                    duration: Math.round(duration),
-                    content: 'Voice recording captured'
-                })
+                body: formData
             });
-
+            
             if (response.ok) {
-                alert(`Recording saved! (${Math.round(duration)}s) Your voice insights help improve your guidance.`);
+                const result = await response.json();
+                
+                // Show success message with points earned
+                this.showActionFeedback(
+                    `Voice entry saved! (+8 points) ${result.transcript ? 'Transcript: "' + result.transcript.slice(0, 50) + '..."' : ''}`, 
+                    'success'
+                );
+                
+                // Refresh entries list
+                this.loadJournalEntries();
+                
             } else {
-                alert('Recording saved locally.');
+                throw new Error('Failed to save recording');
             }
+            
         } catch (error) {
-            console.error('Voice save error:', error);
-            alert('Recording saved locally.');
+            console.error('Failed to process recording:', error);
+            alert('Recording could not be processed. Please try again.');
+        } finally {
+            // Reset UI
+            const recordBtn = document.getElementById('record-btn');
+            const recordText = document.getElementById('record-text');
+            
+            if (recordBtn && recordText) {
+                recordBtn.classList.remove('recording');
+                recordText.textContent = 'Start Recording';
+            }
+        }
+    }
+
+    updateCharacterCount() {
+        const textArea = document.getElementById('journal-text');
+        const charCount = document.getElementById('char-count');
+        
+        if (textArea && charCount) {
+            const count = textArea.value.length;
+            charCount.textContent = count;
+            
+            // Change color when approaching limit
+            if (count > 900) {
+                charCount.style.color = '#ef4444';
+            } else if (count > 750) {
+                charCount.style.color = '#f59e0b';
+            } else {
+                charCount.style.color = '#6b7280';
+            }
         }
     }
 
