@@ -1451,11 +1451,11 @@ body {
 }
 
 .goal-discovery h1, .goal-discovery h2, .goal-discovery h3, .goal-discovery h4 {
-    color: #1f2937 !important;
+    color: #000000 !important;
 }
 
 .goal-discovery p, .goal-discovery label, .goal-discovery span {
-    color: #4b5563 !important;
+    color: #333333 !important;
 }
 
 .discovery-textarea, .form-input {
