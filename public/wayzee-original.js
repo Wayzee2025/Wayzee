@@ -838,13 +838,71 @@ class WayzeeNavigator {
             console.warn('Network error during backend save, continuing locally:', error);
         }
         
-        // Always show dashboard regardless of backend response
-        this.showDashboard();
+        // NEW GOAL-FIRST FLOW: Show goal welcome instead of dashboard
+        this.showGoalWelcome();
+    }
+
+    showGoalWelcome() {
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="goal-welcome">
+                <div class="wayzee-header">
+                    <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
+                    <h2>Ready to Set Your First Goal!</h2>
+                    <p>Your values and challenges will help us create the perfect goal for you</p>
+                </div>
+                
+                <div class="goal-welcome-content">
+                    <div class="why-goals-matter">
+                        <div class="benefit-card">
+                            <div class="benefit-icon">🎯</div>
+                            <h4>Clear Direction</h4>
+                            <p>Transform your aspirations into specific, actionable steps</p>
+                        </div>
+                        <div class="benefit-card">
+                            <div class="benefit-icon">📍</div>
+                            <h4>Local Opportunities</h4>
+                            <p>Find relevant events and resources in ${this.currentUser?.city || 'your area'}</p>
+                        </div>
+                        <div class="benefit-card">
+                            <div class="benefit-icon">📈</div>
+                            <h4>Daily Guidance</h4>
+                            <p>Receive personalized actions that fit your lifestyle and values</p>
+                        </div>
+                    </div>
+                    
+                    <div class="goal-welcome-actions">
+                        <button class="btn btn-primary btn-large" onclick="wayzeeNavigator.startGoalDiscovery()">
+                            Create My First Goal
+                        </button>
+                        <button class="btn btn-tertiary" onclick="wayzeeNavigator.skipToSelection()">
+                            Browse Goal Options Instead
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    skipToSelection() {
+        this.showGoalSelection();
+    }
+
+    checkForActiveGoal() {
+        // Check if user has an active goal
+        const hasActiveGoal = this.currentSelectedGoalData && this.currentSelectedGoalData.title;
+        return hasActiveGoal;
     }
 
     async showDashboard() {
         // Hide hero section when navigating away
         this.hideHeroSection();
+        
+        // NEW: Check if user has an active goal, if not redirect to goal creation
+        if (!this.checkForActiveGoal()) {
+            this.showGoalWelcome();
+            return;
+        }
         
         await this.loadSubscriptionStatus();
         
@@ -2353,6 +2411,14 @@ class WayzeeNavigator {
 
         console.log('Committing goal:', this.currentSelectedGoalData);
         
+        // CRITICAL: Ensure currentSelectedGoalData persists for dashboard check
+        const goalDataForDashboard = {
+            title: this.currentSelectedGoalData.title,
+            category: this.currentSelectedGoalData.category || 'personal_growth',
+            description: this.currentSelectedGoalData.description,
+            progress: 0
+        };
+        
         try {
             const response = await fetch('/api/goals/commit', {
                 method: 'POST',
@@ -2374,6 +2440,7 @@ class WayzeeNavigator {
                 // Initialize progress tracking for the committed goal
                 this.initializeGoalProgress(data.goal.id, 100);
                 this.selectedGoal = data.goal.id;
+                this.currentSelectedGoalData = goalDataForDashboard;
                 this.saveProgress();
                 
                 // Show dashboard with the committed goal
@@ -2391,6 +2458,7 @@ class WayzeeNavigator {
             const goalId = `goal-${Date.now()}-local`;
             this.initializeGoalProgress(goalId, 100);
             this.selectedGoal = goalId;
+            this.currentSelectedGoalData = goalDataForDashboard;
             this.saveProgress();
             
             // Continue with local tracking
@@ -4605,6 +4673,15 @@ class WayzeeNavigator {
             console.error('Container not found!');
             return;
         }
+
+        // CRITICAL: Set the currentSelectedGoalData so dashboard check passes
+        this.currentSelectedGoalData = {
+            title: goal.title,
+            category: goal.category,
+            description: goal.description,
+            progress: goal.progress || 0
+        };
+        
         console.log('Updating container with goal completion screen...');
         container.innerHTML = `
             <div class="goal-complete">
@@ -4652,6 +4729,11 @@ class WayzeeNavigator {
                 </div>
             </div>
         `;
+        
+        // Auto-redirect to dashboard after 4 seconds
+        setTimeout(() => {
+            this.showDashboard();
+        }, 4000);
     }
 
     generateDiscoveryBasedGoals() {
