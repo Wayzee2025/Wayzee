@@ -917,6 +917,7 @@ class WayzeeNavigator {
                             </button>
                         </div>
                         
+                        ${window.createDashboard ? window.createDashboard() : `
                         <div class="dashboard-card" data-aos="fade-up" data-aos-delay="300">
                             <h3>Your Goals</h3>
                             <p>View and update your progress</p>
@@ -924,6 +925,7 @@ class WayzeeNavigator {
                                 Choose Goal
                             </button>
                         </div>
+                        `}
                     </div>
                 </div>
                 
@@ -1768,6 +1770,30 @@ class WayzeeNavigator {
                 </div>
             </div>
         `;
+    }
+
+    // Update mood functionality for dashboard
+    updateMood(moodValue) {
+        console.log('Mood updated to:', moodValue);
+        if (this.currentUser) {
+            this.currentUser.currentMood = moodValue;
+            this.saveUserData();
+            this.showActionFeedback(`Mood set to ${moodValue}!`, 'success');
+        }
+    }
+
+    // Mark today's action as complete
+    markActionComplete() {
+        const today = new Date().toDateString();
+        this.completeAction(`daily-action-${today}`, 10);
+        this.showActionFeedback('Daily action completed! (+10 points)', 'success');
+    }
+
+    // Skip today's action
+    skipTodaysAction() {
+        const today = new Date().toDateString();
+        console.log('Skipped action for:', today);
+        this.showActionFeedback('Action skipped for today', 'info');
     }
 
     async saveMoodEntry(emoji, mood) {
