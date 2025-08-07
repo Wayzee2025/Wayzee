@@ -482,7 +482,7 @@ class WayzeeNavigator {
                                 <li>✓ Personalized goal identification</li>
                                 <li>✓ Daily action recommendations</li>
                                 <li>✓ Location-based opportunities</li>
-                                <li>✓ Mood tracking and voice journaling</li>
+                                <li>✓ Mood tracking and goal progress</li>
                                 <li>✓ Progress insights and motivation</li>
                             </ul>
                         </div>
@@ -902,10 +902,10 @@ class WayzeeNavigator {
                     
                     <div class="dashboard-grid">
                         <div class="dashboard-card" data-aos="fade-up" data-aos-delay="100">
-                            <h3>Journal</h3>
-                            <p>Record or write your thoughts and progress</p>
-                            <button class="btn btn-primary" onclick="wayzeeNavigator.showVoiceJournal()">
-                                Start Journaling
+                            <h3>Your Goals</h3>
+                            <p>Select a goal to start tracking your progress</p>
+                            <button class="btn btn-primary" onclick="wayzeeNavigator.showGoalSelection()">
+                                Choose Goal
                             </button>
                         </div>
                         
@@ -914,14 +914,6 @@ class WayzeeNavigator {
                             <p>How are you feeling today?</p>
                             <button class="btn btn-secondary" onclick="wayzeeNavigator.showMoodTracker()">
                                 Track Mood
-                            </button>
-                        </div>
-                        
-                        <div class="dashboard-card" data-aos="fade-up" data-aos-delay="300">
-                            <h3>Your Goals</h3>
-                            <p>View and update your progress</p>
-                            <button class="btn btn-secondary" onclick="wayzeeNavigator.showGoalSelection()">
-                                Choose Goal
                             </button>
                         </div>
                     </div>
@@ -1596,122 +1588,8 @@ class WayzeeNavigator {
     }
 
     showVoiceJournal() {
-        const container = document.querySelector('.container');
-        
-        // Daily reflection questions
-        const reflectionQuestions = [
-            "What gave you energy today?",
-            "When did you feel most like yourself?",
-            "What would you do if fear wasn't holding you back?",
-            "What's something you noticed but haven't said aloud?",
-            "Who or what gave you peace this week?",
-            "What small win can you celebrate from today?",
-            "What challenge helped you grow recently?",
-            "What are you most grateful for right now?",
-            "How did you step outside your comfort zone today?",
-            "What made you smile or laugh today?",
-            "What's one thing you learned about yourself this week?",
-            "What would your future self thank you for doing today?"
-        ];
-        
-        // Get today's question (rotates daily)
-        const today = new Date().getDate();
-        const todaysQuestion = reflectionQuestions[today % reflectionQuestions.length];
-        
-        container.innerHTML = `
-            <div class="wayzee-voice-journal">
-                <div class="wayzee-header">
-                    <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
-                    <h2>Daily Reflection</h2>
-                    <p>Capture your thoughts through voice or text</p>
-                </div>
-                
-                <div class="journal-content">
-                    <!-- Journal Tabs -->
-                    <div class="journal-tabs">
-                        <button class="tab-button active" onclick="wayzeeNavigator.showJournalTab('voice')">
-                            🎤 Voice
-                        </button>
-                        <button class="tab-button" onclick="wayzeeNavigator.showJournalTab('text')">
-                            ✍️ Text
-                        </button>
-                        <button class="tab-button" onclick="wayzeeNavigator.showJournalTab('entries')">
-                            📖 My Entries
-                        </button>
-                    </div>
-                    
-                    <!-- Today's Reflection Question -->
-                    <div class="daily-question">
-                        <div class="question-icon">💭</div>
-                        <h3>Today's Reflection</h3>
-                        <p class="reflection-question">"${todaysQuestion}"</p>
-                        <small>Take a moment to think about this question...</small>
-                    </div>
-                    
-                    <!-- Voice Recording Tab -->
-                    <div id="voice-tab" class="journal-tab active">
-                        <div class="recording-section">
-                            <div class="record-button ${this.isRecording ? 'recording' : ''}" id="record-btn" onclick="wayzeeNavigator.toggleRecording()">
-                                <div class="record-icon">${this.isRecording ? '🔴' : '🎤'}</div>
-                                <span id="record-text">${this.isRecording ? 'Recording... (Tap to stop)' : 'Start Recording'}</span>
-                            </div>
-                            <p class="record-info">Maximum 60 seconds • Voice analysis helps improve your journey</p>
-                            
-                            ${this.isRecording ? `
-                                <div class="recording-timer">
-                                    <div class="timer-display" id="recording-timer">00:00</div>
-                                    <div class="recording-wave">
-                                        <div class="wave-bar"></div>
-                                        <div class="wave-bar"></div>
-                                        <div class="wave-bar"></div>
-                                        <div class="wave-bar"></div>
-                                        <div class="wave-bar"></div>
-                                    </div>
-                                </div>
-                            ` : ''}
-                        </div>
-                    </div>
-                    
-                    <!-- Text Journal Tab -->
-                    <div id="text-tab" class="journal-tab" style="display: none;">
-                        <div class="text-journal-section">
-                            <textarea id="journal-text" class="journal-textarea" 
-                                placeholder="Write about your progress, challenges, or insights today..."></textarea>
-                            <div class="journal-controls">
-                                <div class="character-count">
-                                    <span id="char-count">0</span>/1000 characters
-                                </div>
-                                <button class="btn btn-primary" onclick="wayzeeNavigator.saveTextEntry()">
-                                    Save Entry
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Recent Entries Tab -->
-                    <div id="entries-tab" class="journal-tab" style="display: none;">
-                        <div class="journal-entries">
-                            <h3>Recent Entries</h3>
-                            <div id="entries-list">
-                                <div class="loading-entries">Loading your entries...</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="journal-actions">
-                    <button class="btn btn-secondary" onclick="wayzeeNavigator.showDashboard()">
-                        Back to Dashboard
-                    </button>
-                </div>
-            </div>
-        `;
-        
-        // Initialize the journal
-        setTimeout(() => {
-            this.initializeJournal();
-            this.loadJournalEntries();
-        }, 100);
+        // Journal functionality has been removed
+        this.showDashboard();
     }
 
     toggleRecording() {
@@ -2402,158 +2280,22 @@ class WayzeeNavigator {
 
 
 
-    // Enhanced voice journal with three-tab interface 
+    // Enhanced voice journal removed - replaced with dashboard redirect
     showVoiceJournal() {
-        const container = document.querySelector('.container');
-        
-        // Daily reflection questions
-        const reflectionQuestions = [
-            "What gave you energy today?",
-            "When did you feel most like yourself?",
-            "What would you do if fear wasn't holding you back?",
-            "What's something you noticed but haven't said aloud?",
-            "Who or what gave you peace this week?",
-            "What small win can you celebrate from today?",
-            "What challenge helped you grow recently?",
-            "What are you most grateful for right now?",
-            "How did you step outside your comfort zone today?",
-            "What made you smile or laugh today?",
-            "What's one thing you learned about yourself this week?",
-            "What would your future self thank you for doing today?"
-        ];
-        
-        // Get today's question (rotates daily)
-        const today = new Date().getDate();
-        const dailyQuestion = reflectionQuestions[today % reflectionQuestions.length];
-        
-        container.innerHTML = `
-            <div class="wayzee-journal">
-                <div class="wayzee-header">
-                    <img src="/wayzee-logo-purple.png" alt="Wayzee" class="wayzee-small-logo">
-                    <h2>Journal</h2>
-                    <p>Your space for growth and insight</p>
-                </div>
-            
-                <div class="daily-question">
-                    <div class="question-icon">💭</div>
-                    <h3>Today's Reflection</h3>
-                    <p class="reflection-question">${dailyQuestion}</p>
-                    <small>Choose how you'd like to capture your thoughts</small>
-                </div>
-
-                <div class="journal-options">
-                    <div class="journal-option-card">
-                        <div class="option-header">
-                            <div class="option-icon">🎤</div>
-                            <h3>Voice Recording</h3>
-                            <p>Speak your thoughts naturally</p>
-                        </div>
-                        <div class="recording-section">
-                            <div class="record-button" id="record-btn" onclick="wayzeeNavigator.toggleRecording()">
-                                <div class="record-icon">🎤</div>
-                                <span id="record-text">Start Recording</span>
-                            </div>
-                            <p class="record-info">Maximum 60 seconds • AI transcription and analysis</p>
-                            
-                            <!-- Recording Timer (hidden by default) -->
-                            <div id="recording-timer-container" style="display: none;">
-                                <div class="recording-timer">
-                                    <div class="timer-display" id="recording-timer">00:00</div>
-                                    <div class="recording-wave">
-                                        <div class="wave-bar"></div>
-                                        <div class="wave-bar"></div>
-                                        <div class="wave-bar"></div>
-                                        <div class="wave-bar"></div>
-                                        <div class="wave-bar"></div>
-                                    </div>
-                                </div>
-                            </div>
-                            
-                            <!-- Transcription Preview (hidden by default) -->
-                            <div id="transcription-preview" style="display: none;">
-                                <div class="transcript-preview">
-                                    <h4>What you said:</h4>
-                                    <div class="transcript-text" id="transcript-content"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="journal-option-card">
-                        <div class="option-header">
-                            <div class="option-icon">✏️</div>
-                            <h3>Type Your Entry</h3>
-                            <p>Write your thoughts and reflections</p>
-                        </div>
-                        <div class="text-journal-section">
-                            <textarea id="journal-text" class="journal-textarea" 
-                                placeholder="Share your thoughts about today's reflection question..."
-                                maxlength="1000"
-                                style="color: #000000; background: white;"
-                                oninput="wayzeeNavigator.updateCharacterCount()"></textarea>
-                            <div class="journal-controls">
-                                <span class="character-count" id="char-count">0/1000 characters</span>
-                                <button class="btn btn-primary" onclick="wayzeeNavigator.saveTextJournal()">
-                                    Save Entry
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="journal-tabs">
-                    <button class="tab-button" onclick="wayzeeNavigator.switchJournalTab('entries')">
-                        📖 View My Entries
-                    </button>
-                </div>
-                
-                <div id="entries-tab" class="journal-tab" style="display: none;">
-                    <div class="journal-entries">
-                        <h3>My Journal Entries</h3>
-                        <div id="entries-list" class="loading-entries">
-                            Loading your entries...
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="journal-actions">
-                    <button class="btn btn-secondary" onclick="wayzeeNavigator.showDashboard()">
-                        Back to Dashboard
-                    </button>
-                </div>
-            </div>
-        `;
-        
-        // Initialize recording state
-        this.isRecording = false;
-        this.audioChunks = [];
-        this.mediaRecorder = null;
-        this.recordingTimer = null;
-        this.recordingStartTime = null;
-        
-        // Load entries automatically
-        this.loadJournalEntries();
+        // Journal functionality has been removed
+        this.showDashboard();
     }
 
-    // Switch between journal tabs
+    // Journal tabs removed
     switchJournalTab(tabName) {
-        if (tabName === 'entries') {
-            // Show entries tab
-            const entriesTab = document.getElementById('entries-tab');
-            if (entriesTab) {
-                entriesTab.style.display = 'block';
-                this.loadJournalEntries();
-            }
-        }
+        // Journal functionality removed
+        this.showDashboard();
     }
 
-    // Toggle voice recording
+    // Voice recording removed
     toggleRecording() {
-        if (this.isRecording) {
-            this.stopRecording();
-        } else {
-            this.startRecording();
-        }
+        // Journal functionality removed
+        this.showDashboard();
     }
 
     async startRecording() {
@@ -2897,7 +2639,7 @@ class WayzeeNavigator {
         }
     }
 
-    async saveTextJournal() {
+    async saveTextJournalRemoved() {
         const textarea = document.getElementById('journal-text');
         if (!textarea || !textarea.value.trim()) {
             alert('Please write something before saving.');
@@ -2983,23 +2725,19 @@ class WayzeeNavigator {
                     <h3>Entry Saved!</h3>
                     <p>Your reflection has been saved successfully.</p>
                     <div class="success-actions">
-                        <button class="btn btn-primary" onclick="wayzeeNavigator.showVoiceJournal()">
-                            Write Another
-                        </button>
-                        <button class="btn btn-secondary" onclick="wayzeeNavigator.switchJournalTab('entries')">
-                            View All Entries
+                        <button class="btn btn-primary" onclick="wayzeeNavigator.showDashboard()">
+                            Back to Dashboard
                         </button>
                     </div>
                 </div>
             `;
         }
         
-        // Refresh entries list
-        this.loadJournalEntries();
+        // Journal functionality removed
     }
 
-    // Load and display journal entries
-    async loadJournalEntries() {
+    // Journal entries loading removed
+    async loadJournalEntriesRemoved() {
         const entriesList = document.getElementById('entries-list');
         if (!entriesList) return;
 
@@ -4768,7 +4506,7 @@ class WayzeeNavigator {
                 timeline: '21 days',
                 reasoning: 'Addressing self-doubt will unlock progress in all areas of your life',
                 category: 'Mindset',
-                subGoals: ['Daily affirmations', 'Small wins tracking', 'Comfort zone challenges', 'Success journal']
+                subGoals: ['Daily affirmations', 'Small wins tracking', 'Comfort zone challenges', 'Progress milestones']
             });
         }
         

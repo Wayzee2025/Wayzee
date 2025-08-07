@@ -49,7 +49,7 @@ class ProfileBuilder {
             // Interaction metrics
             metrics: {
                 totalInteractions: 0,
-                journalEntries: 0,
+
                 goalsSet: 0,
                 goalsCompleted: 0,
                 recommendationsAccepted: 0,
@@ -217,9 +217,7 @@ class ProfileBuilder {
             this.currentProfile.metrics.totalInteractions++;
             
             // Update specific metrics
-            if (type === 'journal_entry') {
-                this.currentProfile.metrics.journalEntries++;
-            } else if (type === 'goal_set') {
+            if (type === 'goal_set') {
                 this.currentProfile.metrics.goalsSet++;
             } else if (type === 'goal_completed') {
                 this.currentProfile.metrics.goalsCompleted++;

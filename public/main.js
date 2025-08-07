@@ -296,11 +296,8 @@ class WayzeeNavigator {
                     <h3>Today's Focus</h3>
                     <p>What would you like to work on today?</p>
                     <div class="quick-actions">
-                        <button class="btn btn-primary" onclick="wayzeeApp.showJournal()">
-                            Voice Journal
-                        </button>
-                        <button class="btn btn-secondary" onclick="wayzeeApp.showMoodTracker()">
-                            Mood Tracker
+                        <button class="btn btn-primary" onclick="wayzeeApp.showMoodTracker()">
+                            Mood Check-in
                         </button>
                     </div>
                 </div>
@@ -341,48 +338,7 @@ class WayzeeNavigator {
         `;
     }
 
-    showJournal() {
-        const container = document.querySelector('.container');
-        container.innerHTML = `
-            <div class="card">
-                <div class="card-header">
-                    <h2 class="card-title">Journal Entry</h2>
-                    <p class="card-subtitle">Reflect on your thoughts, experiences, and growth.</p>
-                </div>
-                
-                <div class="form-group">
-                    <label class="form-label">What's on your mind today?</label>
-                    <textarea class="form-input form-textarea" id="journal-entry" placeholder="Write about your thoughts, challenges, achievements, or anything that's important to you right now..."></textarea>
-                </div>
-                
-                <div class="actions">
-                    <button class="btn btn-primary" onclick="wayzeeApp.saveJournalEntry()">
-                        Save Entry
-                    </button>
-                    <button class="btn btn-secondary" onclick="wayzeeApp.showDashboard()">
-                        Cancel
-                    </button>
-                </div>
-            </div>
-        `;
-    }
 
-    async saveJournalEntry() {
-        const content = document.getElementById('journal-entry').value.trim();
-        if (!content) {
-            alert('Please write something before saving.');
-            return;
-        }
-
-        await profileBuilder.recordInteraction('journal_entry', {
-            content: content,
-            timestamp: new Date().toISOString(),
-            topics: this.extractTopics(content)
-        });
-
-        alert('Journal entry saved! Your insights are helping us personalize your journey.');
-        this.showDashboard();
-    }
 
     extractTopics(content) {
         // Simple topic extraction
@@ -410,10 +366,7 @@ class WayzeeNavigator {
                         <div class="stat-label">Total Interactions</div>
                     </div>
                     
-                    <div class="stat-card">
-                        <div class="stat-number">${profile.metrics.journalEntries}</div>
-                        <div class="stat-label">Journal Entries</div>
-                    </div>
+
                     
                     <div class="stat-card">
                         <div class="stat-number">${profile.metrics.goalsSet}</div>
@@ -464,7 +417,7 @@ class WayzeeNavigator {
                             <ul>
                                 <li>✓ Complete personality assessment results</li>
                                 <li>✓ Personalized goal recommendations</li>
-                                <li>✓ AI-powered voice journaling</li>
+
                                 <li>✓ Daily mood tracking</li>
                                 <li>✓ Progress analytics</li>
                                 <li>✓ Smart daily nudges</li>

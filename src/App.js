@@ -199,8 +199,7 @@ function App({ currentPath, navigate }) {
         {/* Mood Tracker */}
         {React.createElement(window.MoodTracker, { user })}
         
-        {/* Voice Journal */}
-        {React.createElement(window.VoiceJournal, { user })}
+
         
         {/* Goal Engine */}
         {React.createElement(window.GoalEngine, { user })}
