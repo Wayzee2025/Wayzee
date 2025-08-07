@@ -4299,3 +4299,34 @@ textarea.form-input {
         font-size: 0.7rem;
     }
 }
+
+/* Goal Selection Card in new location */
+.goal-selection-card {
+    margin: 20px 0;
+    text-align: center;
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    border: 2px solid #e2e8f0;
+}
+
+.goal-selection-card h3 {
+    color: #8B5CF6;
+    font-size: 1.4rem;
+    margin-bottom: 8px;
+}
+
+.goal-selection-card p {
+    color: #64748b;
+    margin-bottom: 16px;
+}
+
+.goal-selection-card .btn {
+    min-width: 140px;
+}
+
+/* Responsive adjustments for goal selection card */
+@media (max-width: 768px) {
+    .goal-selection-card {
+        margin: 16px -12px;
+        border-radius: 8px;
+    }
+}

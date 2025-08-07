@@ -866,8 +866,12 @@ class WayzeeNavigator {
 
                 <!-- Selected Goal Display Container -->
                 <div class="selected-goal-container">
-                    <div class="no-goal-selected">
-                        <p>Select a goal to start tracking your progress!</p>
+                    <div class="dashboard-card goal-selection-card" data-aos="fade-up" data-aos-delay="100">
+                        <h3>Your Goals</h3>
+                        <p>Select a goal to start tracking your progress</p>
+                        <button class="btn btn-primary" onclick="wayzeeNavigator.showGoalSelection()">
+                            Choose Goal
+                        </button>
                     </div>
                 </div>
 
@@ -901,14 +905,7 @@ class WayzeeNavigator {
                     </div>
                     
                     <div class="dashboard-grid">
-                        <div class="dashboard-card" data-aos="fade-up" data-aos-delay="100">
-                            <h3>Your Goals</h3>
-                            <p>Select a goal to start tracking your progress</p>
-                            <button class="btn btn-primary" onclick="wayzeeNavigator.showGoalSelection()">
-                                Choose Goal
-                            </button>
-                        </div>
-                        
+                        <!-- Your Goals card moved to selected-goal-container above -->
 
                     </div>
                 </div>
@@ -5492,9 +5489,14 @@ class WayzeeNavigator {
                     </div>
                 `;
             } else {
+                // Show goal selection card when no goal is selected
                 selectedGoalContainer.innerHTML = `
-                    <div class="no-goal-selected">
-                        <p>Select a goal to start tracking your progress!</p>
+                    <div class="dashboard-card goal-selection-card" data-aos="fade-up" data-aos-delay="100">
+                        <h3>Your Goals</h3>
+                        <p>Select a goal to start tracking your progress</p>
+                        <button class="btn btn-primary" onclick="wayzeeNavigator.showGoalSelection()">
+                            Choose Goal
+                        </button>
                     </div>
                 `;
             }
