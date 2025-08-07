@@ -908,14 +908,6 @@ class WayzeeNavigator {
                                 Choose Goal
                             </button>
                         </div>
-                        
-                        <div class="dashboard-card" data-aos="fade-up" data-aos-delay="200">
-                            <h3>Mood Check-in</h3>
-                            <p>How are you feeling today?</p>
-                            <button class="btn btn-secondary" onclick="wayzeeNavigator.showMoodTracker()">
-                                Track Mood
-                            </button>
-                        </div>
                     </div>
                 </div>
                 
@@ -1184,6 +1176,20 @@ class WayzeeNavigator {
 
         container.innerHTML = `
             <div class="action-content">
+                <!-- Mood Check-in at top -->
+                <div class="mood-checkin-section">
+                    <div class="mood-prompt">
+                        <span class="mood-question">How are you feeling today?</span>
+                        <div class="mood-options">
+                            <button class="mood-btn" onclick="wayzeeNavigator.setMood('😊', 'great')" data-mood="great">😊</button>
+                            <button class="mood-btn" onclick="wayzeeNavigator.setMood('😌', 'good')" data-mood="good">😌</button>
+                            <button class="mood-btn" onclick="wayzeeNavigator.setMood('😐', 'okay')" data-mood="okay">😐</button>
+                            <button class="mood-btn" onclick="wayzeeNavigator.setMood('😔', 'low')" data-mood="low">😔</button>
+                        </div>
+                        <div class="mood-feedback" id="mood-feedback" style="display: none;"></div>
+                    </div>
+                </div>
+
                 <div class="action-main">
                     <h3>Today's Action</h3>
                     <p class="action-text">${actionData.action}</p>
@@ -1585,6 +1591,55 @@ class WayzeeNavigator {
 
     skipAction() {
         this.loadDailyAction(); // Just reload with same or new action
+    }
+
+    // Mood tracker integrated into Today's Action - individual mood selection handler
+    setMood(emoji, moodType) {
+        console.log('Setting mood:', emoji, moodType);
+        
+        // Update UI feedback
+        const feedbackEl = document.getElementById('mood-feedback');
+        if (feedbackEl) {
+            feedbackEl.innerHTML = `<span class="mood-selected">Mood logged: ${emoji}</span>`;
+            feedbackEl.style.display = 'block';
+        }
+        
+        // Highlight selected mood button
+        document.querySelectorAll('.mood-btn').forEach(btn => {
+            btn.classList.remove('selected');
+        });
+        const selectedBtn = document.querySelector(`[data-mood="${moodType}"]`);
+        if (selectedBtn) {
+            selectedBtn.classList.add('selected');
+        }
+        
+        // Save mood to backend
+        this.saveMoodToBackend(emoji, moodType);
+    }
+
+    async saveMoodToBackend(emoji, moodType) {
+        try {
+            const response = await fetch('/api/journaling/mood', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                },
+                body: JSON.stringify({
+                    mood: moodType,
+                    emoji: emoji,
+                    timestamp: new Date().toISOString()
+                })
+            });
+
+            if (response.ok) {
+                console.log('Mood saved successfully');
+            } else {
+                console.error('Failed to save mood');
+            }
+        } catch (error) {
+            console.error('Error saving mood:', error);
+        }
     }
 
     showVoiceJournal() {
