@@ -10,9 +10,6 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes
 
-- **August 7, 2025**: DASHBOARD REORGANIZATION - Created React Dashboard component with Goals section moved to top position
-- **August 7, 2025**: FONT VISIBILITY FIX - Fixed all Goals section text colors to black/dark gray for visibility on light backgrounds
-- **August 7, 2025**: AUTHENTICATION ENHANCEMENT - Improved text journal and voice recording with automatic session recovery
 - **August 4, 2025**: EXPANDED RADIUS ENHANCEMENT - Added 20-mile radius search for local opportunities
 - **August 4, 2025**: Enhanced local recommendations with nearby cities within 20-mile radius (Oakland, Berkeley, San Jose, etc.)
 - **August 4, 2025**: Implemented metro area mapping for major cities to expand opportunity coverage
