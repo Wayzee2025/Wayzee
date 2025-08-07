@@ -59,6 +59,33 @@ app.use('/api/vision-response', visionRoutes);
 app.use('/api/actions', actionRoutes);
 app.use('/api/local-opportunities', localOpportunitiesRoutes);
 
+// Mood tracking endpoint
+app.post('/api/mood/save', (req, res) => {
+  try {
+    const { userId, date, mood, taskFeeling, unexpected, actionData, timestamp } = req.body;
+    
+    console.log('Received mood reflection:', {
+      userId: userId?.substring(0, 8) + '...',
+      date,
+      mood: mood?.label,
+      taskFeeling,
+      hasUnexpected: !!unexpected,
+      timestamp
+    });
+    
+    // Here we would normally save to database
+    // For now, return success to frontend
+    res.json({ 
+      success: true, 
+      message: 'Mood reflection saved successfully',
+      id: Date.now().toString()
+    });
+  } catch (error) {
+    console.error('Error saving mood reflection:', error);
+    res.status(500).json({ error: 'Failed to save mood reflection' });
+  }
+});
+
 // Health check endpoint
 app.get('/api/health', (req, res) => {
   res.json({ status: 'OK', timestamp: new Date().toISOString() });

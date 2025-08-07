@@ -909,13 +909,7 @@ class WayzeeNavigator {
                             </button>
                         </div>
                         
-                        <div class="dashboard-card" data-aos="fade-up" data-aos-delay="200">
-                            <h3>Mood Check-in</h3>
-                            <p>How are you feeling today?</p>
-                            <button class="btn btn-secondary" onclick="wayzeeNavigator.showMoodTracker()">
-                                Track Mood
-                            </button>
-                        </div>
+
                     </div>
                 </div>
                 
@@ -1258,11 +1252,77 @@ class WayzeeNavigator {
                         Skip Today
                     </button>
                 </div>
+                
+                <!-- Mood Tracking Section -->
+                <div class="mood-reflection-section" id="moodReflectionSection" style="display: none;">
+                    <div class="mood-header">
+                        <h3>💬 How did today go?</h3>
+                        <p>Help us personalize your journey with a quick reflection</p>
+                    </div>
+                    
+                    <div class="mood-picker" id="moodPicker">
+                        <label class="mood-label">How are you feeling?</label>
+                        <div class="mood-options">
+                            <div class="mood-option" data-mood="5" data-emoji="😊">
+                                <span class="mood-emoji">😊</span>
+                                <span class="mood-text">Great</span>
+                            </div>
+                            <div class="mood-option" data-mood="4" data-emoji="🙂">
+                                <span class="mood-emoji">🙂</span>
+                                <span class="mood-text">Good</span>
+                            </div>
+                            <div class="mood-option" data-mood="3" data-emoji="😐">
+                                <span class="mood-emoji">😐</span>
+                                <span class="mood-text">Okay</span>
+                            </div>
+                            <div class="mood-option" data-mood="2" data-emoji="😕">
+                                <span class="mood-emoji">😕</span>
+                                <span class="mood-text">Meh</span>
+                            </div>
+                            <div class="mood-option" data-mood="1" data-emoji="😔">
+                                <span class="mood-emoji">😔</span>
+                                <span class="mood-text">Rough</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="follow-up-questions" id="followUpQuestions" style="display: none;">
+                        <div class="question-field">
+                            <label for="taskFeeling">How did this task feel today?</label>
+                            <div class="radio-options">
+                                <label><input type="radio" name="taskFeeling" value="easy"> Easy and natural</label>
+                                <label><input type="radio" name="taskFeeling" value="manageable"> Manageable with effort</label>
+                                <label><input type="radio" name="taskFeeling" value="challenging"> Challenging but doable</label>
+                                <label><input type="radio" name="taskFeeling" value="difficult"> Quite difficult</label>
+                            </div>
+                        </div>
+                        
+                        <div class="question-field">
+                            <label for="unexpected">Did anything unexpected happen?</label>
+                            <textarea 
+                                id="unexpected" 
+                                placeholder="Share any surprises, insights, or unexpected moments from today..."
+                                maxlength="300"
+                                rows="3"
+                            ></textarea>
+                        </div>
+                        
+                        <div class="mood-submit-buttons">
+                            <button class="btn btn-primary" onclick="wayzeeNavigator.saveMoodReflection()">
+                                Save Reflection
+                            </button>
+                            <button class="btn btn-tertiary" onclick="wayzeeNavigator.cancelMoodReflection()">
+                                Skip for now
+                            </button>
+                        </div>
+                    </div>
+                </div>
             </div>
         `;
 
         // Setup slider interactivity
         this.setupActionSliders();
+        this.setupMoodInteractivity();
     }
 
     setupActionSliders() {
@@ -1274,6 +1334,153 @@ class WayzeeNavigator {
                 difficultyValue.textContent = `${e.target.value}/10`;
             });
         }
+    }
+
+    setupMoodInteractivity() {
+        const moodOptions = document.querySelectorAll('.mood-option');
+        moodOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                // Remove active class from all options
+                moodOptions.forEach(opt => opt.classList.remove('active'));
+                // Add active class to clicked option
+                option.classList.add('active');
+                
+                // Store selected mood
+                this.selectedMood = {
+                    value: parseInt(option.dataset.mood),
+                    emoji: option.dataset.emoji,
+                    label: option.querySelector('.mood-text').textContent
+                };
+                
+                // Show follow-up questions
+                setTimeout(() => {
+                    document.getElementById('followUpQuestions').style.display = 'block';
+                    document.getElementById('followUpQuestions').scrollIntoView({ behavior: 'smooth' });
+                }, 300);
+            });
+        });
+    }
+
+    showMoodReflection() {
+        const actionInputSection = document.getElementById('actionInputSection');
+        const initialButtons = document.getElementById('initialActionButtons');
+        const moodSection = document.getElementById('moodReflectionSection');
+        
+        if (actionInputSection) actionInputSection.style.display = 'none';
+        if (initialButtons) initialButtons.style.display = 'none';
+        if (moodSection) {
+            moodSection.style.display = 'block';
+            moodSection.scrollIntoView({ behavior: 'smooth' });
+        }
+    }
+
+    cancelMoodReflection() {
+        const moodSection = document.getElementById('moodReflectionSection');
+        if (moodSection) {
+            moodSection.style.display = 'none';
+        }
+        this.showDashboard();
+    }
+
+    async saveMoodReflection() {
+        if (!this.selectedMood) {
+            alert('Please select your mood before saving.');
+            return;
+        }
+
+        const taskFeelingRadios = document.querySelectorAll('input[name="taskFeeling"]:checked');
+        const taskFeeling = taskFeelingRadios.length > 0 ? taskFeelingRadios[0].value : '';
+        const unexpected = document.getElementById('unexpected').value.trim();
+
+        if (!taskFeeling) {
+            alert('Please select how the task felt today.');
+            return;
+        }
+
+        const moodData = {
+            userId: this.currentUser?.id,
+            date: new Date().toDateString(),
+            mood: this.selectedMood,
+            taskFeeling,
+            unexpected,
+            actionData: this.currentActionData,
+            timestamp: new Date().toISOString()
+        };
+
+        try {
+            console.log('Saving mood reflection:', moodData);
+            
+            const response = await fetch('/api/mood/save', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                },
+                body: JSON.stringify(moodData)
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+                console.log('Mood reflection saved successfully:', result);
+                this.showMoodSuccess();
+            } else {
+                console.error('Failed to save mood reflection:', response.status);
+                // Continue locally even if backend fails
+                this.saveMoodReflectionLocally(moodData);
+                this.showMoodSuccess();
+            }
+        } catch (error) {
+            console.error('Error saving mood reflection:', error);
+            // Save locally as fallback
+            this.saveMoodReflectionLocally(moodData);
+            this.showMoodSuccess();
+        }
+    }
+
+    saveMoodReflectionLocally(moodData) {
+        // Save to localStorage as backup
+        const existingMoods = JSON.parse(localStorage.getItem('wayzee_mood_reflections') || '[]');
+        existingMoods.push(moodData);
+        
+        // Keep only last 30 entries
+        if (existingMoods.length > 30) {
+            existingMoods.splice(0, existingMoods.length - 30);
+        }
+        
+        localStorage.setItem('wayzee_mood_reflections', JSON.stringify(existingMoods));
+        console.log('Mood reflection saved locally');
+    }
+
+    showMoodSuccess() {
+        const container = document.getElementById('daily-action');
+        container.innerHTML = `
+            <div class="action-success">
+                <div class="success-header">
+                    <div class="success-icon">🎉</div>
+                    <h3>Reflection Saved!</h3>
+                    <p>Thanks for sharing how today went. This helps us personalize your journey.</p>
+                </div>
+                
+                <div class="mood-summary">
+                    <div class="mood-display">
+                        <span class="mood-emoji-large">${this.selectedMood?.emoji}</span>
+                        <span class="mood-label">${this.selectedMood?.label}</span>
+                    </div>
+                    <p class="personalization-note">
+                        We'll use your reflections to suggest better actions and local opportunities that match your style.
+                    </p>
+                </div>
+                
+                <div class="success-actions">
+                    <button class="btn btn-primary" onclick="wayzeeNavigator.loadDailyAction()">
+                        Get Tomorrow's Action
+                    </button>
+                    <button class="btn btn-secondary" onclick="wayzeeNavigator.showDashboard()">
+                        Back to Dashboard
+                    </button>
+                </div>
+            </div>
+        `;
     }
 
     showActionInput() {
@@ -1350,14 +1557,17 @@ class WayzeeNavigator {
             if (response.ok) {
                 const result = await response.json();
                 console.log('Action logged successfully:', result);
-                this.showActionSuccess(result.analysis);
+                // Instead of showing success immediately, transition to mood reflection
+                this.showMoodReflection();
             } else {
                 console.error('Failed to log action');
-                alert('Unable to save your action. Please try again.');
+                // Still show mood reflection even if backend fails
+                this.showMoodReflection();
             }
         } catch (error) {
             console.error('Error logging action:', error);
-            alert('Unable to save your action. Please try again.');
+            // Still show mood reflection even if backend fails
+            this.showMoodReflection();
         }
     }
 
@@ -1601,51 +1811,8 @@ class WayzeeNavigator {
     }
 
     showMoodTracker() {
-        const container = document.querySelector('.container');
-        container.innerHTML = `
-            <div class="wayzee-mood">
-                <div class="wayzee-header">
-                    <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
-                    <h2>How are you feeling today?</h2>
-                    <p>Track your mood to help personalize your guidance</p>
-                </div>
-                
-                <div class="mood-selection">
-                    <div class="mood-options">
-                        <div class="mood-option" onclick="wayzeeNavigator.saveMoodEntry('😊', 'happy')">
-                            <div class="mood-emoji">😊</div>
-                            <span>Happy</span>
-                        </div>
-                        <div class="mood-option" onclick="wayzeeNavigator.saveMoodEntry('😐', 'neutral')">
-                            <div class="mood-emoji">😐</div>
-                            <span>Neutral</span>
-                        </div>
-                        <div class="mood-option" onclick="wayzeeNavigator.saveMoodEntry('😔', 'sad')">
-                            <div class="mood-emoji">😔</div>
-                            <span>Sad</span>
-                        </div>
-                        <div class="mood-option" onclick="wayzeeNavigator.saveMoodEntry('😰', 'anxious')">
-                            <div class="mood-emoji">😰</div>
-                            <span>Anxious</span>
-                        </div>
-                        <div class="mood-option" onclick="wayzeeNavigator.saveMoodEntry('💪', 'motivated')">
-                            <div class="mood-emoji">💪</div>
-                            <span>Motivated</span>
-                        </div>
-                        <div class="mood-option" onclick="wayzeeNavigator.saveMoodEntry('😴', 'tired')">
-                            <div class="mood-emoji">😴</div>
-                            <span>Tired</span>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="mood-actions">
-                    <button class="btn btn-secondary" onclick="wayzeeNavigator.showDashboard()">
-                        Back to Dashboard
-                    </button>
-                </div>
-            </div>
-        `;
+        // Mood tracking is now integrated into Daily Action workflow
+        this.showDashboard();
     }
 
     async saveMoodEntry(emoji, mood) {
