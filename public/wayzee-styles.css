@@ -3900,3 +3900,227 @@ textarea.form-input {
     font-style: italic;
     margin: 0;
 }
+
+/* Compact Mood Reflection within Action Card */
+.mood-reflection-within-action {
+    border-top: 2px solid #e2e8f0;
+    margin-top: 20px;
+    padding-top: 20px;
+    background: linear-gradient(135deg, #fafbff 0%, #f0f4ff 100%);
+    border-radius: 12px;
+    padding: 20px;
+    margin: 20px -24px -24px -24px;
+}
+
+.mood-section-divider {
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.mood-section-divider h4 {
+    color: #8B5CF6;
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.mood-section-divider p {
+    color: #64748b;
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+.mood-picker-compact {
+    margin-bottom: 20px;
+}
+
+.mood-label-compact {
+    display: block;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 12px;
+    font-size: 1rem;
+}
+
+.mood-options-compact {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.mood-option-compact {
+    flex: 1;
+    min-width: 70px;
+    background: white;
+    border: 2px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.mood-option-compact:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(139, 92, 246, 0.15);
+    border-color: #8B5CF6;
+}
+
+.mood-option-compact.active {
+    background: linear-gradient(135deg, #8B5CF6 0%, #7C3AED 100%);
+    border-color: #7C3AED;
+    color: white;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 25px rgba(139, 92, 246, 0.4);
+}
+
+.mood-emoji-compact {
+    font-size: 2rem;
+    display: block;
+    margin-bottom: 6px;
+}
+
+.mood-text-compact {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: inherit;
+}
+
+.follow-up-questions-compact {
+    background: white;
+    border-radius: 10px;
+    padding: 16px;
+    border: 1px solid #e2e8f0;
+    animation: slideIn 0.3s ease-out;
+}
+
+.question-field-compact {
+    margin-bottom: 16px;
+}
+
+.question-field-compact label {
+    display: block;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+}
+
+.radio-options-compact {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.radio-options-compact label {
+    display: flex;
+    align-items: center;
+    font-weight: normal;
+    font-size: 0.9rem;
+    color: #64748b;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+}
+
+.radio-options-compact label:hover {
+    background-color: #f8fafc;
+    color: #374151;
+}
+
+.radio-options-compact input[type="radio"] {
+    margin-right: 10px;
+    accent-color: #8B5CF6;
+}
+
+.question-field-compact textarea {
+    width: 100%;
+    min-height: 60px;
+    padding: 10px 12px;
+    border: 2px solid #e2e8f0;
+    border-radius: 6px;
+    font-family: inherit;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    resize: vertical;
+    transition: border-color 0.2s ease;
+}
+
+.question-field-compact textarea:focus {
+    outline: none;
+    border-color: #8B5CF6;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+}
+
+.mood-submit-buttons-compact {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 16px;
+    flex-wrap: wrap;
+}
+
+.mood-summary-compact {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.mood-display-compact {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.mood-emoji-display {
+    font-size: 2.5rem;
+}
+
+.mood-label-display {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #8B5CF6;
+}
+
+/* Responsive adjustments for compact mood */
+@media (max-width: 768px) {
+    .mood-reflection-within-action {
+        margin: 20px -16px -16px -16px;
+        padding: 16px;
+    }
+    
+    .mood-options-compact {
+        justify-content: center;
+        gap: 6px;
+    }
+    
+    .mood-option-compact {
+        min-width: 60px;
+        padding: 10px 6px;
+    }
+    
+    .mood-emoji-compact {
+        font-size: 1.8rem;
+    }
+    
+    .mood-submit-buttons-compact {
+        flex-direction: column;
+        align-items: center;
+    }
+    
+    .radio-options-compact {
+        gap: 6px;
+    }
+    
+    .radio-options-compact label {
+        font-size: 0.85rem;
+    }
+}

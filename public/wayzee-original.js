@@ -1230,7 +1230,7 @@ class WayzeeNavigator {
                             </div>
                         </div>
                         
-                        <div class="action-submit-buttons">
+                        <div class="action-submit-buttons" id="actionSubmitButtons">
                             <button class="btn btn-primary" onclick="wayzeeNavigator.submitActionComplete()">
                                 Save & Complete
                             </button>
@@ -1240,6 +1240,71 @@ class WayzeeNavigator {
                             <button class="btn btn-tertiary" onclick="wayzeeNavigator.cancelActionInput()">
                                 Cancel
                             </button>
+                        </div>
+                        
+                        <!-- Mood Tracking Section within Action Input -->
+                        <div class="mood-reflection-within-action" id="moodReflectionWithinAction" style="display: none;">
+                            <div class="mood-section-divider">
+                                <h4>💬 How did today go?</h4>
+                                <p>Help us personalize your journey with a quick reflection</p>
+                            </div>
+                            
+                            <div class="mood-picker-compact" id="moodPickerCompact">
+                                <label class="mood-label-compact">How are you feeling?</label>
+                                <div class="mood-options-compact">
+                                    <div class="mood-option-compact" data-mood="5" data-emoji="😊">
+                                        <span class="mood-emoji-compact">😊</span>
+                                        <span class="mood-text-compact">Great</span>
+                                    </div>
+                                    <div class="mood-option-compact" data-mood="4" data-emoji="🙂">
+                                        <span class="mood-emoji-compact">🙂</span>
+                                        <span class="mood-text-compact">Good</span>
+                                    </div>
+                                    <div class="mood-option-compact" data-mood="3" data-emoji="😐">
+                                        <span class="mood-emoji-compact">😐</span>
+                                        <span class="mood-text-compact">Okay</span>
+                                    </div>
+                                    <div class="mood-option-compact" data-mood="2" data-emoji="😕">
+                                        <span class="mood-emoji-compact">😕</span>
+                                        <span class="mood-text-compact">Meh</span>
+                                    </div>
+                                    <div class="mood-option-compact" data-mood="1" data-emoji="😔">
+                                        <span class="mood-emoji-compact">😔</span>
+                                        <span class="mood-text-compact">Rough</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="follow-up-questions-compact" id="followUpQuestionsCompact" style="display: none;">
+                                <div class="question-field-compact">
+                                    <label for="taskFeelingCompact">How did this task feel today?</label>
+                                    <div class="radio-options-compact">
+                                        <label><input type="radio" name="taskFeelingCompact" value="easy"> Easy and natural</label>
+                                        <label><input type="radio" name="taskFeelingCompact" value="manageable"> Manageable with effort</label>
+                                        <label><input type="radio" name="taskFeelingCompact" value="challenging"> Challenging but doable</label>
+                                        <label><input type="radio" name="taskFeelingCompact" value="difficult"> Quite difficult</label>
+                                    </div>
+                                </div>
+                                
+                                <div class="question-field-compact">
+                                    <label for="unexpectedCompact">Did anything unexpected happen?</label>
+                                    <textarea 
+                                        id="unexpectedCompact" 
+                                        placeholder="Share any surprises, insights, or unexpected moments..."
+                                        maxlength="200"
+                                        rows="2"
+                                    ></textarea>
+                                </div>
+                                
+                                <div class="mood-submit-buttons-compact">
+                                    <button class="btn btn-primary" onclick="wayzeeNavigator.saveMoodAndComplete()">
+                                        Complete with Reflection
+                                    </button>
+                                    <button class="btn btn-tertiary" onclick="wayzeeNavigator.skipMoodAndComplete()">
+                                        Complete without Reflection
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -1253,76 +1318,13 @@ class WayzeeNavigator {
                     </button>
                 </div>
                 
-                <!-- Mood Tracking Section -->
-                <div class="mood-reflection-section" id="moodReflectionSection" style="display: none;">
-                    <div class="mood-header">
-                        <h3>💬 How did today go?</h3>
-                        <p>Help us personalize your journey with a quick reflection</p>
-                    </div>
-                    
-                    <div class="mood-picker" id="moodPicker">
-                        <label class="mood-label">How are you feeling?</label>
-                        <div class="mood-options">
-                            <div class="mood-option" data-mood="5" data-emoji="😊">
-                                <span class="mood-emoji">😊</span>
-                                <span class="mood-text">Great</span>
-                            </div>
-                            <div class="mood-option" data-mood="4" data-emoji="🙂">
-                                <span class="mood-emoji">🙂</span>
-                                <span class="mood-text">Good</span>
-                            </div>
-                            <div class="mood-option" data-mood="3" data-emoji="😐">
-                                <span class="mood-emoji">😐</span>
-                                <span class="mood-text">Okay</span>
-                            </div>
-                            <div class="mood-option" data-mood="2" data-emoji="😕">
-                                <span class="mood-emoji">😕</span>
-                                <span class="mood-text">Meh</span>
-                            </div>
-                            <div class="mood-option" data-mood="1" data-emoji="😔">
-                                <span class="mood-emoji">😔</span>
-                                <span class="mood-text">Rough</span>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="follow-up-questions" id="followUpQuestions" style="display: none;">
-                        <div class="question-field">
-                            <label for="taskFeeling">How did this task feel today?</label>
-                            <div class="radio-options">
-                                <label><input type="radio" name="taskFeeling" value="easy"> Easy and natural</label>
-                                <label><input type="radio" name="taskFeeling" value="manageable"> Manageable with effort</label>
-                                <label><input type="radio" name="taskFeeling" value="challenging"> Challenging but doable</label>
-                                <label><input type="radio" name="taskFeeling" value="difficult"> Quite difficult</label>
-                            </div>
-                        </div>
-                        
-                        <div class="question-field">
-                            <label for="unexpected">Did anything unexpected happen?</label>
-                            <textarea 
-                                id="unexpected" 
-                                placeholder="Share any surprises, insights, or unexpected moments from today..."
-                                maxlength="300"
-                                rows="3"
-                            ></textarea>
-                        </div>
-                        
-                        <div class="mood-submit-buttons">
-                            <button class="btn btn-primary" onclick="wayzeeNavigator.saveMoodReflection()">
-                                Save Reflection
-                            </button>
-                            <button class="btn btn-tertiary" onclick="wayzeeNavigator.cancelMoodReflection()">
-                                Skip for now
-                            </button>
-                        </div>
-                    </div>
-                </div>
+
             </div>
         `;
 
         // Setup slider interactivity
         this.setupActionSliders();
-        this.setupMoodInteractivity();
+        this.setupMoodCompactInteractivity();
     }
 
     setupActionSliders() {
@@ -1336,8 +1338,8 @@ class WayzeeNavigator {
         }
     }
 
-    setupMoodInteractivity() {
-        const moodOptions = document.querySelectorAll('.mood-option');
+    setupMoodCompactInteractivity() {
+        const moodOptions = document.querySelectorAll('.mood-option-compact');
         moodOptions.forEach(option => {
             option.addEventListener('click', () => {
                 // Remove active class from all options
@@ -1346,32 +1348,145 @@ class WayzeeNavigator {
                 option.classList.add('active');
                 
                 // Store selected mood
-                this.selectedMood = {
+                this.selectedMoodCompact = {
                     value: parseInt(option.dataset.mood),
                     emoji: option.dataset.emoji,
-                    label: option.querySelector('.mood-text').textContent
+                    label: option.querySelector('.mood-text-compact').textContent
                 };
                 
                 // Show follow-up questions
                 setTimeout(() => {
-                    document.getElementById('followUpQuestions').style.display = 'block';
-                    document.getElementById('followUpQuestions').scrollIntoView({ behavior: 'smooth' });
+                    document.getElementById('followUpQuestionsCompact').style.display = 'block';
+                    document.getElementById('followUpQuestionsCompact').scrollIntoView({ behavior: 'smooth' });
                 }, 300);
             });
         });
     }
 
-    showMoodReflection() {
-        const actionInputSection = document.getElementById('actionInputSection');
-        const initialButtons = document.getElementById('initialActionButtons');
-        const moodSection = document.getElementById('moodReflectionSection');
+    showMoodReflectionWithinAction() {
+        const actionSubmitButtons = document.getElementById('actionSubmitButtons');
+        const moodSection = document.getElementById('moodReflectionWithinAction');
         
-        if (actionInputSection) actionInputSection.style.display = 'none';
-        if (initialButtons) initialButtons.style.display = 'none';
+        if (actionSubmitButtons) actionSubmitButtons.style.display = 'none';
         if (moodSection) {
             moodSection.style.display = 'block';
             moodSection.scrollIntoView({ behavior: 'smooth' });
         }
+    }
+
+    async saveMoodAndComplete() {
+        if (!this.selectedMoodCompact) {
+            alert('Please select your mood before completing.');
+            return;
+        }
+
+        const taskFeelingRadios = document.querySelectorAll('input[name="taskFeelingCompact"]:checked');
+        const taskFeeling = taskFeelingRadios.length > 0 ? taskFeelingRadios[0].value : '';
+        const unexpected = document.getElementById('unexpectedCompact').value.trim();
+
+        if (!taskFeeling) {
+            alert('Please select how the task felt today.');
+            return;
+        }
+
+        // Save mood data
+        const moodData = {
+            userId: this.currentUser?.id,
+            date: new Date().toDateString(),
+            mood: this.selectedMoodCompact,
+            taskFeeling,
+            unexpected,
+            actionData: this.currentActionData,
+            timestamp: new Date().toISOString()
+        };
+
+        try {
+            console.log('Saving mood reflection:', moodData);
+            
+            const response = await fetch('/api/mood/save', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                },
+                body: JSON.stringify(moodData)
+            });
+
+            if (response.ok) {
+                console.log('Mood reflection saved successfully');
+            } else {
+                console.error('Failed to save mood reflection, saving locally');
+                this.saveMoodReflectionLocally(moodData);
+            }
+        } catch (error) {
+            console.error('Error saving mood reflection:', error);
+            this.saveMoodReflectionLocally(moodData);
+        }
+
+        // Show success with mood
+        this.showActionSuccessWithMood();
+    }
+
+    async skipMoodAndComplete() {
+        console.log('Skipping mood reflection, completing action');
+        this.showActionSuccessWithoutMood();
+    }
+
+    showActionSuccessWithMood() {
+        const container = document.getElementById('daily-action');
+        const moodEmoji = this.selectedMoodCompact?.emoji || '🎉';
+        const moodLabel = this.selectedMoodCompact?.label || 'Great';
+        
+        container.innerHTML = `
+            <div class="action-success">
+                <div class="success-header">
+                    <div class="success-icon">${moodEmoji}</div>
+                    <h3>Action & Reflection Complete!</h3>
+                    <p>Thanks for sharing how today went. This helps us personalize your journey.</p>
+                </div>
+                
+                <div class="mood-summary-compact">
+                    <div class="mood-display-compact">
+                        <span class="mood-emoji-display">${moodEmoji}</span>
+                        <span class="mood-label-display">${moodLabel}</span>
+                    </div>
+                    <p class="personalization-note">
+                        We'll use your reflections to suggest better actions and local opportunities that match your style.
+                    </p>
+                </div>
+                
+                <div class="success-actions">
+                    <button class="btn btn-primary" onclick="wayzeeNavigator.loadDailyAction()">
+                        Get Tomorrow's Action
+                    </button>
+                    <button class="btn btn-secondary" onclick="wayzeeNavigator.showDashboard()">
+                        Back to Dashboard
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    showActionSuccessWithoutMood() {
+        const container = document.getElementById('daily-action');
+        container.innerHTML = `
+            <div class="action-success">
+                <div class="success-header">
+                    <div class="success-icon">✅</div>
+                    <h3>Action Completed!</h3>
+                    <p>Great job taking action today! Every step counts toward your goals.</p>
+                </div>
+                
+                <div class="success-actions">
+                    <button class="btn btn-primary" onclick="wayzeeNavigator.loadDailyAction()">
+                        Get Tomorrow's Action
+                    </button>
+                    <button class="btn btn-secondary" onclick="wayzeeNavigator.showDashboard()">
+                        Back to Dashboard
+                    </button>
+                </div>
+            </div>
+        `;
     }
 
     cancelMoodReflection() {
@@ -1557,17 +1672,17 @@ class WayzeeNavigator {
             if (response.ok) {
                 const result = await response.json();
                 console.log('Action logged successfully:', result);
-                // Instead of showing success immediately, transition to mood reflection
-                this.showMoodReflection();
+                // Show mood reflection within the action card
+                this.showMoodReflectionWithinAction();
             } else {
                 console.error('Failed to log action');
                 // Still show mood reflection even if backend fails
-                this.showMoodReflection();
+                this.showMoodReflectionWithinAction();
             }
         } catch (error) {
             console.error('Error logging action:', error);
             // Still show mood reflection even if backend fails
-            this.showMoodReflection();
+            this.showMoodReflectionWithinAction();
         }
     }
 
