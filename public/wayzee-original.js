@@ -3806,8 +3806,8 @@ class WayzeeNavigator {
 
                     <div class="suggestions">
                         <h4>Personalized milestones:</h4>
-                        ${this.generatePersonalizedMilestones().map(suggestion => `
-                            <button onclick="wayzeeNavigator.addMilestone('${suggestion}')" class="suggestion-button personalized">
+                        ${this.generatePersonalizedMilestones().map((suggestion, index) => `
+                            <button onclick="wayzeeNavigator.addMilestone('${suggestion.replace(/'/g, "&apos;")}')" class="suggestion-button personalized">
                                 + ${suggestion}
                             </button>
                         `).join('')}
@@ -3916,8 +3916,8 @@ class WayzeeNavigator {
 
                     <div class="suggestions">
                         <h4>Suggested milestones:</h4>
-                        ${this.generateMilestoneSuggestions().map(suggestion => `
-                            <button onclick="wayzeeNavigator.addMilestone('${suggestion}')" class="suggestion-button">
+                        ${this.generateMilestoneSuggestions().map((suggestion, index) => `
+                            <button onclick="wayzeeNavigator.addMilestone('${suggestion.replace(/'/g, "&apos;")}')" class="suggestion-button">
                                 + ${suggestion}
                             </button>
                         `).join('')}
@@ -4042,8 +4042,8 @@ class WayzeeNavigator {
 
                     <div class="suggestions">
                         <h4>Personalized actions:</h4>
-                        ${this.generatePersonalizedActions().map(suggestion => `
-                            <button onclick="wayzeeNavigator.addWeeklyAction('${suggestion}')" class="suggestion-button personalized">
+                        ${this.generatePersonalizedActions().map((suggestion, index) => `
+                            <button onclick="wayzeeNavigator.addWeeklyAction('${suggestion.replace(/'/g, "&apos;")}')" class="suggestion-button personalized">
                                 + ${suggestion}
                             </button>
                         `).join('')}
@@ -4131,8 +4131,8 @@ class WayzeeNavigator {
 
                     <div class="suggestions">
                         <h4>Suggested actions:</h4>
-                        ${this.generateActionSuggestions().map(suggestion => `
-                            <button onclick="wayzeeNavigator.addWeeklyAction('${suggestion}')" class="suggestion-button">
+                        ${this.generateActionSuggestions().map((suggestion, index) => `
+                            <button onclick="wayzeeNavigator.addWeeklyAction('${suggestion.replace(/'/g, "&apos;")}')" class="suggestion-button">
                                 + ${suggestion}
                             </button>
                         `).join('')}
@@ -4209,10 +4209,15 @@ class WayzeeNavigator {
     }
 
     completeActions() {
+        console.log('completeActions called, weeklyActions:', this.weeklyActions);
+        console.log('weeklyActions length:', this.weeklyActions.length);
+        
         if (this.weeklyActions.length < 3) {
             alert('Please add at least 3 weekly actions');
             return;
         }
+        
+        console.log('Moving to schedule step...');
         this.currentPlanningStep = 'schedule';
         this.showPersonalizedActionPlanner();
     }
