@@ -4009,10 +4009,15 @@ class WayzeeNavigator {
     }
 
     completeMilestones() {
+        console.log('completeMilestones called, goalMilestones:', this.goalMilestones);
+        console.log('goalMilestones length:', this.goalMilestones.length);
+        
         if (this.goalMilestones.length < 3) {
             alert('Please add at least 3 milestones to track your progress');
             return;
         }
+        
+        console.log('Moving to actions step...');
         this.currentPlanningStep = 'actions';
         this.showPersonalizedActionPlanner();
     }
