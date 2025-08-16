@@ -1,0 +1,144 @@
+/* Playlist Image Upload Styles */
+.image-upload-container {
+    margin-top: 15px;
+}
+
+.upload-area {
+    border: 2px dashed #8B5CF6;
+    border-radius: 12px;
+    padding: 30px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.05), rgba(124, 58, 237, 0.05));
+}
+
+.upload-area:hover {
+    border-color: #7C3AED;
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(124, 58, 237, 0.1));
+    transform: translateY(-2px);
+}
+
+.upload-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.upload-icon {
+    font-size: 2rem;
+    margin-bottom: 8px;
+}
+
+.upload-placeholder p {
+    margin: 0;
+    font-weight: 600;
+    color: #333;
+}
+
+.upload-placeholder small {
+    color: #666;
+    font-size: 0.85rem;
+}
+
+#uploaded-image-preview {
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    max-width: 200px;
+    height: auto;
+}
+
+/* Discovery Insights Styles */
+.discovery-insights {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(124, 58, 237, 0.05));
+    border: 1px solid rgba(139, 92, 246, 0.2);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+
+.discovery-insights h4 {
+    margin: 0 0 15px 0;
+    color: #7C3AED;
+    font-size: 1.1rem;
+}
+
+.insights-content {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.insight {
+    margin: 0;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    color: #333;
+}
+
+.correlation-strength {
+    margin: 10px 0 0 0;
+    font-size: 0.9rem;
+    color: #7C3AED;
+    text-align: center;
+}
+
+.unique-profile {
+    margin: 10px 0 0 0;
+    font-size: 0.9rem;
+    color: #7C3AED;
+    text-align: center;
+    font-style: italic;
+}
+
+/* Goal Card Enhancements */
+.goal-icon {
+    font-size: 2.5rem;
+    margin-left: 10px;
+    opacity: 0.8;
+}
+
+.goal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+/* Loading Spinner for Upload */
+.spinner {
+    width: 30px;
+    height: 30px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #8B5CF6;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 10px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .upload-area {
+        padding: 20px;
+    }
+    
+    .upload-icon {
+        font-size: 1.5rem;
+    }
+    
+    #uploaded-image-preview {
+        max-width: 150px;
+    }
+    
+    .discovery-insights {
+        padding: 15px;
+    }
+}

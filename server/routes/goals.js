@@ -2,6 +2,8 @@ const express = require('express');
 const { v4: uuidv4 } = require('uuid');
 const { requireAuth } = require('./auth');
 const { generatePersonalizedGoals, generateGoalNudge, generateGoalFromDiscovery, generateFallbackGoalFromDiscovery, enhanceGoalWithSteps } = require('../services/openai');
+const youtubeAnalyzer = require('../services/youtube');
+const { objectStorage, upload } = require('../objectStorage');
 const { 
   createGoal, 
   getGoalsByUserId, 
@@ -398,7 +400,36 @@ router.post('/discover-goal', async (req, res) => {
 
     console.log('Prepared goal data for AI:', goalData);
 
-    // Try AI goal generation first
+    // Analyze YouTube video if provided
+    let videoAnalysis = null;
+    let musicVideoCorrelation = null;
+    
+    if (discoveryData.videoChoice || discoveryData.videoInput) {
+      const videoUrl = discoveryData.videoChoice || discoveryData.videoInput;
+      console.log('Analyzing YouTube video:', videoUrl);
+      videoAnalysis = await youtubeAnalyzer.analyzeVideoFromUrl(videoUrl);
+      
+      if (videoAnalysis) {
+        // Correlate music and video preferences
+        musicVideoCorrelation = youtubeAnalyzer.correlateMusicAndVideo(
+          { choice: discoveryData.musicChoice || discoveryData.musicInput, reason: discoveryData.musicReason },
+          videoAnalysis
+        );
+        
+        console.log('Video analysis:', videoAnalysis);
+        console.log('Music-Video correlation:', musicVideoCorrelation);
+        
+        // Enhance goal data with video insights
+        goalData.videoInsights = {
+          themes: videoAnalysis.themes,
+          sentiment: videoAnalysis.sentiment,
+          category: videoAnalysis.category,
+          correlation: musicVideoCorrelation
+        };
+      }
+    }
+
+    // Try AI goal generation first with enhanced data
     let goal = await generateGoalFromDiscovery(goalData);
     console.log('AI generated goal:', goal);
     
@@ -412,7 +443,16 @@ router.post('/discover-goal', async (req, res) => {
     goal = await enhanceGoalWithSteps(goal, userProfile);
     console.log('Final enhanced goal:', goal);
 
-    res.json({ goal });
+    // Add correlation insights to the response
+    const response = { 
+      goal,
+      insights: {
+        videoAnalysis,
+        musicVideoCorrelation
+      }
+    };
+
+    res.json(response);
   } catch (error) {
     console.error('Goal discovery error:', error);
     
@@ -716,5 +756,75 @@ function getGeneralGuidanceAction(user, currentMood) {
   
   return actions[Math.floor(Math.random() * actions.length)];
 }
+
+// Playlist image upload endpoint
+router.post('/upload-playlist-image', upload.single('playlistImage'), async (req, res) => {
+  try {
+    if (!req.file) {
+      return res.status(400).json({ error: 'No image file provided' });
+    }
+
+    const userId = req.body.userId || 'anonymous'; // Use actual user ID when auth is restored
+    const result = await objectStorage.uploadImage(req.file, userId);
+
+    if (result.success) {
+      res.json({
+        success: true,
+        imageUrl: result.publicUrl,
+        fileId: result.fileId
+      });
+    } else {
+      res.status(500).json({ error: result.error });
+    }
+  } catch (error) {
+    console.error('Image upload error:', error);
+    res.status(500).json({ error: 'Failed to upload image' });
+  }
+});
+
+// Serve playlist images
+router.get('/uploads/playlist-images/:fileName', async (req, res) => {
+  try {
+    const { fileName } = req.params;
+    const imageData = await objectStorage.getImage(fileName);
+
+    if (!imageData) {
+      return res.status(404).json({ error: 'Image not found' });
+    }
+
+    res.set({
+      'Content-Type': imageData.mimetype,
+      'Content-Length': imageData.size,
+      'Cache-Control': 'public, max-age=3600'
+    });
+
+    res.send(imageData.buffer);
+  } catch (error) {
+    console.error('Image serving error:', error);
+    res.status(500).json({ error: 'Failed to serve image' });
+  }
+});
+
+// Goal commitment endpoint
+router.post('/commit', async (req, res) => {
+  try {
+    const { goalId, goalData } = req.body;
+    console.log('Committing goal:', { goalId, goalData });
+
+    // For now, save goal commitment to in-memory or file storage
+    // In production, this would save to the database with user association
+    
+    // Simulate successful commitment
+    res.json({ 
+      success: true, 
+      message: 'Goal committed successfully',
+      goalId,
+      nextStep: 'dashboard'
+    });
+  } catch (error) {
+    console.error('Goal commit error:', error);
+    res.status(500).json({ error: 'Failed to commit goal' });
+  }
+});
 
 module.exports = router;

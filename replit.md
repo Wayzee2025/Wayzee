@@ -5,7 +5,7 @@ Wayzee.net is a location-based guidance platform designed to help young adults f
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
-Goal Discovery: Simplified to use music playlists and YouTube videos for personalization, combined with 2-3 research-based questions, replacing the complex multi-step questionnaire.
+Goal Discovery: Enhanced system using music playlists and YouTube videos for deep personalization, with automatic video content analysis, music-video correlation insights, playlist image upload capability, and 2-3 research-based questions for comprehensive personality profiling.
 
 ## System Architecture
 

@@ -2562,6 +2562,21 @@ class WayzeeNavigator {
                               maxlength="500">${this.discoveryData.musicReason || ''}</textarea>
                     <small class="char-count">0/500 characters</small>
                 </div>
+                
+                <div class="form-group">
+                    <label for="playlist-image">Optional: Upload Playlist/Album Cover</label>
+                    <div class="image-upload-container">
+                        <input type="file" id="playlist-image" accept="image/*" style="display: none;" onchange="wayzeeNavigator.handleImageUpload(event)">
+                        <div class="upload-area" onclick="document.getElementById('playlist-image').click()">
+                            <div class="upload-placeholder" id="upload-placeholder">
+                                <span class="upload-icon">📷</span>
+                                <p>Click to upload playlist or album cover</p>
+                                <small>Helps us understand your music taste better</small>
+                            </div>
+                            <img id="uploaded-image-preview" style="display: none; max-width: 200px; height: auto; border-radius: 8px;">
+                        </div>
+                    </div>
+                </div>
             </div>
         `;
     }
@@ -2646,6 +2661,7 @@ class WayzeeNavigator {
             case 0:
                 this.discoveryData.musicChoice = document.getElementById('music-choice').value;
                 this.discoveryData.musicReason = document.getElementById('music-reason').value;
+                // Playlist image is handled separately by upload method
                 break;
             case 1:
                 this.discoveryData.videoChoice = document.getElementById('video-choice').value;
@@ -2656,6 +2672,70 @@ class WayzeeNavigator {
                 this.discoveryData.curiosity = document.getElementById('curiosity').value;
                 this.discoveryData.successVision = document.getElementById('success-vision').value;
                 break;
+        }
+    }
+
+    async handleImageUpload(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        
+        // Validate file type and size
+        if (!file.type.startsWith('image/')) {
+            this.showActionFeedback('Please select an image file', 'error');
+            return;
+        }
+        
+        if (file.size > 5 * 1024 * 1024) { // 5MB limit
+            this.showActionFeedback('Image must be smaller than 5MB', 'error');
+            return;
+        }
+        
+        try {
+            // Show upload progress
+            const uploadPlaceholder = document.getElementById('upload-placeholder');
+            uploadPlaceholder.innerHTML = '<div class="spinner"></div><p>Uploading...</p>';
+            
+            // Create form data
+            const formData = new FormData();
+            formData.append('playlistImage', file);
+            formData.append('userId', this.currentUser?.id || 'anonymous');
+            
+            // Upload to server
+            const response = await fetch('/api/goals/upload-playlist-image', {
+                method: 'POST',
+                body: formData
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                
+                // Show preview
+                const preview = document.getElementById('uploaded-image-preview');
+                const placeholder = document.getElementById('upload-placeholder');
+                
+                preview.src = data.imageUrl;
+                preview.style.display = 'block';
+                placeholder.style.display = 'none';
+                
+                // Store image data
+                this.discoveryData.playlistImageUrl = data.imageUrl;
+                this.discoveryData.playlistImageId = data.fileId;
+                
+                this.showActionFeedback('Image uploaded successfully!', 'success');
+            } else {
+                throw new Error('Upload failed');
+            }
+        } catch (error) {
+            console.error('Image upload error:', error);
+            this.showActionFeedback('Failed to upload image. Please try again.', 'error');
+            
+            // Reset placeholder
+            const uploadPlaceholder = document.getElementById('upload-placeholder');
+            uploadPlaceholder.innerHTML = `
+                <span class="upload-icon">📷</span>
+                <p>Click to upload playlist or album cover</p>
+                <small>Helps us understand your music taste better</small>
+            `;
         }
     }
 
@@ -2698,7 +2778,7 @@ class WayzeeNavigator {
             
             if (response.ok) {
                 const data = await response.json();
-                this.displayGeneratedGoal(data.goal);
+                this.displayGeneratedGoal(data.goal, data.insights);
             } else {
                 throw new Error('Failed to generate goal');
             }
@@ -2710,8 +2790,27 @@ class WayzeeNavigator {
         }
     }
 
-    displayGeneratedGoal(goal) {
+    displayGeneratedGoal(goal, insights = null) {
         const container = document.querySelector('.container');
+        
+        // Create insights section if available
+        let insightsHTML = '';
+        if (insights && insights.musicVideoCorrelation) {
+            const correlation = insights.musicVideoCorrelation;
+            insightsHTML = `
+                <div class="discovery-insights">
+                    <h4>🔍 Personal Insights</h4>
+                    <div class="insights-content">
+                        ${correlation.insights.map(insight => `<p class="insight">✨ ${insight}</p>`).join('')}
+                        ${correlation.correlation !== 'unique' ? 
+                            `<p class="correlation-strength">Connection Strength: <strong>${correlation.strength}</strong></p>` : 
+                            '<p class="unique-profile">Your music and video preferences show a unique, multi-faceted personality!</p>'
+                        }
+                    </div>
+                </div>
+            `;
+        }
+        
         container.innerHTML = `
             <div class="generated-goal-container">
                 <div class="wayzee-header">
@@ -2720,10 +2819,12 @@ class WayzeeNavigator {
                     <p>Based on what you shared, here's a goal crafted just for you</p>
                 </div>
                 
+                ${insightsHTML}
+                
                 <div class="goal-card generated-goal">
                     <div class="goal-header">
                         <h3>${goal.title}</h3>
-                        <div class="goal-category">${goal.category}</div>
+                        <div class="goal-icon">${goal.icon || '🎯'}</div>
                     </div>
                     <div class="goal-description">
                         <p>${goal.description}</p>
@@ -2745,7 +2846,7 @@ class WayzeeNavigator {
                         Start This Journey
                     </button>
                     <button class="btn btn-secondary" onclick="wayzeeNavigator.regenerateGoal()">
-                        Try Different Goal
+                        Generate Another Goal
                     </button>
                     <button class="btn btn-outline" onclick="wayzeeNavigator.showGoalSelection()">
                         Back to Goal Selection
