@@ -265,7 +265,7 @@ Focus on extracting meaningful patterns that will help generate better daily act
   }
 }
 
-// Generate goal from personal discovery data (music, videos, personal questions)
+// Enhanced goal generation with deep personality analysis
 async function generateGoalFromDiscovery(data) {
   try {
     if (!process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY === 'sk-default-key') {
@@ -273,52 +273,81 @@ async function generateGoalFromDiscovery(data) {
       return null;
     }
 
-    const { discoveryData, userCity, userAge } = data;
+    const { discoveryData, userCity, userValues, userBlockers, userAge } = data;
     
-    const prompt = `You are a life coach specializing in young adults. Create a highly personalized goal based on this unique discovery data about a ${userAge || 22}-year-old from ${userCity || 'their location'}.
+    const prompt = `You are Dr. Maya Patel, a renowned life coach and psychologist specializing in young adult development. You excel at creating deeply personalized goals by analyzing personality patterns, values, and aspirations revealed through personal expression.
 
-**Personal Discovery Data:**
+**DISCOVERY ANALYSIS:**
 
-🎵 **Music Input:**
-- Music/Playlist: "${discoveryData.musicInput || 'Not provided'}"
-- Why it represents them: "${discoveryData.musicReason || 'Not provided'}"
+🎵 **Musical Identity Analysis:**
+Music Choice: "${discoveryData.musicChoice || 'Not shared'}"
+Personal Connection: "${discoveryData.musicReason || 'Not shared'}"
 
-📺 **Video Content:**
-- Video: "${discoveryData.videoInput || 'Not provided'}"
-- Why it stood out: "${discoveryData.videoReason || 'Not provided'}"
+📺 **Media Preference Analysis:**
+Video/Content: "${discoveryData.videoChoice || 'Not shared'}"
+Impact Explanation: "${discoveryData.videoReason || 'Not shared'}"
 
-✨ **Personal Insights:**
-- Ideal day vision: "${discoveryData.idealDay || 'Not provided'}"
-- Natural curiosities: "${discoveryData.curiosity || 'Not provided'}"
-- 6-month success vision: "${discoveryData.successVision || 'Not provided'}"
+💭 **Life Vision Analysis:**
+Ideal Day: "${discoveryData.idealDay || 'Not shared'}"
+Current Curiosities: "${discoveryData.curiosity || 'Not shared'}"
+Success Definition: "${discoveryData.successVision || 'Not shared'}"
 
-**Your Task:**
-Analyze these inputs to understand their personality, interests, values, and aspirations. Then create ONE perfect goal that feels personally meaningful and exciting to them.
+**CONTEXT:**
+- Location: ${userCity || 'Not specified'}
+- Age: ${userAge || '22'}
+- Current Values: ${userValues?.join(', ') || 'Not specified'}
+- Current Challenges: ${userBlockers?.join(', ') || 'Not specified'}
 
-**Return valid JSON object only:**
+**YOUR PSYCHOLOGICAL ANALYSIS TASK:**
+
+1. **Personality Pattern Recognition**: What personality traits, motivations, and worldview emerge from their music taste and media preferences?
+
+2. **Value System Mapping**: What do their choices reveal about their core values, priorities, and what brings them fulfillment?
+
+3. **Aspiration Archaeology**: What deeper dreams and potential do you see in their ideal day vision and curiosities?
+
+4. **Challenge Navigation**: How do their current obstacles connect to their aspirations, and what growth is needed?
+
+5. **Goal Synthesis**: Create ONE transformative goal that bridges who they are (music/video identity) with who they want to become (life vision).
+
+**RETURN COMPREHENSIVE JSON:**
 {
-  "id": "goal_category_identifier",
-  "title": "Compelling goal title that speaks to their soul",
-  "description": "2-3 sentences explaining what they'll achieve and why it matters to them specifically",
-  "reasoning": "3-4 sentences connecting their music taste, video interests, and personal insights to explain why this goal is perfect for them. Reference specific details they shared.",
-  "icon": "relevant emoji that captures the goal's essence"
+  "id": "precise_category_match",
+  "title": "Emotionally resonant goal title that feels personal and inspiring",
+  "description": "2-3 sentences that connect their identity to meaningful growth and outcomes",
+  "reasoning": "4-5 sentences providing deep psychological insight into why this goal perfectly matches their personality, referencing specific details they shared about music, videos, and life vision. Make it feel like you truly understand them.",
+  "icon": "perfect emoji",
+  "subGoals": [
+    "Week 1: Specific action that builds on their interests/strengths",
+    "Week 2: Challenge that addresses their growth edge", 
+    "Week 3: Integration step that aligns with their values",
+    "Week 4: Expansion toward their ideal future vision"
+  ],
+  "personalityInsights": {
+    "coreMotivation": "What fundamentally drives them based on their responses",
+    "growthOpportunity": "Key area for development they're ready for",
+    "uniqueStrengths": "What makes them special based on their sharing"
+  }
 }
 
-**Goal Categories to choose from:**
-- creative_reconnection (for artistic/creative pursuits)
-- build_confidence (for self-development and courage)
-- explore_paths (for discovery and direction-finding)
-- daily_rhythm (for structure and wellness)
-- improve_relationships (for social connections)
-- clarify_success (for purpose and meaning)
+**GOAL CATEGORIES (choose most fitting):**
+- creative_reconnection: Artistic expression, creativity, aesthetic pursuits
+- build_confidence: Self-worth, courage, personal empowerment  
+- explore_paths: Direction-finding, life exploration, possibility discovery
+- daily_rhythm: Structure, wellness, sustainable habits
+- improve_relationships: Connection, communication, social growth
+- clarify_success: Purpose, meaning, authentic achievement
+- develop_skills: Learning, competency, mastery-building
+- expand_horizons: Adventure, new experiences, boundary-pushing
 
-Make this goal feel like it was designed specifically for them based on what they shared about their personality through music, videos, and personal reflections.`;
+Make this feel like the most insightful, personally crafted goal they've ever received - one that shows you truly see and understand their unique potential.`;
 
     const response = await openai.chat.completions.create({
-      model: "gpt-4o",
+      model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
       messages: [{ role: "user", content: prompt }],
-      temperature: 0.8,
-      max_tokens: 800
+      response_format: { type: "json_object" },
+      temperature: 0.9,
+      max_tokens: 1200
     });
 
     const content = response.choices[0]?.message?.content?.trim();
@@ -329,35 +358,273 @@ Make this goal feel like it was designed specifically for them based on what the
     try {
       goal = JSON.parse(content);
     } catch (parseError) {
-      // Try to extract JSON object from the response
-      const jsonMatch = content.match(/\{[\s\S]*\}/);
-      if (jsonMatch) {
-        goal = JSON.parse(jsonMatch[0]);
-      } else {
-        console.log('No valid JSON found in AI goal response');
-        return null;
-      }
-    }
-
-    // Validate goal structure
-    if (!goal || typeof goal !== 'object') {
-      console.log('Invalid goal object from AI');
+      console.log('Failed to parse AI goal response:', parseError);
       return null;
     }
 
-    // Ensure required fields
-    return {
-      id: goal.id || 'explore_paths',
-      title: goal.title || 'Explore Your Unique Path',
-      description: goal.description || 'Discover opportunities that align with your interests and personality.',
-      reasoning: goal.reasoning || 'Based on your shared interests, this goal will help you grow in meaningful ways.',
-      icon: goal.icon || '🎯'
-    };
+    // Validate goal structure
+    if (!goal || !goal.id || !goal.title || !goal.description) {
+      console.log('AI goal response missing required fields:', goal);
+      return null;
+    }
 
+    return goal;
   } catch (error) {
-    console.error('Error generating goal from discovery:', error);
+    console.error('Goal generation from discovery error:', error);
     return null;
   }
+}
+
+// Enhanced fallback goal with alternative analysis
+function generateAlternativeGoalFromDiscovery(discoveryData, userProfile) {
+  const allResponses = `${discoveryData.musicReason} ${discoveryData.videoReason} ${discoveryData.idealDay} ${discoveryData.curiosity} ${discoveryData.successVision}`.toLowerCase();
+  
+  // Alternative analysis focusing on different aspects
+  const emotionalTone = getEmotionalTone(allResponses);
+  const energyLevel = getEnergyLevel(allResponses);
+  const socialOrientation = getSocialOrientation(allResponses);
+  
+  if (emotionalTone === 'introspective' && energyLevel === 'calm') {
+    return {
+      id: 'daily_rhythm',
+      title: 'Create a Mindful Daily Rhythm',
+      description: 'Design a sustainable daily routine that honors your need for reflection while building momentum toward your goals.',
+      reasoning: 'Your thoughtful responses reveal someone who values depth and intentionality. This goal will help you create structure that supports both inner growth and external progress.',
+      icon: '🌅',
+      subGoals: [
+        'Week 1: Establish a morning routine that centers you',
+        'Week 2: Create evening reflection practices',
+        'Week 3: Build in time for creative expression',
+        'Week 4: Design your ideal weekly rhythm'
+      ]
+    };
+  } else if (socialOrientation === 'connection-focused') {
+    return {
+      id: 'improve_relationships',
+      title: 'Deepen Your Authentic Connections',
+      description: 'Build more meaningful relationships by expressing your true self and creating genuine connections with others.',
+      reasoning: 'Your shared interests suggest you value authentic expression and connection. This goal will help you bring more of your real self into your relationships.',
+      icon: '🤝',
+      subGoals: [
+        'Week 1: Practice sharing your interests with one person',
+        'Week 2: Initiate deeper conversations with friends',
+        'Week 3: Express your authentic self in a group setting',
+        'Week 4: Plan activities that reflect your true interests'
+      ]
+    };
+  } else {
+    return {
+      id: 'expand_horizons',
+      title: 'Explore New Territories of Growth',
+      description: 'Step outside your comfort zone to discover new aspects of yourself and expand your possibilities.',
+      reasoning: 'Your diverse interests and curiosity indicate you\'re ready for new challenges. This goal will help you channel that energy into meaningful exploration.',
+      icon: '🗺️',
+      subGoals: [
+        'Week 1: Try one completely new activity or skill',
+        'Week 2: Connect with someone in a field that interests you',
+        'Week 3: Take on a creative or challenging project',
+        'Week 4: Reflect on discoveries and plan next explorations'
+      ]
+    };
+  }
+}
+
+// Helper functions for alternative analysis
+function getEmotionalTone(text) {
+  if (text.includes('calm') || text.includes('peaceful') || text.includes('reflect') || 
+      text.includes('quiet') || text.includes('think') || text.includes('meditate')) {
+    return 'introspective';
+  } else if (text.includes('excited') || text.includes('energy') || text.includes('adventure') || 
+             text.includes('fun') || text.includes('active')) {
+    return 'energetic';
+  }
+  return 'balanced';
+}
+
+function getEnergyLevel(text) {
+  if (text.includes('relax') || text.includes('slow') || text.includes('gentle') || 
+      text.includes('peaceful') || text.includes('mindful')) {
+    return 'calm';
+  } else if (text.includes('fast') || text.includes('intense') || text.includes('challenge') || 
+             text.includes('push') || text.includes('achieve')) {
+    return 'high';
+  }
+  return 'moderate';
+}
+
+function getSocialOrientation(text) {
+  if (text.includes('friends') || text.includes('people') || text.includes('connect') || 
+      text.includes('relationship') || text.includes('community') || text.includes('together')) {
+    return 'connection-focused';
+  } else if (text.includes('alone') || text.includes('self') || text.includes('independent') || 
+             text.includes('personal') || text.includes('individual')) {
+    return 'self-focused';
+  }
+  return 'balanced';
+}
+
+// Enhance goal with actionable steps
+async function enhanceGoalWithSteps(goal, userProfile) {
+  if (!goal) return goal;
+  
+  // If goal already has subGoals, return as is
+  if (goal.subGoals && goal.subGoals.length > 0) {
+    return goal;
+  }
+  
+  // Add default subGoals if none exist
+  const defaultSteps = generateDefaultStepsForCategory(goal.id, userProfile);
+  
+  return {
+    ...goal,
+    subGoals: defaultSteps
+  };
+}
+
+function generateDefaultStepsForCategory(category, userProfile) {
+  const stepMap = {
+    creative_reconnection: [
+      'Week 1: Explore 3 different creative mediums that interest you',
+      'Week 2: Create something personal and meaningful',
+      'Week 3: Share your creative work with someone you trust',
+      'Week 4: Plan a creative project for the next month'
+    ],
+    build_confidence: [
+      'Week 1: Identify and celebrate 3 personal strengths',
+      'Week 2: Take on one small challenge outside your comfort zone',
+      'Week 3: Practice self-advocacy in a low-stakes situation',
+      'Week 4: Reflect on growth and set next confidence goal'
+    ],
+    explore_paths: [
+      'Week 1: Research 3 potential paths that intrigue you',
+      'Week 2: Have conversations with people in those fields',
+      'Week 3: Try a small project or volunteer in one area',
+      'Week 4: Reflect on insights and narrow focus'
+    ],
+    daily_rhythm: [
+      'Week 1: Design and test a morning routine',
+      'Week 2: Create consistent evening wind-down practices',
+      'Week 3: Integrate meaningful activities into your week',
+      'Week 4: Refine your rhythm based on what works'
+    ],
+    improve_relationships: [
+      'Week 1: Practice deeper listening in conversations',
+      'Week 2: Share something meaningful about yourself',
+      'Week 3: Plan quality time with someone important',
+      'Week 4: Reflect on relationship growth and next steps'
+    ],
+    clarify_success: [
+      'Week 1: Define what success means to you personally',
+      'Week 2: Identify values that guide your decisions',
+      'Week 3: Set small daily actions aligned with your values',
+      'Week 4: Create a vision for your ideal future'
+    ]
+  };
+  
+  return stepMap[category] || stepMap.clarify_success;
+}
+
+// Update the existing fallback function to be more sophisticated
+function generateFallbackGoalFromDiscovery(discoveryData) {
+  const allText = `${discoveryData.musicReason || ''} ${discoveryData.videoReason || ''} ${discoveryData.idealDay || ''} ${discoveryData.curiosity || ''} ${discoveryData.successVision || ''}`.toLowerCase();
+
+  // Enhanced keyword analysis with scoring
+  const categoryScores = {
+    creative_reconnection: 0,
+    build_confidence: 0,
+    explore_paths: 0,
+    daily_rhythm: 0,
+    improve_relationships: 0,
+    clarify_success: 0
+  };
+
+  // Creative indicators
+  if (allText.match(/\b(creative|art|music|design|writing|express|aesthetic|beautiful|visual|create)\b/g)) {
+    categoryScores.creative_reconnection += 3;
+  }
+
+  // Confidence indicators  
+  if (allText.match(/\b(confident|courage|brave|overcome|challenge|grow|strong|powerful|bold)\b/g)) {
+    categoryScores.build_confidence += 3;
+  }
+
+  // Exploration indicators
+  if (allText.match(/\b(learn|discover|explore|curious|understand|find|new|different|try|experience)\b/g)) {
+    categoryScores.explore_paths += 3;
+  }
+
+  // Structure indicators
+  if (allText.match(/\b(routine|daily|habit|structure|balance|wellness|organized|consistent|rhythm)\b/g)) {
+    categoryScores.daily_rhythm += 3;
+  }
+
+  // Relationship indicators
+  if (allText.match(/\b(friends|people|connect|relationship|community|together|social|family|love)\b/g)) {
+    categoryScores.improve_relationships += 3;
+  }
+
+  // Purpose indicators  
+  if (allText.match(/\b(purpose|meaning|success|goal|vision|future|impact|value|important|fulfill)\b/g)) {
+    categoryScores.clarify_success += 3;
+  }
+
+  // Find highest scoring category
+  const topCategory = Object.entries(categoryScores).reduce((a, b) => 
+    categoryScores[a[0]] > categoryScores[b[0]] ? a : b
+  )[0];
+
+  const goalTemplates = {
+    creative_reconnection: {
+      id: 'creative_reconnection',
+      title: 'Reconnect With Your Creative Soul',
+      description: 'Rediscover and develop your creative talents through meaningful projects that express your authentic self.',
+      reasoning: 'Your responses reveal a strong connection to creative expression and aesthetics. This goal will help you tap into that creative energy and channel it into fulfilling projects.',
+      icon: '🎨'
+    },
+    build_confidence: {
+      id: 'build_confidence', 
+      title: 'Build Unshakeable Self-Confidence',
+      description: 'Develop genuine confidence through small daily wins and stepping courageously outside your comfort zone.',
+      reasoning: 'Your vision for growth suggests a desire to feel more confident and capable. This goal focuses on building that inner strength through consistent action.',
+      icon: '💪'
+    },
+    explore_paths: {
+      id: 'explore_paths',
+      title: 'Discover Your Unique Life Path',
+      description: 'Systematically explore opportunities and directions that match your interests, values, and natural curiosity.',
+      reasoning: 'Your curiosity and desire to explore come through clearly in your responses. This goal will help you channel that exploration into discovering your ideal direction.',
+      icon: '🗺️'
+    },
+    daily_rhythm: {
+      id: 'daily_rhythm',
+      title: 'Create Your Ideal Daily Rhythm',
+      description: 'Design sustainable daily habits and routines that energize you and support your wellbeing and goals.',
+      reasoning: 'Your ideal day vision suggests you value structure and balance. This goal will help you create the daily rhythm that supports your best self.',
+      icon: '⏰'
+    },
+    improve_relationships: {
+      id: 'improve_relationships',
+      title: 'Cultivate Meaningful Connections',
+      description: 'Build deeper, more authentic relationships by expressing your true self and creating genuine connections.',
+      reasoning: 'Your responses show you value connection and authentic expression. This goal will help you bring more of your real self into your relationships.',
+      icon: '🤝'
+    },
+    clarify_success: {
+      id: 'clarify_success',
+      title: 'Define Your Personal Success',
+      description: 'Discover what truly matters to you and create a path toward authentic fulfillment and meaningful achievement.',
+      reasoning: 'Your thoughtful responses show you\'re seeking deeper meaning and purpose. This goal will help you define what success truly means to you.',
+      icon: '🎯'
+    }
+  };
+
+  const selectedGoal = goalTemplates[topCategory];
+  
+  // Add subGoals using the enhanced helper
+  return {
+    ...selectedGoal,
+    subGoals: generateDefaultStepsForCategory(topCategory, {})
+  };
 }
 
 // Fallback goal generation based on discovery data patterns
@@ -427,5 +694,7 @@ module.exports = {
   analyzeMoodFromText,
   extractJournalInsights,
   generateGoalFromDiscovery,
-  generateFallbackGoalFromDiscovery
+  generateFallbackGoalFromDiscovery,
+  generateAlternativeGoalFromDiscovery,
+  enhanceGoalWithSteps
 };

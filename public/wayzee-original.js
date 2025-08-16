@@ -2757,22 +2757,44 @@ class WayzeeNavigator {
 
     async commitToGeneratedGoal(goalId) {
         try {
+            // Get the current generated goal data from the display
+            const goalCard = document.querySelector('.generated-goal');
+            let goalData = null;
+            
+            if (goalCard) {
+                const title = goalCard.querySelector('h3')?.textContent;
+                const description = goalCard.querySelector('.goal-description p')?.textContent;
+                const subGoalElements = goalCard.querySelectorAll('.goal-milestones li');
+                const subGoals = Array.from(subGoalElements).map(li => li.textContent);
+                
+                goalData = {
+                    id: goalId,
+                    title: title,
+                    description: description,
+                    subGoals: subGoals
+                };
+            }
+            
             const response = await fetch('/api/goals/commit', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
                 },
-                body: JSON.stringify({ goalId })
+                body: JSON.stringify({ 
+                    goalId: goalId,
+                    goalData: goalData 
+                })
             });
             
             if (response.ok) {
                 const data = await response.json();
-                this.currentUser.primaryGoal = data.goal.category;
+                this.currentUser.primaryGoal = goalId;
                 this.showActionFeedback('Goal committed! Welcome to your journey.', 'success');
                 setTimeout(() => this.showDashboard(), 1500);
             } else {
-                throw new Error('Failed to commit goal');
+                const errorData = await response.json();
+                throw new Error(errorData.error || 'Failed to commit goal');
             }
         } catch (error) {
             console.error('Goal commit error:', error);

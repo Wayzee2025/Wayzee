@@ -368,6 +368,150 @@ router.patch('/:goalId/subgoals/:subGoalId/complete', requireAuth, async (req, r
   }
 });
 
+// Generate goal from personal discovery data
+router.post('/discover-goal', requireAuth, async (req, res) => {
+  try {
+    const { discoveryData, userProfile } = req.body;
+    
+    if (!discoveryData) {
+      return res.status(400).json({ error: 'Discovery data is required' });
+    }
+
+    // Prepare data for AI goal generation
+    const goalData = {
+      discoveryData: {
+        musicChoice: discoveryData.musicChoice,
+        musicReason: discoveryData.musicReason,
+        videoChoice: discoveryData.videoChoice,
+        videoReason: discoveryData.videoReason,
+        idealDay: discoveryData.idealDay,
+        curiosity: discoveryData.curiosity,
+        successVision: discoveryData.successVision
+      },
+      userCity: userProfile.city,
+      userValues: userProfile.values,
+      userBlockers: userProfile.blockers,
+      userAge: 22 // Default for young adults
+    };
+
+    // Try AI goal generation first
+    let goal = await generateGoalFromDiscovery(goalData);
+    
+    // If AI fails, use smart fallback
+    if (!goal) {
+      goal = generateFallbackGoalFromDiscovery(discoveryData);
+    }
+
+    // Enhance with actionable steps
+    goal = await enhanceGoalWithSteps(goal, userProfile);
+
+    res.json({ goal });
+  } catch (error) {
+    console.error('Goal discovery error:', error);
+    
+    // Fallback goal generation
+    const fallbackGoal = generateFallbackGoalFromDiscovery(req.body.discoveryData || {});
+    res.json({ goal: fallbackGoal });
+  }
+});
+
+// Generate alternative goal (fallback endpoint)
+router.post('/discover-goal-fallback', requireAuth, async (req, res) => {
+  try {
+    const { discoveryData, userProfile, previousAttempt } = req.body;
+    
+    // Use a different approach for alternative goal
+    let goal;
+    if (previousAttempt) {
+      // Generate using different analysis approach
+      goal = generateAlternativeGoalFromDiscovery(discoveryData, userProfile);
+    } else {
+      goal = generateFallbackGoalFromDiscovery(discoveryData);
+    }
+    
+    // Enhance with actionable steps
+    goal = await enhanceGoalWithSteps(goal, userProfile);
+    
+    res.json({ goal });
+  } catch (error) {
+    console.error('Fallback goal generation error:', error);
+    
+    // Ultimate fallback
+    const ultimateGoal = {
+      id: 'clarify_success',
+      title: 'Define Your Personal Success',
+      description: 'Discover what truly matters to you and create a path toward authentic fulfillment.',
+      reasoning: 'Based on your thoughtful responses, you\'re seeking deeper meaning and direction. This goal will help you clarify your values and create a meaningful path forward.',
+      icon: '🎯',
+      subGoals: [
+        'Week 1: Reflect on your core values and what energizes you',
+        'Week 2: Identify what success means to you personally',
+        'Week 3: Set small daily actions that align with your values',
+        'Week 4: Create a vision board or plan for your ideal future'
+      ]
+    };
+    
+    res.json({ goal: ultimateGoal });
+  }
+});
+
+// Commit to generated goal
+router.post('/commit', requireAuth, async (req, res) => {
+  try {
+    const { goalId, goalData } = req.body;
+    
+    if (!goalId && !goalData) {
+      return res.status(400).json({ error: 'Goal ID or goal data is required' });
+    }
+
+    // Check if user already has an active goal
+    const existingGoals = await getGoalsByUserId(req.user.id);
+    const activeGoal = existingGoals.find(goal => goal.status === 'active');
+    
+    if (activeGoal) {
+      // Update existing goal instead of creating new one
+      const updatedGoal = await updateGoal(activeGoal.id, {
+        text: goalData?.title || 'Generated Goal',
+        category: goalData?.id || goalId,
+        status: 'active',
+        updatedAt: new Date().toISOString()
+      });
+      
+      return res.json({ goal: updatedGoal, message: 'Goal updated successfully' });
+    }
+
+    // Create new goal
+    const goal = await createGoal({
+      id: uuidv4(),
+      userId: req.user.id,
+      text: goalData?.title || 'Generated Goal',
+      category: goalData?.id || goalId,
+      status: 'active',
+      progress: 0,
+      createdAt: new Date().toISOString(),
+      subGoals: goalData?.subGoals || []
+    });
+
+    // Create sub-goals if provided
+    if (goalData?.subGoals && goalData.subGoals.length > 0) {
+      for (const subGoalText of goalData.subGoals) {
+        await createSubGoal({
+          id: uuidv4(),
+          goalId: goal.id,
+          text: subGoalText,
+          completed: false,
+          createdAt: new Date().toISOString()
+        });
+      }
+    }
+
+    res.json({ goal, message: 'Goal committed successfully' });
+  } catch (error) {
+    console.error('Goal commitment error:', error);
+    res.status(500).json({ error: 'Failed to commit to goal' });
+  }
+});
+
 // Generate daily nudge
 router.post('/nudge', requireAuth, async (req, res) => {
   try {
