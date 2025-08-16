@@ -2513,6 +2513,9 @@ class WayzeeNavigator {
         this.currentDiscoveryStep = 0;
         this.discoveryData = {};
         this.showCurrentDiscoveryStep();
+        
+        // Add paste event listener for clipboard images
+        this.setupClipboardListener();
     }
 
     showCurrentDiscoveryStep() {
@@ -2564,14 +2567,20 @@ class WayzeeNavigator {
                 </div>
                 
                 <div class="form-group">
-                    <label for="playlist-image">Optional: Upload Playlist/Album Cover</label>
+                    <label for="playlist-image">Optional: Add Playlist/Album Cover</label>
                     <div class="image-upload-container">
                         <input type="file" id="playlist-image" accept="image/*" style="display: none;" onchange="wayzeeNavigator.handleImageUpload(event)">
-                        <div class="upload-area" onclick="document.getElementById('playlist-image').click()">
+                        <div class="upload-area" onclick="document.getElementById('playlist-image').click()" 
+                             ondrop="wayzeeNavigator.handleImageDrop(event)" 
+                             ondragover="wayzeeNavigator.handleDragOver(event)"
+                             ondragenter="wayzeeNavigator.handleDragEnter(event)"
+                             ondragleave="wayzeeNavigator.handleDragLeave(event)"
+                             id="upload-drop-area">
                             <div class="upload-placeholder" id="upload-placeholder">
                                 <span class="upload-icon">📷</span>
-                                <p>Click to upload playlist or album cover</p>
-                                <small>Helps us understand your music taste better</small>
+                                <p>Click to upload, drag & drop, or paste (Ctrl+V) playlist cover</p>
+                                <small>Screenshots from Spotify, Apple Music, YouTube, etc.</small>
+                                <div class="paste-instruction">Try Ctrl+V!</div>
                             </div>
                             <img id="uploaded-image-preview" style="display: none; max-width: 200px; height: auto; border-radius: 8px;">
                         </div>
@@ -2679,6 +2688,101 @@ class WayzeeNavigator {
         const file = event.target.files[0];
         if (!file) return;
         
+        await this.processImageFile(file, 'uploaded');
+    }
+
+    setupClipboardListener() {
+        // Remove existing listener to prevent duplicates
+        document.removeEventListener('paste', this.handleClipboardPaste);
+        
+        // Add paste event listener
+        this.handleClipboardPaste = this.handleClipboardPaste.bind(this);
+        document.addEventListener('paste', this.handleClipboardPaste);
+    }
+
+    handleClipboardPaste(event) {
+        // Only handle paste if we're on the music step and the upload area exists
+        if (this.currentDiscoveryStep !== 0 || !document.getElementById('upload-drop-area')) {
+            return;
+        }
+
+        const clipboardData = event.clipboardData || window.clipboardData;
+        if (!clipboardData) return;
+
+        const items = clipboardData.items;
+        
+        for (let i = 0; i < items.length; i++) {
+            const item = items[i];
+            
+            // Check if the item is an image
+            if (item.type.indexOf('image') !== -1) {
+                event.preventDefault();
+                
+                // Add visual feedback for paste
+                const dropArea = document.getElementById('upload-drop-area');
+                if (dropArea) {
+                    dropArea.classList.add('paste-active');
+                    setTimeout(() => dropArea.classList.remove('paste-active'), 300);
+                }
+                
+                const file = item.getAsFile();
+                if (file) {
+                    this.processImageFile(file, 'pasted');
+                }
+                break;
+            }
+        }
+    }
+
+    handleDragOver(event) {
+        event.preventDefault();
+        event.stopPropagation();
+    }
+
+    handleDragEnter(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        
+        const dropArea = document.getElementById('upload-drop-area');
+        if (dropArea) {
+            dropArea.classList.add('drag-hover');
+        }
+    }
+
+    handleDragLeave(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        
+        // Only remove hover state if we're leaving the drop area entirely
+        if (!event.relatedTarget || !event.currentTarget.contains(event.relatedTarget)) {
+            const dropArea = document.getElementById('upload-drop-area');
+            if (dropArea) {
+                dropArea.classList.remove('drag-hover');
+            }
+        }
+    }
+
+    handleImageDrop(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        
+        const dropArea = document.getElementById('upload-drop-area');
+        if (dropArea) {
+            dropArea.classList.remove('drag-hover');
+        }
+        
+        const files = event.dataTransfer.files;
+        if (files.length > 0) {
+            const file = files[0];
+            if (file.type.startsWith('image/')) {
+                this.processImageFile(file, 'dropped');
+            } else {
+                this.showActionFeedback('Please drop an image file', 'error');
+            }
+        }
+    }
+
+    async processImageFile(file, source = 'uploaded') {
         // Validate file type and size
         if (!file.type.startsWith('image/')) {
             this.showActionFeedback('Please select an image file', 'error');
@@ -2693,12 +2797,20 @@ class WayzeeNavigator {
         try {
             // Show upload progress
             const uploadPlaceholder = document.getElementById('upload-placeholder');
-            uploadPlaceholder.innerHTML = '<div class="spinner"></div><p>Uploading...</p>';
+            const dropArea = document.getElementById('upload-drop-area');
+            
+            if (uploadPlaceholder) {
+                uploadPlaceholder.innerHTML = '<div class="spinner"></div><p>Processing image...</p>';
+            }
+            if (dropArea) {
+                dropArea.classList.add('processing');
+            }
             
             // Create form data
             const formData = new FormData();
             formData.append('playlistImage', file);
             formData.append('userId', this.currentUser?.id || 'anonymous');
+            formData.append('source', source);
             
             // Upload to server
             const response = await fetch('/api/goals/upload-playlist-image', {
@@ -2713,29 +2825,46 @@ class WayzeeNavigator {
                 const preview = document.getElementById('uploaded-image-preview');
                 const placeholder = document.getElementById('upload-placeholder');
                 
-                preview.src = data.imageUrl;
-                preview.style.display = 'block';
-                placeholder.style.display = 'none';
+                if (preview && placeholder) {
+                    preview.src = data.imageUrl;
+                    preview.style.display = 'block';
+                    placeholder.style.display = 'none';
+                }
+                
+                // Add success visual feedback
+                if (dropArea) {
+                    dropArea.classList.remove('processing');
+                    dropArea.classList.add('success');
+                    setTimeout(() => dropArea.classList.remove('success'), 1000);
+                }
                 
                 // Store image data
                 this.discoveryData.playlistImageUrl = data.imageUrl;
                 this.discoveryData.playlistImageId = data.fileId;
+                this.discoveryData.imageSource = source;
                 
-                this.showActionFeedback('Image uploaded successfully!', 'success');
+                const sourceText = source === 'pasted' ? 'pasted' : source === 'dropped' ? 'dropped' : 'uploaded';
+                this.showActionFeedback(`Image ${sourceText} successfully!`, 'success');
             } else {
                 throw new Error('Upload failed');
             }
         } catch (error) {
-            console.error('Image upload error:', error);
-            this.showActionFeedback('Failed to upload image. Please try again.', 'error');
+            console.error('Image processing error:', error);
+            this.showActionFeedback(`Failed to process image. Please try again.`, 'error');
             
-            // Reset placeholder
+            // Reset placeholder and remove processing state
             const uploadPlaceholder = document.getElementById('upload-placeholder');
-            uploadPlaceholder.innerHTML = `
-                <span class="upload-icon">📷</span>
-                <p>Click to upload playlist or album cover</p>
-                <small>Helps us understand your music taste better</small>
-            `;
+            if (uploadPlaceholder) {
+                uploadPlaceholder.innerHTML = `
+                    <span class="upload-icon">📷</span>
+                    <p>Click to upload, drag & drop, or paste (Ctrl+V) playlist cover</p>
+                    <small>Screenshots from Spotify, Apple Music, YouTube, etc.</small>
+                    <div class="paste-instruction">Try Ctrl+V!</div>
+                `;
+            }
+            if (dropArea) {
+                dropArea.classList.remove('processing');
+            }
         }
     }
 
