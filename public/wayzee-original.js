@@ -2515,6 +2515,304 @@ class WayzeeNavigator {
         this.showCurrentDiscoveryStep();
     }
 
+    showCurrentDiscoveryStep() {
+        const container = document.getElementById('discovery-container');
+        const prevBtn = document.getElementById('discovery-prev');
+        const nextBtn = document.getElementById('discovery-next');
+        
+        // Update progress steps
+        document.querySelectorAll('.step').forEach((step, index) => {
+            step.classList.toggle('active', index === this.currentDiscoveryStep);
+            step.classList.toggle('completed', index < this.currentDiscoveryStep);
+        });
+        
+        // Show/hide navigation buttons
+        prevBtn.style.display = this.currentDiscoveryStep > 0 ? 'inline-block' : 'none';
+        nextBtn.textContent = this.currentDiscoveryStep === 2 ? 'Generate My Goal' : 'Next';
+        
+        switch(this.currentDiscoveryStep) {
+            case 0:
+                container.innerHTML = this.getMusicStepHTML();
+                break;
+            case 1:
+                container.innerHTML = this.getVideoStepHTML();
+                break;
+            case 2:
+                container.innerHTML = this.getPersonalQuestionsHTML();
+                break;
+        }
+    }
+
+    getMusicStepHTML() {
+        return `
+            <div class="discovery-step music-step">
+                <div class="step-icon">🎵</div>
+                <h3>Share Music That Represents You</h3>
+                <p>Music reveals our deepest values and emotions. What song or playlist truly captures who you are?</p>
+                
+                <div class="form-group">
+                    <label for="music-choice">Song/Playlist/Artist Name</label>
+                    <input type="text" id="music-choice" placeholder="e.g., 'Imagine' by John Lennon, Lo-fi Hip Hop playlist, Beyoncé" 
+                           value="${this.discoveryData.musicChoice || ''}" maxlength="200">
+                </div>
+                
+                <div class="form-group">
+                    <label for="music-reason">Why does this represent you?</label>
+                    <textarea id="music-reason" placeholder="What about this music resonates with your personality, values, or life story? Be as personal as you'd like..." 
+                              maxlength="500">${this.discoveryData.musicReason || ''}</textarea>
+                    <small class="char-count">0/500 characters</small>
+                </div>
+            </div>
+        `;
+    }
+
+    getVideoStepHTML() {
+        return `
+            <div class="discovery-step video-step">
+                <div class="step-icon">📺</div>
+                <h3>Share a Video That Impressed You</h3>
+                <p>Videos we love show our interests and aspirations. What YouTube video, TED talk, or content really impressed you recently?</p>
+                
+                <div class="form-group">
+                    <label for="video-choice">Video Title or Link</label>
+                    <input type="text" id="video-choice" placeholder="e.g., 'How to Build Confidence' TED Talk, cooking tutorial, travel vlog" 
+                           value="${this.discoveryData.videoChoice || ''}" maxlength="200">
+                </div>
+                
+                <div class="form-group">
+                    <label for="video-reason">What impressed you about it?</label>
+                    <textarea id="video-reason" placeholder="What made this video stand out? How did it make you think or feel differently?" 
+                              maxlength="500">${this.discoveryData.videoReason || ''}</textarea>
+                    <small class="char-count">0/500 characters</small>
+                </div>
+            </div>
+        `;
+    }
+
+    getPersonalQuestionsHTML() {
+        return `
+            <div class="discovery-step questions-step">
+                <div class="step-icon">💭</div>
+                <h3>Tell Us About You</h3>
+                <p>These final questions help us understand your aspirations and create the perfect goal for you.</p>
+                
+                <div class="form-group">
+                    <label for="ideal-day">What does your ideal day look like?</label>
+                    <textarea id="ideal-day" placeholder="Describe a perfect day in your life - where you are, what you're doing, how you feel..." 
+                              maxlength="300">${this.discoveryData.idealDay || ''}</textarea>
+                    <small class="char-count">0/300 characters</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="curiosity">What are you most curious about right now?</label>
+                    <textarea id="curiosity" placeholder="What topics, skills, or experiences are you eager to explore?" 
+                              maxlength="300">${this.discoveryData.curiosity || ''}</textarea>
+                    <small class="char-count">0/300 characters</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="success-vision">How do you define success for yourself?</label>
+                    <textarea id="success-vision" placeholder="What would make you feel truly successful and fulfilled?" 
+                              maxlength="300">${this.discoveryData.successVision || ''}</textarea>
+                    <small class="char-count">0/300 characters</small>
+                </div>
+            </div>
+        `;
+    }
+
+    nextDiscoveryStep() {
+        // Save current step data
+        this.saveCurrentStepData();
+        
+        if (this.currentDiscoveryStep < 2) {
+            this.currentDiscoveryStep++;
+            this.showCurrentDiscoveryStep();
+        } else {
+            // Final step - generate goal
+            this.generateGoalFromDiscovery();
+        }
+    }
+
+    previousDiscoveryStep() {
+        if (this.currentDiscoveryStep > 0) {
+            this.saveCurrentStepData();
+            this.currentDiscoveryStep--;
+            this.showCurrentDiscoveryStep();
+        }
+    }
+
+    saveCurrentStepData() {
+        switch(this.currentDiscoveryStep) {
+            case 0:
+                this.discoveryData.musicChoice = document.getElementById('music-choice').value;
+                this.discoveryData.musicReason = document.getElementById('music-reason').value;
+                break;
+            case 1:
+                this.discoveryData.videoChoice = document.getElementById('video-choice').value;
+                this.discoveryData.videoReason = document.getElementById('video-reason').value;
+                break;
+            case 2:
+                this.discoveryData.idealDay = document.getElementById('ideal-day').value;
+                this.discoveryData.curiosity = document.getElementById('curiosity').value;
+                this.discoveryData.successVision = document.getElementById('success-vision').value;
+                break;
+        }
+    }
+
+    async generateGoalFromDiscovery() {
+        try {
+            // Save final step data
+            this.saveCurrentStepData();
+            
+            // Show loading state
+            const container = document.querySelector('.container');
+            container.innerHTML = `
+                <div class="loading-container">
+                    <div class="wayzee-header">
+                        <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
+                        <h2>Creating Your Personalized Goal</h2>
+                        <p>Analyzing your responses to craft the perfect goal for you...</p>
+                    </div>
+                    <div class="loading-animation">
+                        <div class="spinner"></div>
+                        <p>This may take a moment...</p>
+                    </div>
+                </div>
+            `;
+            
+            const response = await fetch('/api/goals/discover-goal', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                },
+                body: JSON.stringify({
+                    discoveryData: this.discoveryData,
+                    userProfile: {
+                        values: this.currentUser.values || [],
+                        blockers: this.currentUser.blockers || [],
+                        city: this.currentUser.city || ''
+                    }
+                })
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                this.displayGeneratedGoal(data.goal);
+            } else {
+                throw new Error('Failed to generate goal');
+            }
+            
+        } catch (error) {
+            console.error('Goal generation error:', error);
+            this.showActionFeedback('Failed to generate goal. Please try again.', 'error');
+            this.showGoalSelection();
+        }
+    }
+
+    displayGeneratedGoal(goal) {
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="generated-goal-container">
+                <div class="wayzee-header">
+                    <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
+                    <h2>Your Personalized Goal</h2>
+                    <p>Based on what you shared, here's a goal crafted just for you</p>
+                </div>
+                
+                <div class="goal-card generated-goal">
+                    <div class="goal-header">
+                        <h3>${goal.title}</h3>
+                        <div class="goal-category">${goal.category}</div>
+                    </div>
+                    <div class="goal-description">
+                        <p>${goal.description}</p>
+                    </div>
+                    <div class="goal-reasoning">
+                        <h4>Why This Goal Fits You:</h4>
+                        <p>${goal.reasoning}</p>
+                    </div>
+                    <div class="goal-milestones">
+                        <h4>Your Journey:</h4>
+                        <ul>
+                            ${goal.subGoals.map(subGoal => `<li>${subGoal}</li>`).join('')}
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="goal-actions">
+                    <button class="btn btn-primary btn-large" onclick="wayzeeNavigator.commitToGeneratedGoal('${goal.id || 'generated'}')">
+                        Start This Journey
+                    </button>
+                    <button class="btn btn-secondary" onclick="wayzeeNavigator.regenerateGoal()">
+                        Try Different Goal
+                    </button>
+                    <button class="btn btn-outline" onclick="wayzeeNavigator.showGoalSelection()">
+                        Back to Goal Selection
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    async commitToGeneratedGoal(goalId) {
+        try {
+            const response = await fetch('/api/goals/commit', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                },
+                body: JSON.stringify({ goalId })
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                this.currentUser.primaryGoal = data.goal.category;
+                this.showActionFeedback('Goal committed! Welcome to your journey.', 'success');
+                setTimeout(() => this.showDashboard(), 1500);
+            } else {
+                throw new Error('Failed to commit goal');
+            }
+        } catch (error) {
+            console.error('Goal commit error:', error);
+            this.showActionFeedback('Failed to save goal. Please try again.', 'error');
+        }
+    }
+
+    async regenerateGoal() {
+        // Try to generate a different goal using fallback method
+        try {
+            const response = await fetch('/api/goals/discover-goal-fallback', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                },
+                body: JSON.stringify({
+                    discoveryData: this.discoveryData,
+                    userProfile: {
+                        values: this.currentUser.values || [],
+                        blockers: this.currentUser.blockers || [],
+                        city: this.currentUser.city || ''
+                    },
+                    previousAttempt: true
+                })
+            });
+            
+            if (response.ok) {
+                const data = await response.json();
+                this.displayGeneratedGoal(data.goal);
+            } else {
+                throw new Error('Failed to regenerate goal');
+            }
+        } catch (error) {
+            console.error('Goal regeneration error:', error);
+            this.showActionFeedback('Unable to generate alternative goal. Please try the discovery again.', 'error');
+            this.showGoalSelection();
+        }
+    }
+
     showQuickGoals() {
         const container = document.querySelector('.container');
         container.innerHTML = `
