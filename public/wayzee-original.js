@@ -3981,7 +3981,12 @@ class WayzeeNavigator {
 
     addMilestone(text) {
         this.goalMilestones.push(text);
-        this.showMilestonePlanner(); // Refresh the view
+        // Refresh the appropriate view based on current mode
+        if (this.discoveryState && this.discoveryState.responses) {
+            this.showPersonalizedMilestonePlanner(); // Personalized flow
+        } else {
+            this.showMilestonePlanner(); // Standard flow
+        }
     }
 
     addCustomMilestone() {
@@ -3995,7 +4000,12 @@ class WayzeeNavigator {
 
     removeMilestone(index) {
         this.goalMilestones = this.goalMilestones.filter((_, i) => i !== index);
-        this.showMilestonePlanner(); // Refresh the view
+        // Refresh the appropriate view based on current mode
+        if (this.discoveryState && this.discoveryState.responses) {
+            this.showPersonalizedMilestonePlanner(); // Personalized flow
+        } else {
+            this.showMilestonePlanner(); // Standard flow
+        }
     }
 
     completeMilestones() {
@@ -4171,7 +4181,12 @@ class WayzeeNavigator {
 
     addWeeklyAction(text) {
         this.weeklyActions.push(text);
-        this.showActionPlanner_Actions(); // Refresh the view
+        // Refresh the appropriate view based on current mode
+        if (this.discoveryState && this.discoveryState.responses) {
+            this.showPersonalizedActionPlanner_Actions(); // Personalized flow
+        } else {
+            this.showActionPlanner_Actions(); // Standard flow
+        }
     }
 
     addCustomAction() {
@@ -4185,7 +4200,12 @@ class WayzeeNavigator {
 
     removeAction(index) {
         this.weeklyActions = this.weeklyActions.filter((_, i) => i !== index);
-        this.showActionPlanner_Actions(); // Refresh the view
+        // Refresh the appropriate view based on current mode
+        if (this.discoveryState && this.discoveryState.responses) {
+            this.showPersonalizedActionPlanner_Actions(); // Personalized flow
+        } else {
+            this.showActionPlanner_Actions(); // Standard flow
+        }
     }
 
     completeActions() {

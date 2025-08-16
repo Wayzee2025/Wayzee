@@ -367,5 +367,25 @@
       "fear_of_failure"
     ],
     "onboardingCompletedAt": "2025-08-02T12:51:52.073Z"
+  },
+  {
+    "id": "45bd544f-ffdd-4e77-bdb2-61dbc52ed086",
+    "email": "test10@test.com",
+    "createdAt": "2025-08-16T16:46:15.504Z",
+    "onboardingCompleted": true,
+    "subscriptionStatus": "trial",
+    "trialStartDate": "2025-08-16T16:46:15.504Z",
+    "trialEndDate": "2025-08-23T16:46:15.504Z",
+    "assessmentData": null,
+    "city": "San Francisco, CA",
+    "values": [
+      "personal_growth",
+      "security"
+    ],
+    "blockers": [
+      "not_knowing_where_to_start",
+      "lack_of_confidence"
+    ],
+    "onboardingCompletedAt": "2025-08-16T16:47:04.965Z"
   }
 ]
