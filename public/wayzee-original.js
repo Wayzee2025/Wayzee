@@ -2477,6 +2477,44 @@ class WayzeeNavigator {
         `;
     }
 
+    startPersonalDiscovery() {
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="personal-discovery-flow">
+                <div class="discovery-header">
+                    <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
+                    <h2>Share What Inspires You</h2>
+                    <p>Help us understand your unique personality through your interests</p>
+                </div>
+                
+                <div class="discovery-progress">
+                    <div class="progress-steps">
+                        <div class="step active" id="step-1">Music</div>
+                        <div class="step" id="step-2">Videos</div>
+                        <div class="step" id="step-3">You</div>
+                    </div>
+                </div>
+                
+                <div class="discovery-content" id="discovery-container">
+                    <!-- Discovery content will be populated here -->
+                </div>
+                
+                <div class="discovery-navigation">
+                    <button class="btn btn-secondary" id="discovery-prev" onclick="wayzeeNavigator.previousDiscoveryStep()" style="display: none;">
+                        Previous
+                    </button>
+                    <button class="btn btn-primary" id="discovery-next" onclick="wayzeeNavigator.nextDiscoveryStep()">
+                        Next
+                    </button>
+                </div>
+            </div>
+        `;
+        
+        this.currentDiscoveryStep = 0;
+        this.discoveryData = {};
+        this.showCurrentDiscoveryStep();
+    }
+
     showQuickGoals() {
         const container = document.querySelector('.container');
         container.innerHTML = `
