@@ -373,37 +373,44 @@ router.post('/discover-goal', requireAuth, async (req, res) => {
   try {
     const { discoveryData, userProfile } = req.body;
     
+    console.log('Received discovery request:', { discoveryData, userProfile });
+    
     if (!discoveryData) {
       return res.status(400).json({ error: 'Discovery data is required' });
     }
 
-    // Prepare data for AI goal generation
+    // Prepare data for AI goal generation with flexible field mapping
     const goalData = {
       discoveryData: {
-        musicChoice: discoveryData.musicChoice,
+        musicChoice: discoveryData.musicChoice || discoveryData.musicInput,
         musicReason: discoveryData.musicReason,
-        videoChoice: discoveryData.videoChoice,
+        videoChoice: discoveryData.videoChoice || discoveryData.videoInput,
         videoReason: discoveryData.videoReason,
         idealDay: discoveryData.idealDay,
         curiosity: discoveryData.curiosity,
         successVision: discoveryData.successVision
       },
-      userCity: userProfile.city,
-      userValues: userProfile.values,
-      userBlockers: userProfile.blockers,
+      userCity: userProfile?.city,
+      userValues: userProfile?.values,
+      userBlockers: userProfile?.blockers,
       userAge: 22 // Default for young adults
     };
 
+    console.log('Prepared goal data for AI:', goalData);
+
     // Try AI goal generation first
     let goal = await generateGoalFromDiscovery(goalData);
+    console.log('AI generated goal:', goal);
     
     // If AI fails, use smart fallback
     if (!goal) {
+      console.log('AI goal generation failed, using fallback');
       goal = generateFallbackGoalFromDiscovery(discoveryData);
     }
 
     // Enhance with actionable steps
     goal = await enhanceGoalWithSteps(goal, userProfile);
+    console.log('Final enhanced goal:', goal);
 
     res.json({ goal });
   } catch (error) {

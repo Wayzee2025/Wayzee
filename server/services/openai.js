@@ -627,7 +627,7 @@ function generateFallbackGoalFromDiscovery(discoveryData) {
   };
 }
 
-// Fallback goal generation based on discovery data patterns
+// Fallback goal generation based on discovery data patterns  
 function generateFallbackGoalFromDiscovery(discoveryData) {
   const musicMood = (discoveryData.musicReason || '').toLowerCase();
   const videoInterest = (discoveryData.videoReason || '').toLowerCase();
@@ -638,10 +638,12 @@ function generateFallbackGoalFromDiscovery(discoveryData) {
   // Combine all text for analysis
   const allText = `${musicMood} ${videoInterest} ${curiosity} ${idealDay} ${successVision}`;
 
+  let selectedGoal;
+  
   // Goal determination logic based on keywords
   if (allText.includes('creative') || allText.includes('art') || allText.includes('music') || 
       allText.includes('design') || allText.includes('writing') || allText.includes('express')) {
-    return {
+    selectedGoal = {
       id: 'creative_reconnection',
       title: 'Reconnect With Your Creative Self',
       description: 'Explore and develop your creative talents through meaningful projects that align with your artistic interests.',
@@ -650,7 +652,7 @@ function generateFallbackGoalFromDiscovery(discoveryData) {
     };
   } else if (allText.includes('confident') || allText.includes('courage') || allText.includes('brave') || 
              allText.includes('overcome') || allText.includes('challenge') || allText.includes('grow')) {
-    return {
+    selectedGoal = {
       id: 'build_confidence',
       title: 'Build Confidence Through Daily Challenges',
       description: 'Develop unshakeable self-confidence through small daily wins and stepping outside your comfort zone.',
@@ -659,7 +661,7 @@ function generateFallbackGoalFromDiscovery(discoveryData) {
     };
   } else if (allText.includes('learn') || allText.includes('discover') || allText.includes('explore') || 
              allText.includes('curious') || allText.includes('understand') || allText.includes('find')) {
-    return {
+    selectedGoal = {
       id: 'explore_paths',
       title: 'Explore Life Paths That Align With You',
       description: 'Systematically discover opportunities and directions that match your unique interests and values.',
@@ -668,7 +670,7 @@ function generateFallbackGoalFromDiscovery(discoveryData) {
     };
   } else if (allText.includes('routine') || allText.includes('daily') || allText.includes('habit') || 
              allText.includes('structure') || allText.includes('balance') || allText.includes('wellness')) {
-    return {
+    selectedGoal = {
       id: 'daily_rhythm',
       title: 'Establish a Daily Rhythm That Energizes You',
       description: 'Create sustainable daily habits and routines that support your wellbeing and goals.',
@@ -677,7 +679,7 @@ function generateFallbackGoalFromDiscovery(discoveryData) {
     };
   } else {
     // Default fallback
-    return {
+    selectedGoal = {
       id: 'clarify_success',
       title: 'Clarify What Success Means to You',
       description: 'Define your personal vision of success and create a path to achieve it authentically.',
@@ -685,6 +687,12 @@ function generateFallbackGoalFromDiscovery(discoveryData) {
       icon: '🎯'
     };
   }
+  
+  // Add subGoals to the selected goal
+  return {
+    ...selectedGoal,
+    subGoals: generateDefaultStepsForCategory(selectedGoal.id, {})
+  };
 }
 
 module.exports = {
