@@ -12,7 +12,6 @@ class WayzeeNavigator {
         this.userAnswers = {};
         this.onboardingData = {};
         this.subscriptionStatus = null;
-        this.heroCompleted = false;
         
         // Progress tracking properties
         this.selectedGoal = null;
@@ -210,8 +209,8 @@ class WayzeeNavigator {
                     </div>
                 </div>
             </div>
-            <div class="scroll-indicator" onclick="wayzeeNavigator.showVisionInput()">
-                <span>Share Your Vision</span>
+            <div class="scroll-indicator" onclick="wayzeeNavigator.hideHeroSection()">
+                <span>Explore</span>
                 <div class="scroll-arrow">↓</div>
             </div>
         `;
@@ -231,23 +230,23 @@ class WayzeeNavigator {
             this.startHeroAnimation();
         }, 500);
         
-        // Removed auto-hide timeout - hero stays until user action
-        // this.heroHideTimeout = setTimeout(() => {
-        //     this.hideHeroSection();
-        // }, 20000);
+        // Backup auto-hide after 20 seconds in case animation doesn't complete properly
+        this.heroHideTimeout = setTimeout(() => {
+            this.hideHeroSection();
+        }, 20000);
         
-        // Removed scroll-based auto-hide - hero only hides on user action
-        // let scrollTimeout;
-        // const handleScroll = () => {
-        //     if (window.scrollY > 100) { // Only hide if scrolled more than 100px
-        //         clearTimeout(scrollTimeout);
-        //         scrollTimeout = setTimeout(() => {
-        //             this.hideHeroSection();
-        //             window.removeEventListener('scroll', handleScroll);
-        //         }, 300); // Longer delay to avoid accidental hiding
-        //     }
-        // };
-        // window.addEventListener('scroll', handleScroll);
+        // Hide on scroll (but only after significant scroll to avoid accidental triggers)
+        let scrollTimeout;
+        const handleScroll = () => {
+            if (window.scrollY > 100) { // Only hide if scrolled more than 100px
+                clearTimeout(scrollTimeout);
+                scrollTimeout = setTimeout(() => {
+                    this.hideHeroSection();
+                    window.removeEventListener('scroll', handleScroll);
+                }, 300); // Longer delay to avoid accidental hiding
+            }
+        };
+        window.addEventListener('scroll', handleScroll);
     }
     
     startHeroAnimation() {
@@ -367,15 +366,11 @@ class WayzeeNavigator {
                 this.showCaptureSuccess();
             } else {
                 console.error('Failed to save vision response');
-                // Still set completed state even if save fails
-                this.heroCompleted = true;
-                this.showCaptureSuccess();
+                alert('Unable to save your response. Please try again.');
             }
         } catch (error) {
             console.error('Error saving vision response:', error);
-            // Still set completed state even if save fails
-            this.heroCompleted = true;
-            this.showCaptureSuccess();
+            alert('Unable to save your response. Please try again.');
         }
     }
     
@@ -409,44 +404,22 @@ class WayzeeNavigator {
     }
     
     skipVisionInput() {
-        // Set completed state
-        this.heroCompleted = true;
-        this.proceedFromHero();
+        this.hideHeroSection();
     }
     
     showCaptureSuccess() {
-        // Set completed state
-        this.heroCompleted = true;
-        
         const inputSection = document.getElementById('heroInputSection');
         inputSection.innerHTML = `
             <div class="capture-success">
                 <div class="success-icon">✨</div>
                 <h3>Thank you for sharing!</h3>
                 <p>Your vision will help us create personalized recommendations just for you.</p>
-                <button class="btn btn-primary" onclick="wayzeeNavigator.proceedFromHero()">
-                    Continue
-                </button>
             </div>
         `;
         
-        // Removed automatic timeout - user must click Continue
-        // setTimeout(() => {
-        //     this.hideHeroSection();
-        // }, 3000);
-    }
-    
-    proceedFromHero() {
-        // Only proceed if completed is true
-        if (this.heroCompleted) {
+        setTimeout(() => {
             this.hideHeroSection();
-            // Continue with the main application flow
-            if (this.currentUser && this.currentUser.onboardingCompleted) {
-                this.showDashboard();
-            } else {
-                this.showEmailSignup();
-            }
-        }
+        }, 3000);
     }
     
     hideHeroSection() {
