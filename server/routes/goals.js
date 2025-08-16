@@ -1,7 +1,7 @@
 const express = require('express');
 const { v4: uuidv4 } = require('uuid');
 const { requireAuth } = require('./auth');
-const { generatePersonalizedGoals, generateGoalNudge } = require('../services/openai');
+const { generatePersonalizedGoals, generateGoalNudge, generateGoalFromDiscovery, generateFallbackGoalFromDiscovery } = require('../services/openai');
 const { 
   createGoal, 
   getGoalsByUserId, 
@@ -61,6 +61,49 @@ router.post('/generate', requireAuth, async (req, res) => {
       goals: fallbackGoals.slice(0, 3),
       isAIGenerated: false
     });
+  }
+});
+
+// Generate goal from personal discovery data (music, videos, personal questions)
+router.post('/generate-from-discovery', requireAuth, async (req, res) => {
+  try {
+    const { discoveryData, userCity } = req.body;
+    
+    if (!discoveryData) {
+      return res.status(400).json({ error: 'Discovery data is required' });
+    }
+
+    // Try AI generation with discovery data
+    let goal = null;
+    try {
+      goal = await generateGoalFromDiscovery({
+        discoveryData,
+        userCity: userCity || req.user.city || '',
+        userAge: req.user.age || 22
+      });
+    } catch (aiError) {
+      console.log('AI goal generation from discovery failed, using smart fallback:', aiError.message);
+    }
+
+    // If AI fails, create a smart fallback based on discovery data
+    if (!goal) {
+      goal = generateFallbackGoalFromDiscovery(discoveryData);
+    }
+
+    res.json({ goal });
+  } catch (error) {
+    console.error('Discovery goal generation error:', error);
+    
+    // Final fallback
+    const fallbackGoal = {
+      id: 'explore_paths',
+      title: 'Explore Life Paths That Align With You',
+      description: 'Discover opportunities and directions that match your unique interests and personality.',
+      reasoning: 'Based on your responses, you seem curious about growth and finding your direction.',
+      icon: '🗺️'
+    };
+    
+    res.json({ goal: fallbackGoal });
   }
 });
 

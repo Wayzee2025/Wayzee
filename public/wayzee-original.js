@@ -609,133 +609,104 @@ class WayzeeNavigator {
     }
 
     showGoalQuestions() {
-        const container = document.querySelector('.container');
-        container.innerHTML = `
-            <div class="wayzee-goals">
-                <div class="wayzee-header">
-                    <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
-                    <h2>Let's Identify Your Goals</h2>
-                    <p>Answer a few questions to help us understand what matters most to you</p>
-                </div>
-                
-                <div class="goal-questions">
-                    <div class="progress-indicator">
-                        <div class="progress-bar">
-                            <div class="progress-fill" id="question-progress" style="width: 0%"></div>
-                        </div>
-                        <span class="progress-text">Question <span id="current-q">1</span> of 3</span>
-                    </div>
-                    
-                    <div id="question-container">
-                        <!-- Questions will be dynamically inserted here -->
-                    </div>
-                    
-                    <div class="question-actions">
-                        <button class="btn btn-secondary" id="prev-btn" onclick="wayzeeNavigator.previousGoalQuestion()" style="display: none;">
-                            Previous
-                        </button>
-                        <button class="btn btn-primary" id="next-btn" onclick="wayzeeNavigator.nextGoalQuestion()">
-                            Next
-                        </button>
-                    </div>
-                </div>
-            </div>
-        `;
-        
-        this.currentQuestionIndex = 0;
-        this.goalAnswers = {};
-        this.showCurrentGoalQuestion();
+        // Redirect to new personal discovery flow
+        this.startPersonalDiscovery();
     }
 
-    showCurrentGoalQuestion() {
-        const questions = [
+    showCurrentDiscoveryStep() {
+        const steps = [
             {
-                id: 'values',
-                title: 'What values are most important to you?',
-                subtitle: 'Select 2-3 values that guide your decisions',
-                type: 'multiple_choice',
-                min: 2,
-                max: 3,
-                options: [
-                    { value: 'faith', label: 'Faith', icon: '🙏' },
-                    { value: 'personal_growth', label: 'Personal Growth', icon: '🌱' },
-                    { value: 'discipline', label: 'Discipline', icon: '💪' },
-                    { value: 'purpose', label: 'Purpose', icon: '🎯' },
-                    { value: 'integrity', label: 'Integrity', icon: '⚖️' },
-                    { value: 'family_connection', label: 'Family & Connection', icon: '👨‍👩‍👧‍👦' },
-                    { value: 'creativity', label: 'Creativity & Expression', icon: '🎨' },
-                    { value: 'security', label: 'Security & Stability', icon: '🏠' }
-                ]
+                id: 'music',
+                title: '🎵 Your Music Vibe',
+                subtitle: 'Share a song or playlist that represents you right now',
+                content: `
+                    <div class="music-input">
+                        <div class="input-section">
+                            <label for="music-input">Paste a Spotify/Apple Music/YouTube link or just tell us the song name</label>
+                            <input type="text" id="music-input" placeholder="e.g., https://open.spotify.com/track/... or 'Sunflower by Post Malone'" class="discovery-input">
+                            <div class="input-help">Don't have a link? Just type the song name and artist</div>
+                        </div>
+                        
+                        <div class="why-section">
+                            <label for="music-reason">Why does this song/playlist represent you?</label>
+                            <textarea id="music-reason" placeholder="What draws you to this music? How does it make you feel?" class="discovery-textarea" rows="3"></textarea>
+                        </div>
+                    </div>
+                `
             },
             {
-                id: 'blockers',
-                title: 'What challenges are you currently facing?',
-                subtitle: 'Select 2 main obstacles you want to overcome',
-                type: 'multiple_choice',
-                min: 2,
-                max: 2,
-                options: [
-                    { value: 'social_media_overwhelm', label: 'Overwhelm from social media', icon: '📱' },
-                    { value: 'unrealistic_expectations', label: 'Unrealistic expectations from social media', icon: '📸' },
-                    { value: 'fear_of_failure', label: 'Fear of failure', icon: '😰' },
-                    { value: 'lack_of_confidence', label: 'Lack of confidence', icon: '😔' },
-                    { value: 'not_knowing_where_to_start', label: 'Not knowing where to start', icon: '🤷' },
-                    { value: 'school_family_pressure', label: 'Pressure from school or family', icon: '📚' },
-                    { value: 'doubt_traditional_paths', label: 'Doubt about traditional paths', icon: '🤔' },
-                    { value: 'ai_future_anxiety', label: 'Anxiety about AI and the future', icon: '🤖' },
-                    { value: 'loneliness', label: 'Loneliness or disconnection', icon: '😞' },
-                    { value: 'burnout', label: 'Burnout or emotional fatigue', icon: '😴' }
-                ]
+                id: 'videos',
+                title: '📺 Videos That Hit Different',
+                subtitle: 'Share a YouTube video that recently impressed or inspired you',
+                content: `
+                    <div class="video-input">
+                        <div class="input-section">
+                            <label for="video-input">Paste a YouTube link or describe the video</label>
+                            <input type="text" id="video-input" placeholder="e.g., https://youtube.com/watch?v=... or 'TED talk about creativity'" class="discovery-input">
+                            <div class="input-help">Can be anything - a TED talk, funny video, tutorial, etc.</div>
+                        </div>
+                        
+                        <div class="why-section">
+                            <label for="video-reason">What made this video stand out to you?</label>
+                            <textarea id="video-reason" placeholder="Why did this video resonate? What did you learn or feel?" class="discovery-textarea" rows="3"></textarea>
+                        </div>
+                    </div>
+                `
             },
             {
-                id: 'goals',
-                title: 'What do you want to focus on first?',
-                subtitle: 'Choose your primary area of growth',
-                type: 'single_choice',
-                options: [
-                    { value: 'daily_rhythm', label: 'Establish a daily rhythm to reduce anxiety', icon: '⏰' },
-                    { value: 'explore_paths', label: 'Explore life paths that align with my values', icon: '🗺️' },
-                    { value: 'creative_reconnection', label: 'Reconnect with my creative self', icon: '🎨' },
-                    { value: 'build_confidence', label: 'Build confidence with small daily challenges', icon: '💪' },
-                    { value: 'clarify_success', label: 'Clarify what success means to me', icon: '🎯' },
-                    { value: 'improve_relationships', label: 'Improve my relationships and connections', icon: '🤝' }
-                ]
+                id: 'personal',
+                title: '✨ The Real You',
+                subtitle: 'Help us understand what drives you',
+                content: `
+                    <div class="personal-questions">
+                        <div class="question-group">
+                            <label>When you imagine your ideal day, what are you doing?</label>
+                            <textarea id="ideal-day" placeholder="Describe what you'd be doing, who you'd be with, how you'd feel..." class="discovery-textarea" rows="3"></textarea>
+                        </div>
+                        
+                        <div class="question-group">
+                            <label>What's something you're naturally curious about or love learning?</label>
+                            <textarea id="curiosity" placeholder="It could be anything - technology, art, people, nature..." class="discovery-textarea" rows="2"></textarea>
+                        </div>
+                        
+                        <div class="question-group">
+                            <label>What would success look like for you in 6 months?</label>
+                            <textarea id="success-vision" placeholder="How would you know you're moving in the right direction?" class="discovery-textarea" rows="2"></textarea>
+                        </div>
+                    </div>
+                `
             }
         ];
 
-        const question = questions[this.currentQuestionIndex];
-        const container = document.getElementById('question-container');
+        const currentStep = steps[this.currentDiscoveryStep];
+        const container = document.getElementById('discovery-container');
         
-        const progress = ((this.currentQuestionIndex + 1) / questions.length) * 100;
-        document.getElementById('question-progress').style.width = progress + '%';
-        document.getElementById('current-q').textContent = this.currentQuestionIndex + 1;
+        // Update progress steps
+        document.querySelectorAll('.step').forEach((step, index) => {
+            step.classList.remove('active', 'completed');
+            if (index < this.currentDiscoveryStep) {
+                step.classList.add('completed');
+            } else if (index === this.currentDiscoveryStep) {
+                step.classList.add('active');
+            }
+        });
 
         container.innerHTML = `
-            <div class="question-card">
-                <h3>${question.title}</h3>
-                <p class="question-subtitle">${question.subtitle}</p>
-                
-                <div class="options-grid ${question.type === 'multiple_choice' ? 'multi-select' : 'single-select'}">
-                    ${question.options.map((option, index) => `
-                        <div class="option-card" data-value="${option.value}" data-aos="fade-up" data-aos-delay="${(index * 100) + 100}" onclick="wayzeeNavigator.selectOption('${question.id}', '${option.value}', ${question.type === 'multiple_choice'})">
-                            <div class="option-icon">${option.icon}</div>
-                            <div class="option-label">${option.label}</div>
-                            ${question.type === 'multiple_choice' ? '<div class="option-checkbox">✓</div>' : ''}
-                        </div>
-                    `).join('')}
+            <div class="discovery-step" data-aos="fade-up">
+                <div class="step-header">
+                    <h3>${currentStep.title}</h3>
+                    <p>${currentStep.subtitle}</p>
                 </div>
                 
-                ${question.type === 'multiple_choice' ? `
-                    <div class="selection-note">
-                        Select ${question.min}${question.max > question.min ? '-' + question.max : ''} options
-                    </div>
-                ` : ''}
+                <div class="step-content">
+                    ${currentStep.content}
+                </div>
             </div>
         `;
 
         // Update button states
-        document.getElementById('prev-btn').style.display = this.currentQuestionIndex > 0 ? 'block' : 'none';
-        document.getElementById('next-btn').textContent = this.currentQuestionIndex === questions.length - 1 ? 'Complete' : 'Next';
+        document.getElementById('discovery-prev').style.display = this.currentDiscoveryStep > 0 ? 'block' : 'none';
+        document.getElementById('discovery-next').textContent = this.currentDiscoveryStep === steps.length - 1 ? 'Generate My Goal' : 'Next';
         
         // Refresh AOS animations for new content
         if (typeof AOS !== 'undefined') {
@@ -743,23 +714,174 @@ class WayzeeNavigator {
         }
     }
 
-    selectOption(questionId, value, isMultiple) {
-        if (isMultiple) {
-            if (!this.goalAnswers[questionId]) this.goalAnswers[questionId] = [];
-            
-            const index = this.goalAnswers[questionId].indexOf(value);
-            if (index > -1) {
-                this.goalAnswers[questionId].splice(index, 1);
-            } else {
-                this.goalAnswers[questionId].push(value);
-            }
+    nextDiscoveryStep() {
+        this.saveCurrentDiscoveryData();
+        
+        if (this.currentDiscoveryStep < 2) {
+            this.currentDiscoveryStep++;
+            this.showCurrentDiscoveryStep();
         } else {
-            this.goalAnswers[questionId] = value;
+            this.generatePersonalizedGoal();
         }
+    }
 
-        // Update UI
-        const optionCard = document.querySelector(`[data-value="${value}"]`);
-        optionCard.classList.toggle('selected');
+    previousDiscoveryStep() {
+        if (this.currentDiscoveryStep > 0) {
+            this.currentDiscoveryStep--;
+            this.showCurrentDiscoveryStep();
+        }
+    }
+
+    saveCurrentDiscoveryData() {
+        const stepId = ['music', 'videos', 'personal'][this.currentDiscoveryStep];
+        
+        if (stepId === 'music') {
+            this.discoveryData.musicInput = document.getElementById('music-input')?.value || '';
+            this.discoveryData.musicReason = document.getElementById('music-reason')?.value || '';
+        } else if (stepId === 'videos') {
+            this.discoveryData.videoInput = document.getElementById('video-input')?.value || '';
+            this.discoveryData.videoReason = document.getElementById('video-reason')?.value || '';
+        } else if (stepId === 'personal') {
+            this.discoveryData.idealDay = document.getElementById('ideal-day')?.value || '';
+            this.discoveryData.curiosity = document.getElementById('curiosity')?.value || '';
+            this.discoveryData.successVision = document.getElementById('success-vision')?.value || '';
+        }
+    }
+
+    async generatePersonalizedGoal() {
+        this.saveCurrentDiscoveryData();
+        
+        // Show loading state
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="goal-generation">
+                <div class="generation-header">
+                    <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
+                    <h2>Creating Your Perfect Goal...</h2>
+                    <p>Analyzing your unique personality and interests</p>
+                </div>
+                
+                <div class="generation-progress">
+                    <div class="loading-spinner"></div>
+                    <div class="generation-steps">
+                        <div class="step active">🎵 Understanding your music taste...</div>
+                        <div class="step">📺 Analyzing your video interests...</div>
+                        <div class="step">✨ Crafting your personalized goal...</div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        try {
+            const response = await fetch('/api/goals/generate-from-discovery', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                },
+                body: JSON.stringify({
+                    discoveryData: this.discoveryData,
+                    userCity: this.currentUser?.city
+                })
+            });
+
+            if (response.ok) {
+                const result = await response.json();
+                this.showGeneratedGoal(result.goal);
+            } else {
+                this.showFallbackGoal();
+            }
+        } catch (error) {
+            console.error('Goal generation error:', error);
+            this.showFallbackGoal();
+        }
+    }
+
+    showGeneratedGoal(goal) {
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="generated-goal">
+                <div class="goal-header">
+                    <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
+                    <h2>Your Personalized Goal</h2>
+                    <p>Based on your unique interests and personality</p>
+                </div>
+                
+                <div class="goal-card">
+                    <div class="goal-icon">${goal.icon || '🎯'}</div>
+                    <h3>${goal.title}</h3>
+                    <p class="goal-description">${goal.description}</p>
+                    
+                    <div class="goal-reasoning">
+                        <h4>Why this goal fits you:</h4>
+                        <p>${goal.reasoning}</p>
+                    </div>
+                    
+                    <div class="goal-actions">
+                        <button class="btn btn-primary btn-large" onclick="wayzeeNavigator.acceptGoal('${goal.id}')">
+                            Start This Journey
+                        </button>
+                        <button class="btn btn-secondary" onclick="wayzeeNavigator.generatePersonalizedGoal()">
+                            Generate Another Goal
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="goal-footer">
+                    <button class="btn btn-tertiary" onclick="wayzeeNavigator.showDashboard()">
+                        Back to Dashboard
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    showFallbackGoal() {
+        // Generate a simple goal based on available data
+        const musicMood = this.discoveryData.musicReason?.toLowerCase() || '';
+        const curiosity = this.discoveryData.curiosity?.toLowerCase() || '';
+        
+        let goalType = 'explore_paths'; // default
+        let goalTitle = 'Explore Life Paths That Align With You';
+        let goalDescription = 'Discover opportunities and directions that match your unique interests and personality.';
+        let goalReasoning = 'Based on your responses, you seem curious about growth and finding your direction.';
+        
+        // Simple keyword matching for goal type
+        if (musicMood.includes('creative') || curiosity.includes('art') || curiosity.includes('music')) {
+            goalType = 'creative_reconnection';
+            goalTitle = 'Reconnect With Your Creative Self';
+            goalDescription = 'Explore and develop your creative talents through meaningful projects and expression.';
+            goalReasoning = 'Your interest in creative content suggests you have untapped creative potential.';
+        } else if (musicMood.includes('confidence') || musicMood.includes('strong') || this.discoveryData.successVision?.includes('confident')) {
+            goalType = 'build_confidence';
+            goalTitle = 'Build Confidence Through Daily Challenges';
+            goalDescription = 'Grow your self-confidence through small, manageable daily actions and achievements.';
+            goalReasoning = 'Your responses indicate a desire to feel more confident and capable.';
+        }
+        
+        const goal = {
+            id: goalType,
+            title: goalTitle,
+            description: goalDescription,
+            reasoning: goalReasoning,
+            icon: goalType === 'creative_reconnection' ? '🎨' : goalType === 'build_confidence' ? '💪' : '🗺️'
+        };
+        
+        this.showGeneratedGoal(goal);
+    }
+
+    acceptGoal(goalId) {
+        // Save the goal and redirect to dashboard
+        this.currentUser.primaryGoal = goalId;
+        this.currentUser.discoveryData = this.discoveryData;
+        this.currentUser.onboardingCompleted = true;
+        this.currentUser.onboardingCompletedAt = new Date().toISOString();
+        
+        // Save to localStorage and backend
+        localStorage.setItem('wayzee_user', JSON.stringify(this.currentUser));
+        this.saveOnboardingToBackend();
+        
+        this.showDashboard();
     }
 
     nextGoalQuestion() {
@@ -2326,39 +2448,23 @@ class WayzeeNavigator {
             <div class="wayzee-goal-selection">
                 <div class="wayzee-header">
                     <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
-                    <h2>Discover Your Path</h2>
-                    <p>Let's find the perfect goal for you through guided questions</p>
+                    <h2>Tell Us About You</h2>
+                    <p>Share what inspires you so we can find your perfect goal</p>
                 </div>
                 
-                <div class="discovery-intro">
-                    <div class="intro-card">
-                        <div class="intro-icon">🌟</div>
-                        <h3>Interactive Goal Discovery</h3>
-                        <p>Instead of guessing what goals might work for you, let's discover your perfect path together through thoughtful questions and reflection.</p>
+                <div class="personal-discovery">
+                    <div class="discovery-card">
+                        <div class="intro-icon">🎵</div>
+                        <h3>What Moves You?</h3>
+                        <p>Your music and videos reveal what truly resonates with you. Help us understand your unique personality.</p>
                         
-                        <div class="discovery-features">
-                            <div class="feature-item">
-                                <span class="feature-emoji">🎯</span>
-                                <span>Personalized based on your values</span>
-                            </div>
-                            <div class="feature-item">
-                                <span class="feature-emoji">💡</span>
-                                <span>Research-backed approach</span>
-                            </div>
-                            <div class="feature-item">
-                                <span class="feature-emoji">⏱️</span>
-                                <span>Takes about 5-7 minutes</span>
-                            </div>
+                        <div class="discovery-time">
+                            <span class="time-badge">⏱️ 2-3 minutes</span>
                         </div>
                         
-                        <div class="discovery-buttons">
-                            <button class="btn btn-primary btn-large" onclick="wayzeeNavigator.startGoalDiscovery()">
-                                Start Goal Discovery
-                            </button>
-                            <button class="btn btn-secondary" onclick="wayzeeNavigator.showQuickGoals()">
-                                Skip to Quick Goals
-                            </button>
-                        </div>
+                        <button class="btn btn-primary btn-large" onclick="wayzeeNavigator.startPersonalDiscovery()">
+                            Start Personal Discovery
+                        </button>
                     </div>
                 </div>
                 

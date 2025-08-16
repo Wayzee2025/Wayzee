@@ -4330,3 +4330,254 @@ textarea.form-input {
         border-radius: 8px;
     }
 }
+
+/* Personal Discovery Flow Styles */
+.personal-discovery {
+    max-width: 600px;
+    margin: 40px auto;
+}
+
+.discovery-card {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 40px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(139, 92, 246, 0.1);
+}
+
+.discovery-card .intro-icon {
+    font-size: 3rem;
+    margin-bottom: 20px;
+}
+
+.discovery-time {
+    margin: 20px 0;
+}
+
+.time-badge {
+    background: #8B5CF6;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.personal-discovery-flow {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.discovery-header {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.discovery-progress {
+    margin-bottom: 40px;
+}
+
+.progress-steps {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-bottom: 20px;
+}
+
+.progress-steps .step {
+    padding: 12px 24px;
+    border-radius: 25px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.progress-steps .step.active {
+    background: #8B5CF6;
+    color: white;
+    transform: scale(1.05);
+}
+
+.progress-steps .step.completed {
+    background: #22c55e;
+    color: white;
+}
+
+.discovery-step {
+    background: white;
+    border-radius: 16px;
+    padding: 40px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+}
+
+.step-header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.step-header h3 {
+    font-size: 1.8rem;
+    color: #1e293b;
+    margin-bottom: 8px;
+}
+
+.step-header p {
+    color: #64748b;
+    font-size: 1.1rem;
+}
+
+.discovery-input, .discovery-textarea {
+    width: 100%;
+    padding: 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+    margin-bottom: 12px;
+}
+
+.discovery-input:focus, .discovery-textarea:focus {
+    outline: none;
+    border-color: #8B5CF6;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+}
+
+.input-help {
+    color: #64748b;
+    font-size: 0.9rem;
+    margin-bottom: 20px;
+}
+
+.why-section label, .question-group label {
+    display: block;
+    font-weight: 600;
+    color: #374151;
+    margin-bottom: 8px;
+}
+
+.question-group {
+    margin-bottom: 25px;
+}
+
+.discovery-navigation {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 40px;
+}
+
+/* Goal Generation Styles */
+.goal-generation {
+    max-width: 600px;
+    margin: 60px auto;
+    text-align: center;
+}
+
+.generation-progress {
+    margin: 40px 0;
+}
+
+.loading-spinner {
+    width: 60px;
+    height: 60px;
+    border: 4px solid #e2e8f0;
+    border-top: 4px solid #8B5CF6;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin: 0 auto 30px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.generation-steps .step {
+    padding: 12px 0;
+    color: #64748b;
+    transition: color 0.3s ease;
+}
+
+.generation-steps .step.active {
+    color: #8B5CF6;
+    font-weight: 600;
+}
+
+/* Generated Goal Styles */
+.generated-goal {
+    max-width: 700px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.goal-card {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    border: 2px solid #e2e8f0;
+    border-radius: 20px;
+    padding: 40px;
+    text-align: center;
+    margin: 40px 0;
+    box-shadow: 0 15px 40px rgba(139, 92, 246, 0.15);
+}
+
+.goal-icon {
+    font-size: 4rem;
+    margin-bottom: 20px;
+}
+
+.goal-card h3 {
+    font-size: 1.8rem;
+    color: #1e293b;
+    margin-bottom: 15px;
+}
+
+.goal-description {
+    font-size: 1.1rem;
+    color: #64748b;
+    margin-bottom: 30px;
+    line-height: 1.6;
+}
+
+.goal-reasoning {
+    background: rgba(139, 92, 246, 0.1);
+    border-radius: 12px;
+    padding: 20px;
+    margin: 30px 0;
+    text-align: left;
+}
+
+.goal-reasoning h4 {
+    color: #8B5CF6;
+    margin-bottom: 10px;
+    font-size: 1rem;
+}
+
+.goal-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .progress-steps {
+        gap: 20px;
+    }
+    
+    .progress-steps .step {
+        padding: 8px 16px;
+        font-size: 0.9rem;
+    }
+    
+    .discovery-step {
+        padding: 30px 20px;
+    }
+    
+    .goal-actions {
+        flex-direction: column;
+    }
+}
+

@@ -5,6 +5,7 @@ Wayzee.net is a location-based guidance platform designed to help young adults f
 
 ## User Preferences
 Preferred communication style: Simple, everyday language.
+Goal Discovery: Simplified to use music playlists and YouTube videos for personalization, combined with 2-3 research-based questions, replacing the complex multi-step questionnaire.
 
 ## System Architecture
 
@@ -40,12 +41,11 @@ Preferred communication style: Simple, everyday language.
     - **Today's Action**: Location-specific daily guidance (action step, motivational statement, optional local opportunity).
     - **Enhanced Journaling**: Multi-tab system with daily reflection prompts, voice recording, text journaling, and entry review.
     - **Unified Mood Tracking**: Integrated into Daily Action completion flow, capturing task difficulty and unexpected events.
-    - **Complete Goal Discovery & Action Planning System**:
-        - Four-phase interactive questionnaire (`Let's Connect` → `Your Vision` → `Where You Are` → `Your Commitment`).
-        - Strategic data capture for personalized action planning (motivation anchors, obstacle strategies, support preferences).
-        - Goal Bridge Component connecting discovery to action planning.
-        - Personalized milestone planning, weekly action planning, and support system (tailored reminders).
-        - Comprehensive data persistence for ongoing personalization.
+    - **Simplified Personal Discovery System**:
+        - Three-step discovery flow: Music/Playlist sharing, YouTube video sharing, and personal reflection questions.
+        - AI-powered goal generation from personal interests and personality insights.
+        - Smart fallback goal generation based on user response patterns.
+        - Streamlined onboarding focused on authentic self-expression through media preferences.
     - **AI-Powered Goal Generation**: Personalized recommendations based on discovery responses and user data.
     - **Regional Guidance**: Location-based resources, events, and opportunities within an expanded 20-mile radius.
 - **Subscription System**: 7-day trial, monthly ($19.95) and yearly ($199.00) plans, with Stripe integration for payment processing.

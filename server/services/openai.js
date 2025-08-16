@@ -265,10 +265,167 @@ Focus on extracting meaningful patterns that will help generate better daily act
   }
 }
 
+// Generate goal from personal discovery data (music, videos, personal questions)
+async function generateGoalFromDiscovery(data) {
+  try {
+    if (!process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY === 'sk-default-key') {
+      console.log('OpenAI API key not configured, using fallback goal');
+      return null;
+    }
+
+    const { discoveryData, userCity, userAge } = data;
+    
+    const prompt = `You are a life coach specializing in young adults. Create a highly personalized goal based on this unique discovery data about a ${userAge || 22}-year-old from ${userCity || 'their location'}.
+
+**Personal Discovery Data:**
+
+🎵 **Music Input:**
+- Music/Playlist: "${discoveryData.musicInput || 'Not provided'}"
+- Why it represents them: "${discoveryData.musicReason || 'Not provided'}"
+
+📺 **Video Content:**
+- Video: "${discoveryData.videoInput || 'Not provided'}"
+- Why it stood out: "${discoveryData.videoReason || 'Not provided'}"
+
+✨ **Personal Insights:**
+- Ideal day vision: "${discoveryData.idealDay || 'Not provided'}"
+- Natural curiosities: "${discoveryData.curiosity || 'Not provided'}"
+- 6-month success vision: "${discoveryData.successVision || 'Not provided'}"
+
+**Your Task:**
+Analyze these inputs to understand their personality, interests, values, and aspirations. Then create ONE perfect goal that feels personally meaningful and exciting to them.
+
+**Return valid JSON object only:**
+{
+  "id": "goal_category_identifier",
+  "title": "Compelling goal title that speaks to their soul",
+  "description": "2-3 sentences explaining what they'll achieve and why it matters to them specifically",
+  "reasoning": "3-4 sentences connecting their music taste, video interests, and personal insights to explain why this goal is perfect for them. Reference specific details they shared.",
+  "icon": "relevant emoji that captures the goal's essence"
+}
+
+**Goal Categories to choose from:**
+- creative_reconnection (for artistic/creative pursuits)
+- build_confidence (for self-development and courage)
+- explore_paths (for discovery and direction-finding)
+- daily_rhythm (for structure and wellness)
+- improve_relationships (for social connections)
+- clarify_success (for purpose and meaning)
+
+Make this goal feel like it was designed specifically for them based on what they shared about their personality through music, videos, and personal reflections.`;
+
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [{ role: "user", content: prompt }],
+      temperature: 0.8,
+      max_tokens: 800
+    });
+
+    const content = response.choices[0]?.message?.content?.trim();
+    if (!content) return null;
+
+    // Parse the JSON response
+    let goal;
+    try {
+      goal = JSON.parse(content);
+    } catch (parseError) {
+      // Try to extract JSON object from the response
+      const jsonMatch = content.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        goal = JSON.parse(jsonMatch[0]);
+      } else {
+        console.log('No valid JSON found in AI goal response');
+        return null;
+      }
+    }
+
+    // Validate goal structure
+    if (!goal || typeof goal !== 'object') {
+      console.log('Invalid goal object from AI');
+      return null;
+    }
+
+    // Ensure required fields
+    return {
+      id: goal.id || 'explore_paths',
+      title: goal.title || 'Explore Your Unique Path',
+      description: goal.description || 'Discover opportunities that align with your interests and personality.',
+      reasoning: goal.reasoning || 'Based on your shared interests, this goal will help you grow in meaningful ways.',
+      icon: goal.icon || '🎯'
+    };
+
+  } catch (error) {
+    console.error('Error generating goal from discovery:', error);
+    return null;
+  }
+}
+
+// Fallback goal generation based on discovery data patterns
+function generateFallbackGoalFromDiscovery(discoveryData) {
+  const musicMood = (discoveryData.musicReason || '').toLowerCase();
+  const videoInterest = (discoveryData.videoReason || '').toLowerCase();
+  const curiosity = (discoveryData.curiosity || '').toLowerCase();
+  const idealDay = (discoveryData.idealDay || '').toLowerCase();
+  const successVision = (discoveryData.successVision || '').toLowerCase();
+
+  // Combine all text for analysis
+  const allText = `${musicMood} ${videoInterest} ${curiosity} ${idealDay} ${successVision}`;
+
+  // Goal determination logic based on keywords
+  if (allText.includes('creative') || allText.includes('art') || allText.includes('music') || 
+      allText.includes('design') || allText.includes('writing') || allText.includes('express')) {
+    return {
+      id: 'creative_reconnection',
+      title: 'Reconnect With Your Creative Self',
+      description: 'Explore and develop your creative talents through meaningful projects that align with your artistic interests.',
+      reasoning: 'Your responses show a strong connection to creative expression. This goal will help you tap into that creative energy and develop it further.',
+      icon: '🎨'
+    };
+  } else if (allText.includes('confident') || allText.includes('courage') || allText.includes('brave') || 
+             allText.includes('overcome') || allText.includes('challenge') || allText.includes('grow')) {
+    return {
+      id: 'build_confidence',
+      title: 'Build Confidence Through Daily Challenges',
+      description: 'Develop unshakeable self-confidence through small daily wins and stepping outside your comfort zone.',
+      reasoning: 'Your vision for success suggests a desire to feel more confident and capable. This goal focuses on building that inner strength.',
+      icon: '💪'
+    };
+  } else if (allText.includes('learn') || allText.includes('discover') || allText.includes('explore') || 
+             allText.includes('curious') || allText.includes('understand') || allText.includes('find')) {
+    return {
+      id: 'explore_paths',
+      title: 'Explore Life Paths That Align With You',
+      description: 'Systematically discover opportunities and directions that match your unique interests and values.',
+      reasoning: 'Your curiosity and desire to explore come through clearly in your responses. This goal will help you channel that exploration productively.',
+      icon: '🗺️'
+    };
+  } else if (allText.includes('routine') || allText.includes('daily') || allText.includes('habit') || 
+             allText.includes('structure') || allText.includes('balance') || allText.includes('wellness')) {
+    return {
+      id: 'daily_rhythm',
+      title: 'Establish a Daily Rhythm That Energizes You',
+      description: 'Create sustainable daily habits and routines that support your wellbeing and goals.',
+      reasoning: 'Your ideal day vision suggests you value structure and balance. This goal will help you create the daily rhythm you crave.',
+      icon: '⏰'
+    };
+  } else {
+    // Default fallback
+    return {
+      id: 'clarify_success',
+      title: 'Clarify What Success Means to You',
+      description: 'Define your personal vision of success and create a path to achieve it authentically.',
+      reasoning: 'Your thoughtful responses show you\'re seeking deeper meaning and purpose. This goal will help you define what truly matters to you.',
+      icon: '🎯'
+    };
+  }
+}
+
 module.exports = {
   generatePersonalizedGoals,
   generateGoalNudge,
   transcribeAudio,
   analyzeMoodFromText,
-  extractJournalInsights
+  extractJournalInsights,
+  generateGoalFromDiscovery,
+  generateFallbackGoalFromDiscovery
 };
