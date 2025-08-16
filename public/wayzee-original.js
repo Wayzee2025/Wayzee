@@ -3807,7 +3807,7 @@ class WayzeeNavigator {
                     <div class="suggestions">
                         <h4>Personalized milestones:</h4>
                         ${this.generatePersonalizedMilestones().map((suggestion, index) => `
-                            <button onclick="wayzeeNavigator.addMilestone('${suggestion.replace(/'/g, "&apos;")}')" class="suggestion-button personalized">
+                            <button onclick="wayzeeNavigator.addMilestone(\`${suggestion}\`)" class="suggestion-button personalized">
                                 + ${suggestion}
                             </button>
                         `).join('')}
@@ -3917,7 +3917,7 @@ class WayzeeNavigator {
                     <div class="suggestions">
                         <h4>Suggested milestones:</h4>
                         ${this.generateMilestoneSuggestions().map((suggestion, index) => `
-                            <button onclick="wayzeeNavigator.addMilestone('${suggestion.replace(/'/g, "&apos;")}')" class="suggestion-button">
+                            <button onclick="wayzeeNavigator.addMilestone(\`${suggestion}\`)" class="suggestion-button">
                                 + ${suggestion}
                             </button>
                         `).join('')}
@@ -4043,7 +4043,7 @@ class WayzeeNavigator {
                     <div class="suggestions">
                         <h4>Personalized actions:</h4>
                         ${this.generatePersonalizedActions().map((suggestion, index) => `
-                            <button onclick="wayzeeNavigator.addWeeklyAction('${suggestion.replace(/'/g, "&apos;")}')" class="suggestion-button personalized">
+                            <button onclick="wayzeeNavigator.addWeeklyAction(\`${suggestion}\`)" class="suggestion-button personalized">
                                 + ${suggestion}
                             </button>
                         `).join('')}
@@ -4105,7 +4105,7 @@ class WayzeeNavigator {
         
         // Add momentum builders
         actions.push('Track progress weekly and celebrate small wins');
-        actions.push('Review and adjust plan based on what\'s working');
+        actions.push('Review and adjust plan based on what works');
         
         return actions.filter(action => action && action.trim() !== '').slice(0, 6);
     }
@@ -4132,7 +4132,7 @@ class WayzeeNavigator {
                     <div class="suggestions">
                         <h4>Suggested actions:</h4>
                         ${this.generateActionSuggestions().map((suggestion, index) => `
-                            <button onclick="wayzeeNavigator.addWeeklyAction('${suggestion.replace(/'/g, "&apos;")}')" class="suggestion-button">
+                            <button onclick="wayzeeNavigator.addWeeklyAction(\`${suggestion}\`)" class="suggestion-button">
                                 + ${suggestion}
                             </button>
                         `).join('')}
