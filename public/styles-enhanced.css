@@ -450,10 +450,10 @@ body {
 
 /* Glass Card Effects */
 .glass-card {
-    background: rgba(255, 255, 255, 0.95);
+    background: rgba(26, 27, 46, 0.85);
     backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(139, 92, 246, 0.3);
+    box-shadow: 0 8px 32px rgba(139, 92, 246, 0.1);
 }
 
 /* Enhanced Dashboard Components */
@@ -1173,11 +1173,12 @@ body {
 }
 
 .activation-summary {
-    background: white;
+    background: var(--background-card);
     border-radius: 12px;
     padding: 2rem;
     margin: 2rem 0;
     box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+    border: 1px solid var(--border-color);
 }
 
 .next-steps {
@@ -1530,13 +1531,13 @@ body {
 }
 
 .option-card {
-    background: rgba(255, 255, 255, 0.95) !important;
-    border: 2px solid rgba(139, 92, 246, 0.2) !important;
-    color: #1f2937 !important;
+    background: rgba(26, 27, 46, 0.9) !important;
+    border: 2px solid rgba(139, 92, 246, 0.3) !important;
+    color: #FFFFFF !important;
 }
 
 .option-card:hover {
-    background: rgba(255, 255, 255, 1) !important;
+    background: rgba(26, 27, 46, 0.95) !important;
     border-color: #8B5CF6 !important;
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(139, 92, 246, 0.15);

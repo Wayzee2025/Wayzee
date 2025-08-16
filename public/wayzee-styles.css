@@ -1781,7 +1781,8 @@ textarea.form-input {
 }
 
 .milestone-content {
-    background: var(--wayzee-white);
+    background: rgba(26, 27, 46, 0.95);
+    border: 1px solid rgba(139, 92, 246, 0.3);
     border-radius: 16px;
     padding: 2rem;
     max-width: 400px;
@@ -1802,8 +1803,9 @@ textarea.form-input {
 }
 
 .milestone-complete .btn-primary {
-    background: white;
+    background: rgba(34, 197, 94, 0.1);
     color: #22c55e;
+    border: 1px solid #22c55e;
 }
 
 .milestone-header h2 {
@@ -1967,10 +1969,10 @@ textarea.form-input {
 }
 
 .goal-card {
-    border: 2px solid #e5e5e5;
+    border: 2px solid rgba(139, 92, 246, 0.3);
     border-radius: 12px;
     padding: 20px;
-    background: white;
+    background: rgba(26, 27, 46, 0.8);
     cursor: pointer;
     transition: all 0.3s ease;
     position: relative;

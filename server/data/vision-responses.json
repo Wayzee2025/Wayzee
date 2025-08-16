@@ -1,0 +1,40 @@
+[
+  {
+    "id": "1755348994905",
+    "userId": "anonymous",
+    "questionType": "what_see",
+    "response": "me",
+    "confidenceLevel": 7,
+    "sentiment": "neutral",
+    "keywords": [
+      "future vision",
+      "data training",
+      "October 2023"
+    ],
+    "createdAt": "2025-08-16T12:56:34.905Z"
+  },
+  {
+    "id": "1755348995978",
+    "userId": "anonymous",
+    "questionType": "what_see",
+    "response": "me",
+    "confidenceLevel": 7,
+    "sentiment": "neutral",
+    "keywords": [],
+    "createdAt": "2025-08-16T12:56:35.978Z"
+  },
+  {
+    "id": "1755348996082",
+    "userId": "anonymous",
+    "questionType": "what_see",
+    "response": "me",
+    "confidenceLevel": 7,
+    "sentiment": "neutral",
+    "keywords": [
+      "future vision",
+      "self-reflection",
+      "perspective"
+    ],
+    "createdAt": "2025-08-16T12:56:36.082Z"
+  }
+]
