@@ -36,5 +36,34 @@
       "perspective"
     ],
     "createdAt": "2025-08-16T12:56:36.082Z"
+  },
+  {
+    "id": "1755349517987",
+    "userId": "anonymous",
+    "questionType": "what_see",
+    "response": "x",
+    "confidenceLevel": 5,
+    "sentiment": "neutral",
+    "keywords": [
+      "future vision",
+      "analysis"
+    ],
+    "createdAt": "2025-08-16T13:05:17.987Z"
+  },
+  {
+    "id": "1755361741889",
+    "userId": "anonymous",
+    "questionType": "what_see",
+    "response": "More balanced and less unfocused about my goals",
+    "confidenceLevel": 7,
+    "sentiment": "positive",
+    "keywords": [
+      "balanced",
+      "focused",
+      "goals",
+      "self-improvement",
+      "clarity"
+    ],
+    "createdAt": "2025-08-16T16:29:01.889Z"
   }
 ]
