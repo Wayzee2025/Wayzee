@@ -259,55 +259,7 @@ function getSmartFallbackGoals(userData) {
     }));
 }
 
-// Commit to a goal
-router.post('/commit', requireAuth, async (req, res) => {
-  try {
-    const { goalText, category, subGoals } = req.body;
-    
-    if (!goalText) {
-      return res.status(400).json({ error: 'Goal text is required' });
-    }
-
-    // Check if user already has an active goal
-    const existingGoals = await getGoalsByUserId(req.user.id);
-    const activeGoal = existingGoals.find(goal => goal.status === 'active');
-    
-    if (activeGoal) {
-      return res.status(400).json({ 
-        error: 'You can only have one active goal at a time' 
-      });
-    }
-
-    const goal = await createGoal({
-      id: uuidv4(),
-      userId: req.user.id,
-      text: goalText,
-      category: category || 'personal_growth',
-      status: 'active',
-      progress: 0,
-      createdAt: new Date().toISOString(),
-      subGoals: []
-    });
-
-    // Create sub-goals if provided
-    if (subGoals && subGoals.length > 0) {
-      for (const subGoalText of subGoals) {
-        await createSubGoal({
-          id: uuidv4(),
-          goalId: goal.id,
-          text: subGoalText,
-          completed: false,
-          createdAt: new Date().toISOString()
-        });
-      }
-    }
-
-    res.json({ goal });
-  } catch (error) {
-    console.error('Goal commitment error:', error);
-    res.status(500).json({ error: 'Failed to commit to goal' });
-  }
-});
+// REMOVED: Old authenticated commit endpoint to prevent conflicts
 
 // Get user's goals
 router.get('/', requireAuth, async (req, res) => {
