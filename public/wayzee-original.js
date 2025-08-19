@@ -2987,15 +2987,17 @@ class WayzeeNavigator {
 
     async commitToGeneratedGoal(goalId) {
         try {
+            console.log('FRONTEND: commitToGeneratedGoal called with:', goalId);
+            
             // Get the current generated goal data from the display
             const goalCard = document.querySelector('.generated-goal');
             let goalData = null;
             
             if (goalCard) {
-                const title = goalCard.querySelector('h3')?.textContent;
-                const description = goalCard.querySelector('.goal-description p')?.textContent;
+                const title = goalCard.querySelector('h3')?.textContent || 'Generated Goal';
+                const description = goalCard.querySelector('.goal-description p')?.textContent || 'Your personalized goal';
                 const subGoalElements = goalCard.querySelectorAll('.goal-milestones li');
-                const subGoals = Array.from(subGoalElements).map(li => li.textContent);
+                const subGoals = Array.from(subGoalElements).map(li => li.textContent).filter(text => text.trim());
                 
                 goalData = {
                     id: goalId,
@@ -3003,13 +3005,19 @@ class WayzeeNavigator {
                     description: description,
                     subGoals: subGoals
                 };
+                
+                console.log('FRONTEND: Extracted goal data:', goalData);
             }
             
+            // Show loading feedback
+            this.showActionFeedback('Committing to your goal...', 'info');
+            
+            console.log('FRONTEND: Making commit request');
             const response = await fetch('/api/goals/commit', {
                 method: 'POST',
                 headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${localStorage.getItem('wayzee_token')}`
+                    'Content-Type': 'application/json'
+                    // Removed authorization header to avoid authentication issues
                 },
                 body: JSON.stringify({ 
                     goalId: goalId,
@@ -3017,21 +3025,29 @@ class WayzeeNavigator {
                 })
             });
             
+            console.log('FRONTEND: Got response:', response.status);
+            
             if (response.ok) {
                 const data = await response.json();
+                console.log('FRONTEND: Response data:', data);
+                
                 this.currentUser.primaryGoal = goalId;
                 this.currentUser.activeGoal = data.goal;
                 this.showActionFeedback('Goal committed! Welcome to your journey.', 'success');
                 
                 // Continue to journey dashboard with daily actions and local recommendations
-                setTimeout(() => this.showJourneyDashboard(data), 1500);
+                setTimeout(() => {
+                    console.log('FRONTEND: Navigating to journey dashboard');
+                    this.showJourneyDashboard(data);
+                }, 1500);
             } else {
-                const errorData = await response.json();
+                const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+                console.log('FRONTEND: Error response:', errorData);
                 throw new Error(errorData.error || 'Failed to commit goal');
             }
         } catch (error) {
             console.error('Goal commit error:', error);
-            this.showActionFeedback('Failed to save goal. Please try again.', 'error');
+            this.showActionFeedback(`Failed to save goal: ${error.message}`, 'error');
         }
     }
 

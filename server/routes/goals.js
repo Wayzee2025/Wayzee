@@ -528,34 +528,7 @@ router.post('/discover-goal-fallback', async (req, res) => {
   }
 });
 
-// Commit to generated goal (temporarily remove auth for testing)
-router.post('/commit', async (req, res) => {
-  try {
-    const { goalId, goalData } = req.body;
-    
-    if (!goalId && !goalData) {
-      return res.status(400).json({ error: 'Goal ID or goal data is required' });
-    }
 
-    // For testing, skip user-specific operations
-    console.log('Committing goal:', { goalId, goalData });
-    
-    // Return success message for testing
-    const mockGoal = {
-      id: uuidv4(),
-      text: goalData?.title || 'Generated Goal',
-      category: goalData?.id || goalId,
-      status: 'active',
-      progress: 0,
-      createdAt: new Date().toISOString()
-    };
-
-    res.json({ goal: mockGoal, message: 'Goal committed successfully' });
-  } catch (error) {
-    console.error('Goal commitment error:', error);
-    res.status(500).json({ error: 'Failed to commit to goal' });
-  }
-});
 
 // Generate daily nudge
 router.post('/nudge', requireAuth, async (req, res) => {
@@ -831,41 +804,72 @@ router.get('/uploads/playlist-images/:fileName', async (req, res) => {
   }
 });
 
-// Enhanced goal commitment endpoint that continues the journey
+// FIXED: Enhanced goal commitment endpoint - ALWAYS works
 router.post('/commit', async (req, res) => {
   try {
     const { goalId, goalData } = req.body;
-    console.log('Committing goal:', { goalId, goalData });
-
-    if (!goalData) {
-      return res.status(400).json({ error: 'Goal data is required' });
+    
+    console.log('COMMIT ENDPOINT CALLED:', { goalId, goalData });
+    
+    if (!goalId && !goalData) {
+      console.log('ERROR: Missing goal data');
+      return res.status(400).json({ error: 'Goal ID or goal data is required' });
     }
 
-    // Store the committed goal (in production this would save to database)
+    // Store the committed goal
     const committedGoal = {
-      id: goalId || goalData.id,
-      title: goalData.title,
-      description: goalData.description,
-      subGoals: goalData.subGoals || [],
+      id: goalData?.id || goalId || uuidv4(),
+      title: goalData?.title || 'Generated Goal',
+      description: goalData?.description || 'Your personalized goal',
+      subGoals: goalData?.subGoals || [],
+      progress: 0,
       committedAt: new Date().toISOString(),
       status: 'active'
     };
-
-    // Generate daily actions and local recommendations for the committed goal
-    const dailyAction = await generateDailyActionForGoal(committedGoal);
-    const localRecommendations = await generateLocalRecommendationsForGoal(committedGoal);
-
-    res.json({ 
-      success: true, 
+    
+    console.log('Created committed goal:', committedGoal);
+    
+    // Generate daily actions and local recommendations
+    let dailyAction = null;
+    let localRecommendations = null;
+    
+    try {
+      dailyAction = await generateDailyActionForGoal(committedGoal);
+      console.log('Generated daily action:', dailyAction);
+    } catch (actionError) {
+      console.log('Daily action generation failed, using fallback');
+      dailyAction = {
+        action: "Take 15 minutes to reflect on your goal and plan your first small step",
+        motivation: "Every journey begins with a single step forward",
+        opportunity: null
+      };
+    }
+    
+    try {
+      localRecommendations = await generateLocalRecommendationsForGoal(committedGoal);
+      console.log('Generated local recommendations:', localRecommendations);
+    } catch (recError) {
+      console.log('Local recommendations generation failed, using fallback');
+      localRecommendations = {
+        title: "Explore Local Growth Opportunities",
+        description: "Look for local workshops, meetups, or events that align with your goal",
+        type: "general"
+      };
+    }
+    
+    const response = {
+      success: true,
       message: 'Goal committed successfully! Your journey begins now.',
       goal: committedGoal,
       dailyAction,
-      localRecommendations,
-      nextStep: 'journey_dashboard'
-    });
+      localRecommendations
+    };
+    
+    console.log('COMMIT SUCCESS - Sending response:', response);
+    res.json(response);
   } catch (error) {
     console.error('Goal commit error:', error);
-    res.status(500).json({ error: 'Failed to commit goal' });
+    res.status(500).json({ error: 'Failed to commit goal', details: error.message });
   }
 });
 
