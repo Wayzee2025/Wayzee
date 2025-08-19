@@ -279,6 +279,16 @@ async function generateGoalFromDiscovery(data) {
 
 **CRITICAL REQUIREMENT:** You MUST analyze their SPECIFIC music and video choices with psychological depth. Reference exact names, titles, artists, and content details they provided.
 
+**PLAYLIST IMAGE ANALYSIS AVAILABLE:**
+${data.playlistInsights ? `
+Playlist Analysis Results:
+- Artists Found: ${data.playlistInsights.artistsFound?.join(', ') || 'None visible'}
+- Genres Identified: ${data.playlistInsights.genres?.join(', ') || 'Not determined'}
+- Personality Insights: ${data.playlistInsights.personalityInsights || 'No insights available'}
+- Cultural Context: ${data.playlistInsights.culturalContext || 'No cultural analysis'}
+- Emotional Profile: ${data.playlistInsights.emotionalProfile || 'No emotional analysis'}
+` : 'No playlist image analysis available'}
+
 **DISCOVERY ANALYSIS:**
 
 🎵 **Musical Identity Analysis:**
@@ -697,6 +707,124 @@ function generateFallbackGoalFromDiscovery(discoveryData) {
   };
 }
 
+// Generate alternative goal from discovery (used as fallback)
+function generateAlternativeGoalFromDiscovery(discoveryData, userProfile) {
+  // Alternative goals based on discovery patterns
+  const alternativeGoals = [
+    {
+      id: 'authentic_self_discovery',
+      title: 'Authentic Self-Discovery Through Creative Expression',
+      description: 'Explore your authentic self through various forms of creative expression and meaningful content engagement.',
+      reasoning: 'Based on your media preferences, you seem drawn to authentic expression and meaningful content.',
+      icon: '🎨',
+      subGoals: [
+        'Week 1: Create a personal playlist that reflects your current emotional state',
+        'Week 2: Engage with content creators who inspire authentic self-expression',
+        'Week 3: Try a new form of creative expression (writing, music, art)',
+        'Week 4: Share your creative work with a supportive community'
+      ]
+    },
+    {
+      id: 'digital_wellness_journey', 
+      title: 'Intentional Digital Wellness & Mindful Content Consumption',
+      description: 'Build a healthier relationship with digital content while maintaining meaningful engagement.',
+      reasoning: 'Your content choices suggest you value depth over surface-level engagement.',
+      icon: '🧘',
+      subGoals: [
+        'Week 1: Audit current digital consumption patterns',
+        'Week 2: Curate high-quality content sources aligned with your values',
+        'Week 3: Establish mindful viewing/listening routines',
+        'Week 4: Create balance between digital engagement and offline activities'
+      ]
+    },
+    {
+      id: 'cultural_bridge_building',
+      title: 'Cultural Bridge-Building Through Global Perspectives',
+      description: 'Explore different cultures and perspectives to broaden your worldview and understanding.',
+      reasoning: 'Your diverse content interests suggest openness to global perspectives and cultural learning.',
+      icon: '🌍',
+      subGoals: [
+        'Week 1: Explore music and content from 3 different cultures',
+        'Week 2: Connect with people from different cultural backgrounds',
+        'Week 3: Learn about global issues through authentic voices',
+        'Week 4: Find ways to contribute to cross-cultural understanding'
+      ]
+    }
+  ];
+
+  // Select based on available discovery data
+  if (discoveryData.musicChoice || discoveryData.musicReason) {
+    return alternativeGoals[0]; // Creative expression
+  } else if (discoveryData.videoChoice || discoveryData.videoReason) {
+    return alternativeGoals[1]; // Digital wellness
+  } else {
+    return alternativeGoals[2]; // Cultural bridge-building
+  }
+}
+
+// CRITICAL: Analyze playlist image to extract music preferences
+async function analyzePlaylistImage(imageUrl) {
+  try {
+    if (!process.env.OPENAI_API_KEY) {
+      throw new Error('OpenAI API key not configured');
+    }
+
+    const prompt = `You are a music psychology expert. Analyze this playlist/album cover image to extract deep personality insights.
+
+**CRITICAL ANALYSIS REQUIREMENTS:**
+1. Identify all visible artist names, song titles, album names
+2. Determine music genres represented
+3. Analyze what this music taste reveals about personality, cultural background, emotional depth
+4. Extract insights about values, life stage, emotional intelligence
+5. Consider cultural significance (German music = depth, indie = authenticity, etc.)
+
+**Return detailed JSON:**
+{
+  "artistsFound": ["Artist Name 1", "Artist Name 2"],
+  "songsVisible": ["Song Title 1", "Song Title 2"],
+  "albumsVisible": ["Album Name 1"],
+  "genres": ["indie", "german rock", "alternative"],
+  "personalityInsights": "Deep analysis of what this music taste reveals about their personality, emotional depth, cultural background, and life values",
+  "culturalContext": "Analysis of cultural significance and what it suggests about their worldview",
+  "emotionalProfile": "What their music choices reveal about their emotional intelligence and current life phase",
+  "goalRelevance": "How these music preferences should influence their personal development goals"
+}
+
+Analyze every visible text and provide specific, detailed insights.`;
+
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+      messages: [
+        {
+          role: "user",
+          content: [
+            {
+              type: "text",
+              text: prompt
+            },
+            {
+              type: "image_url",
+              image_url: {
+                url: imageUrl
+              }
+            }
+          ]
+        }
+      ],
+      response_format: { type: "json_object" },
+      max_tokens: 1000
+    });
+
+    const content = response.choices[0]?.message?.content?.trim();
+    if (!content) return null;
+
+    return JSON.parse(content);
+  } catch (error) {
+    console.error('Playlist image analysis error:', error);
+    throw error;
+  }
+}
+
 module.exports = {
   generatePersonalizedGoals,
   generateGoalNudge,
@@ -706,5 +834,6 @@ module.exports = {
   generateGoalFromDiscovery,
   generateFallbackGoalFromDiscovery,
   generateAlternativeGoalFromDiscovery,
-  enhanceGoalWithSteps
+  enhanceGoalWithSteps,
+  analyzePlaylistImage
 };

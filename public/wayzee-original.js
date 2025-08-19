@@ -3111,8 +3111,8 @@ class WayzeeNavigator {
             <div class="journey-dashboard">
                 <div class="journey-header">
                     <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
-                    <h2 style="color: #333; font-weight: 600;">Your Journey</h2>
-                    <p style="color: #666;">Welcome to your personalized growth journey</p>
+                    <h2 style="color: #333 !important; font-weight: 600;">Your Journey</h2>
+                    <p style="color: #666 !important;">Welcome to your personalized growth journey</p>
                 </div>
 
                 <div class="committed-goal-card">

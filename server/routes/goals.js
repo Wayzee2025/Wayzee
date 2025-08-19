@@ -1,7 +1,7 @@
 const express = require('express');
 const { v4: uuidv4 } = require('uuid');
 const { requireAuth } = require('./auth');
-const { generatePersonalizedGoals, generateGoalNudge, generateGoalFromDiscovery, generateFallbackGoalFromDiscovery, enhanceGoalWithSteps } = require('../services/openai');
+const { generatePersonalizedGoals, generateGoalNudge, generateGoalFromDiscovery, generateFallbackGoalFromDiscovery, generateAlternativeGoalFromDiscovery, enhanceGoalWithSteps, analyzePlaylistImage } = require('../services/openai');
 const youtubeAnalyzer = require('../services/youtube');
 const { objectStorage, upload } = require('../objectStorage');
 const { 
@@ -400,32 +400,57 @@ router.post('/discover-goal', async (req, res) => {
 
     console.log('Prepared goal data for AI:', goalData);
 
-    // Analyze YouTube video if provided
+    // CRITICAL: Analyze playlist image if provided (even when other fields are empty)
+    let playlistAnalysis = null;
+    if (discoveryData.playlistImageUrl || discoveryData.playlistImage) {
+      const imageUrl = discoveryData.playlistImageUrl || discoveryData.playlistImage;
+      console.log('Analyzing playlist image for music insights:', imageUrl);
+      try {
+        playlistAnalysis = await analyzePlaylistImage(imageUrl);
+        console.log('Playlist image analysis:', playlistAnalysis);
+        
+        // Add playlist insights to goal data
+        goalData.playlistInsights = playlistAnalysis;
+        // Update music choice with extracted data
+        if (playlistAnalysis.artistsFound.length > 0) {
+          goalData.discoveryData.musicChoice = playlistAnalysis.artistsFound.join(', ');
+          goalData.discoveryData.musicReason = `Playlist shows preference for: ${playlistAnalysis.genres.join(', ')} - ${playlistAnalysis.personalityInsights}`;
+        }
+      } catch (error) {
+        console.error('Playlist analysis failed:', error);
+      }
+    }
+
+    // CRITICAL: Analyze YouTube video if provided (even when other fields are empty)
     let videoAnalysis = null;
     let musicVideoCorrelation = null;
     
     if (discoveryData.videoChoice || discoveryData.videoInput) {
       const videoUrl = discoveryData.videoChoice || discoveryData.videoInput;
       console.log('Analyzing YouTube video:', videoUrl);
-      videoAnalysis = await youtubeAnalyzer.analyzeVideoFromUrl(videoUrl);
-      
-      if (videoAnalysis) {
-        // Correlate music and video preferences
-        musicVideoCorrelation = youtubeAnalyzer.correlateMusicAndVideo(
-          { choice: discoveryData.musicChoice || discoveryData.musicInput, reason: discoveryData.musicReason },
-          videoAnalysis
-        );
+      try {
+        videoAnalysis = await youtubeAnalyzer.analyzeVideoFromUrl(videoUrl);
         
-        console.log('Video analysis:', videoAnalysis);
-        console.log('Music-Video correlation:', musicVideoCorrelation);
-        
-        // Enhance goal data with video insights
-        goalData.videoInsights = {
-          themes: videoAnalysis.themes,
-          sentiment: videoAnalysis.sentiment,
-          category: videoAnalysis.category,
-          correlation: musicVideoCorrelation
-        };
+        if (videoAnalysis) {
+          // Correlate music and video preferences
+          musicVideoCorrelation = youtubeAnalyzer.correlateMusicAndVideo(
+            { choice: goalData.discoveryData.musicChoice, reason: goalData.discoveryData.musicReason },
+            videoAnalysis
+          );
+          
+          console.log('Video analysis:', videoAnalysis);
+          console.log('Music-Video correlation:', musicVideoCorrelation);
+          
+          // Enhance goal data with video insights
+          goalData.videoInsights = {
+            themes: videoAnalysis.themes,
+            sentiment: videoAnalysis.sentiment,
+            category: videoAnalysis.category,
+            correlation: musicVideoCorrelation
+          };
+        }
+      } catch (error) {
+        console.error('Video analysis failed:', error);
       }
     }
 
@@ -448,7 +473,8 @@ router.post('/discover-goal', async (req, res) => {
       goal,
       insights: {
         videoAnalysis,
-        musicVideoCorrelation
+        musicVideoCorrelation,
+        playlistAnalysis
       }
     };
 
