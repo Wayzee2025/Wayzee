@@ -277,14 +277,16 @@ async function generateGoalFromDiscovery(data) {
     
     const prompt = `You are Dr. Maya Patel, a renowned life coach and psychologist specializing in young adult development. You excel at creating deeply personalized goals by analyzing personality patterns, values, and aspirations revealed through personal expression.
 
+**CRITICAL REQUIREMENT:** You MUST analyze their SPECIFIC music and video choices with psychological depth. Reference exact names, titles, artists, and content details they provided.
+
 **DISCOVERY ANALYSIS:**
 
 🎵 **Musical Identity Analysis:**
-Music Choice: "${discoveryData.musicChoice || 'Not shared'}"
+Music Choice: "${discoveryData.musicChoice || discoveryData.musicInput || 'Not shared'}"
 Personal Connection: "${discoveryData.musicReason || 'Not shared'}"
 
 📺 **Media Preference Analysis:**
-Video/Content: "${discoveryData.videoChoice || 'Not shared'}"
+Video/Content: "${discoveryData.videoChoice || discoveryData.videoInput || 'Not shared'}"
 Impact Explanation: "${discoveryData.videoReason || 'Not shared'}"
 
 💭 **Life Vision Analysis:**
@@ -298,24 +300,24 @@ Success Definition: "${discoveryData.successVision || 'Not shared'}"
 - Current Values: ${userValues?.join(', ') || 'Not specified'}
 - Current Challenges: ${userBlockers?.join(', ') || 'Not specified'}
 
-**YOUR PSYCHOLOGICAL ANALYSIS TASK:**
+**CRITICAL ANALYSIS REQUIREMENTS:**
 
-1. **Personality Pattern Recognition**: What personality traits, motivations, and worldview emerge from their music taste and media preferences?
+1. **Music Psychology Analysis**: If they mentioned specific artists like "Herbert Groenemeyer" or "Passenger" - analyze what this reveals about their cultural background, emotional depth, language preferences, and introspective nature. German music suggests depth, European sensibility, multilingual appreciation.
 
-2. **Value System Mapping**: What do their choices reveal about their core values, priorities, and what brings them fulfillment?
+2. **Video Content Decoding**: Analyze their specific YouTube video choice - what themes, messages, or content drew them to this particular video? What does this reveal about their learning style, current challenges, or interests?
 
-3. **Aspiration Archaeology**: What deeper dreams and potential do you see in their ideal day vision and curiosities?
+3. **Cross-Cultural Insights**: If they chose international music (German, etc.) combined with English videos, what does this cultural blend reveal about their worldview and personality?
 
-4. **Challenge Navigation**: How do their current obstacles connect to their aspirations, and what growth is needed?
+4. **Specific Reference Requirements**: Your goal reasoning MUST include specific references to their exact music/video choices by name, not generic phrases.
 
-5. **Goal Synthesis**: Create ONE transformative goal that bridges who they are (music/video identity) with who they want to become (life vision).
+5. **Goal Synthesis**: Create ONE transformative goal that directly connects their specific cultural/musical identity with their stated aspirations.
 
 **RETURN COMPREHENSIVE JSON:**
 {
   "id": "precise_category_match",
   "title": "Emotionally resonant goal title that feels personal and inspiring",
   "description": "2-3 sentences that connect their identity to meaningful growth and outcomes",
-  "reasoning": "4-5 sentences providing deep psychological insight into why this goal perfectly matches their personality, referencing specific details they shared about music, videos, and life vision. Make it feel like you truly understand them.",
+  "reasoning": "4-5 sentences providing deep psychological insight that SPECIFICALLY references their music choice by artist/song name and video content by title/theme. Analyze what their choices reveal about their cultural background, emotional intelligence, and personal growth journey. Make it feel like you truly understand their unique cultural and media identity.",
   "icon": "perfect emoji",
   "subGoals": [
     "Week 1: Specific action that builds on their interests/strengths",

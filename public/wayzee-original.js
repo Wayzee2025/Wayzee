@@ -3020,8 +3020,11 @@ class WayzeeNavigator {
             if (response.ok) {
                 const data = await response.json();
                 this.currentUser.primaryGoal = goalId;
+                this.currentUser.activeGoal = data.goal;
                 this.showActionFeedback('Goal committed! Welcome to your journey.', 'success');
-                setTimeout(() => this.showDashboard(), 1500);
+                
+                // Continue to journey dashboard with daily actions and local recommendations
+                setTimeout(() => this.showJourneyDashboard(data), 1500);
             } else {
                 const errorData = await response.json();
                 throw new Error(errorData.error || 'Failed to commit goal');
@@ -3100,6 +3103,86 @@ class WayzeeNavigator {
         `;
 
         this.loadGoalRecommendations();
+    }
+
+    showJourneyDashboard(commitmentData) {
+        const container = document.querySelector('.container');
+        container.innerHTML = `
+            <div class="journey-dashboard">
+                <div class="journey-header">
+                    <img src="assets/wayzee-logo.png" alt="Wayzee Logo" class="wayzee-small-logo">
+                    <h2 style="color: #333; font-weight: 600;">Your Journey</h2>
+                    <p style="color: #666;">Welcome to your personalized growth journey</p>
+                </div>
+
+                <div class="committed-goal-card">
+                    <h3 style="color: #7C3AED;">${commitmentData.goal.title}</h3>
+                    <p style="color: #555;">${commitmentData.goal.description}</p>
+                    
+                    <div class="journey-milestones">
+                        <h4 style="color: #333;">Your 4-Week Journey</h4>
+                        <ul>
+                            ${(commitmentData.goal.subGoals || []).map(subGoal => `
+                                <li style="color: #555; margin-bottom: 8px;">${subGoal}</li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="daily-action-card">
+                    <h3 style="color: #333;">Today's Action</h3>
+                    <div class="action-content">
+                        <h4 style="color: #7C3AED;">${commitmentData.dailyAction.title}</h4>
+                        <p style="color: #555;">${commitmentData.dailyAction.description}</p>
+                        <div class="action-details">
+                            <span style="color: #666;">📋 ${commitmentData.dailyAction.action}</span>
+                            <span style="color: #666;">⏱️ ${commitmentData.dailyAction.estimatedTime}</span>
+                        </div>
+                        <button class="btn btn-primary" onclick="wayzeeNavigator.completeAction('${commitmentData.dailyAction.title}')">
+                            Complete This Action
+                        </button>
+                    </div>
+                </div>
+
+                <div class="local-recommendations">
+                    <h3 style="color: #333;">Local Opportunities</h3>
+                    <div class="recommendations-grid">
+                        ${(commitmentData.localRecommendations || []).map(rec => `
+                            <div class="recommendation-card">
+                                <h4 style="color: #7C3AED;">${rec.title}</h4>
+                                <p style="color: #555;">${rec.description}</p>
+                                <div class="rec-meta">
+                                    <span style="color: #666;">📍 ${rec.location}</span>
+                                    <span style="color: #666;">🎯 ${rec.type}</span>
+                                </div>
+                                <button class="btn btn-outline" onclick="wayzeeNavigator.exploreRecommendation('${rec.title}')">
+                                    ${rec.action}
+                                </button>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+
+                <div class="journey-actions">
+                    <button class="btn btn-secondary" onclick="wayzeeNavigator.showDashboard()">
+                        View Full Dashboard
+                    </button>
+                    <button class="btn btn-outline" onclick="wayzeeNavigator.showGoalSelection()">
+                        Explore More Goals
+                    </button>
+                </div>
+            </div>
+        `;
+    }
+
+    completeAction(actionTitle) {
+        this.showActionFeedback(`Great job completing: ${actionTitle}!`, 'success');
+        // In a full implementation, this would track progress and generate the next action
+    }
+
+    exploreRecommendation(recTitle) {
+        this.showActionFeedback(`Opening recommendations for: ${recTitle}`, 'info');
+        // In a full implementation, this would open local resource details
     }
 
     async loadGoalRecommendations() {

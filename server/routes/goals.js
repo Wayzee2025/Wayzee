@@ -805,26 +805,73 @@ router.get('/uploads/playlist-images/:fileName', async (req, res) => {
   }
 });
 
-// Goal commitment endpoint
+// Enhanced goal commitment endpoint that continues the journey
 router.post('/commit', async (req, res) => {
   try {
     const { goalId, goalData } = req.body;
     console.log('Committing goal:', { goalId, goalData });
 
-    // For now, save goal commitment to in-memory or file storage
-    // In production, this would save to the database with user association
-    
-    // Simulate successful commitment
+    if (!goalData) {
+      return res.status(400).json({ error: 'Goal data is required' });
+    }
+
+    // Store the committed goal (in production this would save to database)
+    const committedGoal = {
+      id: goalId || goalData.id,
+      title: goalData.title,
+      description: goalData.description,
+      subGoals: goalData.subGoals || [],
+      committedAt: new Date().toISOString(),
+      status: 'active'
+    };
+
+    // Generate daily actions and local recommendations for the committed goal
+    const dailyAction = await generateDailyActionForGoal(committedGoal);
+    const localRecommendations = await generateLocalRecommendationsForGoal(committedGoal);
+
     res.json({ 
       success: true, 
-      message: 'Goal committed successfully',
-      goalId,
-      nextStep: 'dashboard'
+      message: 'Goal committed successfully! Your journey begins now.',
+      goal: committedGoal,
+      dailyAction,
+      localRecommendations,
+      nextStep: 'journey_dashboard'
     });
   } catch (error) {
     console.error('Goal commit error:', error);
     res.status(500).json({ error: 'Failed to commit goal' });
   }
 });
+
+// Helper function to generate daily action for committed goal
+async function generateDailyActionForGoal(goal) {
+  return {
+    title: "Start Your Journey Today",
+    description: `Take the first step toward "${goal.title}" with this personalized action.`,
+    action: goal.subGoals?.[0] || "Reflect on your goal and identify one small step you can take today",
+    estimatedTime: "15 minutes",
+    category: "goal_progress"
+  };
+}
+
+// Helper function to generate local recommendations
+async function generateLocalRecommendationsForGoal(goal) {
+  return [
+    {
+      title: "Local Goal Support Group",
+      description: "Connect with others working on similar personal development goals",
+      type: "community",
+      location: "San Francisco",
+      action: "Search for local meetups related to your goal"
+    },
+    {
+      title: "Resource Center Visit",
+      description: "Explore books and materials that support your journey",
+      type: "learning",
+      location: "San Francisco Public Library",
+      action: "Visit the self-development section"
+    }
+  ];
+}
 
 module.exports = router;
